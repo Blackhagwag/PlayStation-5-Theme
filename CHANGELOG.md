@@ -4,7 +4,7 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
-## [1.8.2] — unreleased — Fixes from a user report
+## [1.8.2] — 2026-11-29 — Fixes from a user report
 
 ### Fixed
 - **Home Screen shade and PS5 waves were never drawn** (since 1.2.0): twelve value lines in
