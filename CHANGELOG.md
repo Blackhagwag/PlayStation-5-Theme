@@ -4,7 +4,7 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
-## [1.8.3.1] — unreleased — Bare top tabs (small patch)
+## [1.8.3.1] — 2026-11-29 — Bare top tabs (small patch)
 
 ### Changed
 - **Store / Library / Community / profile tabs are bare labels** on the background: no
