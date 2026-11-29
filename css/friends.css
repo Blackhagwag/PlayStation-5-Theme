@@ -39,8 +39,8 @@ html.friendsui-container body,
 body.friendsui-container {
   background:
     radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--ps5-accent) 30%, transparent), transparent 62%),
-    radial-gradient(90% 50% at 0% 100%, rgba(0, 40, 120, 0.35), transparent 70%),
-    linear-gradient(180deg, var(--ps5-bg-top, #0a1c46) 0%, #050a18 60%, #000 100%) !important;
+    radial-gradient(90% 50% at 0% 100%, color-mix(in srgb, var(--ps5-accent) 35%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-tint-dark) 60%, #000 100%) !important;
   color: var(--ps5-text) !important;
   font-family: var(--ps5-font) !important;
 }
@@ -85,7 +85,7 @@ body.fullheight #popup_target.popup_chat_frame {
   border-radius: 50%;
   box-sizing: border-box;
   background: var(--ps5-st-online);
-  box-shadow: 0 0 0 2.5px #07102a;
+  box-shadow: 0 0 0 2.5px var(--ps5-tint-dark);
   pointer-events: none;
   z-index: 2;
 }
@@ -147,7 +147,7 @@ body.fullheight #popup_target.popup_chat_frame {
   height: 15px !important;
   max-width: 15px;
   max-height: 15px;
-  box-shadow: 0 0 0 3px #0b1a3c !important;
+  box-shadow: 0 0 0 3px var(--ps5-tint-deep) !important;
 }
 :is(.MillenniumWindow_FriendsList, .ps5-fl) .currentUserContainer .statusAndName .playerName {
   font-size: 17px !important;
@@ -577,7 +577,7 @@ body.fullheight #popup_target.popup_chat_frame {
 /* hover card on a friend */
 .friendsui-container .FriendStatusHover,
 .friendsui-container .miniprofile_hover_inner {
-  background: rgba(9, 20, 46, 0.97) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 97%, transparent) !important;
   border-radius: var(--ps5-r) !important;
   box-shadow: 0 0 0 1px var(--ps5-line-strong), 0 18px 40px -12px rgba(0, 0, 0, 0.9) !important;
   overflow: hidden;
@@ -596,7 +596,7 @@ body.fullheight #popup_target.popup_chat_frame {
    + .chatEntryActionsGroup + .VoiceToggle; group chats: .MemberListColumn.
    ========================================================================== */
 :is(.MillenniumWindow_FriendChatWindow, .ps5-chat) {
-  --ps5-chat-bg: #060c1d;
+  --ps5-chat-bg: var(--ps5-tint-dark);
   --ps5-chat-raised: rgba(255, 255, 255, 0.06);
   --ps5-chat-raised-2: rgba(255, 255, 255, 0.11);
 }
@@ -607,7 +607,7 @@ body.fullheight #popup_target.popup_chat_frame {
 :is(.MillenniumWindow_FriendChatWindow, .ps5-chat) .chatDialogs {
   background:
     radial-gradient(70% 45% at 12% 0%, color-mix(in srgb, var(--ps5-accent) 20%, transparent), transparent 70%),
-    radial-gradient(60% 40% at 100% 0%, rgba(30, 90, 200, 0.14), transparent 70%),
+    radial-gradient(60% 40% at 100% 0%, color-mix(in srgb, var(--ps5-accent) 14%, transparent), transparent 70%),
     var(--ps5-chat-bg) !important;
 }
 
@@ -776,7 +776,7 @@ body.fullheight #popup_target.popup_chat_frame {
 .friendsui-container .CreateChatDialog,
 .friendsui-container .ChatPopup {
   border-radius: var(--ps5-r-l) !important;
-  background: rgba(9, 20, 46, 0.98) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 98%, transparent) !important;
   box-shadow: 0 0 0 1px var(--ps5-line-strong), var(--ps5-shadow) !important;
 }
 .friendsui-container .CreateChatDialog .DialogHeader { color: #fff !important; text-transform: none !important; font-weight: 800 !important; letter-spacing: 0 !important; }

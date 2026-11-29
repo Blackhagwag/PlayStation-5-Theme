@@ -24,7 +24,7 @@ html.ModalDialogPopup body,
 body.ModalDialogBody {
   background:
     radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--ps5-accent) 22%, transparent), transparent 60%),
-    linear-gradient(180deg, #08173a 0%, #040a1a 60%, #01030a 100%) !important;
+    linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-tint-dark) 60%, var(--ps5-tint-dark) 100%) !important;
 }
 html .PagedSettingsDialog,
 html .PagedSettingsDialog .DialogBody,

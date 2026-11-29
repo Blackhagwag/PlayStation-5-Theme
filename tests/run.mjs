@@ -48,6 +48,21 @@ try {
   check('v1.8.2: home art shade and PS5 waves really drawn (broken value lines since 1.2.0 fixed)', /linear-gradient/.test(fix.shade) && /radial-gradient/.test(fix.waves), fix.shade.slice(0, 40));
   check('v1.8.2: selected game\'s title to the right of its icon (PS5)', fix.nameRight);
   check('v1.8.2: home icons from the vertical 600×900 art', /600x900|portrait|vertical/i.test(fix.tileSrc), fix.tileSrc.slice(-60));
+  const gap = await page.evaluate(() => {
+    const sel = document.querySelector('#ps5-home .ps5-tile.selected'), name = sel.querySelector('.ps5-tile-name'), next = sel.nextElementSibling;
+    return Math.round(next.getBoundingClientRect().left - name.getBoundingClientRect().right);
+  });
+  check('v1.8.2: no empty gap after the selected title (space follows its real width)', gap > 0 && gap <= 40, `gap=${gap}px`);
+  const tint = await page.evaluate(async () => {
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;width:1px;height:1px;background:var(--ps5-tint-deep)'; document.body.appendChild(probe);
+    const rgb = () => getComputedStyle(probe).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const before = rgb();
+    const st = document.createElement('style'); st.textContent = ':root{--ps5-accent-preset:#E0284B}'; document.head.appendChild(st);
+    const after = rgb(); st.remove(); probe.remove();
+    return { before, after };
+  });
+  const tb = tint.before, ta = tint.after, red = v => v[0] > v[2], blue = v => v[2] > v[0];
+  check('v1.8.2: dark grounds follow the accent (blue by default, red with Cosmic Red)', (blue(tb) || tb[0] <= 1) && (red(ta) || ta[0] > 0.1), JSON.stringify(tint));
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 
@@ -332,7 +347,7 @@ try {
   await mp.setViewportSize({ width: 320, height: 330 });
   await mp.goto(`http://localhost:${PORT}/tests/menu.html`);
   const menu = await mp.locator('.contextMenuContents').evaluate(n => [getComputedStyle(n).borderTopLeftRadius, getComputedStyle(n).backgroundColor]);
-  check('Steam popup menus: rounded dark-blue panel', menu[0] === '14px' && /rgba\(9, 20, 46/.test(menu[1]), menu.join(' '));
+  check('Steam popup menus: rounded dark-blue panel', menu[0] === '14px' && /rgba\(9, 20, 46|color\(srgb 0\.0[0-9]+ 0\.0[5-9][0-9]* 0\.1[5-9]/.test(menu[1]), menu.join(' '));
   const foc = await mp.locator('.MenuItem.Focus').evaluate(n => getComputedStyle(n).backgroundColor);
   check('Steam popup menus: blue highlight', foc === 'rgb(0, 112, 209)', foc);
   await mp.waitForTimeout(300);

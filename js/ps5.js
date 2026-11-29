@@ -832,6 +832,10 @@
         const on = k === sel && !t.dataset.kind;
         t.classList.toggle('selected', on);
         t.setAttribute('aria-selected', on ? 'true' : 'false');
+        // the title sits to the right of the selected icon: exactly its width is freed, so a
+        // short title leaves no empty gap before the next icons
+        const name = t.querySelector('.ps5-tile-name');
+        t.style.marginRight = on && name ? `${Math.ceil(Math.min(name.scrollWidth, 240)) + 30}px` : '';
       });
       const tile = node.querySelector('.ps5-tile.selected');
       if (tile) tile.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: cssVar('--ps5-motion') === 'reduced' ? 'auto' : 'smooth' });

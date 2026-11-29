@@ -32,13 +32,18 @@
 
 :root {
   --ps5-accent: var(--ps5-accent-preset, var(--ps5-accent-user, #0070D1));
+  /* v1.8.2: the dark grounds follow the accent (PS blue by default) */
+  --ps5-tint-deep: color-mix(in srgb, var(--ps5-accent) 30%, #020409);
+  --ps5-tint-panel: color-mix(in srgb, var(--ps5-accent) 16%, #04070d);
+  --ps5-tint-dark: color-mix(in srgb, var(--ps5-accent) 8%, #010205);
+  --ps5-tint-mid: color-mix(in srgb, var(--ps5-accent) 30%, #050912);
   --ps5-accent-soft: color-mix(in srgb, var(--ps5-accent) 28%, transparent);
   --ps5-accent-glow: color-mix(in srgb, var(--ps5-accent) 55%, transparent);
   --ps5-text: var(--ps5-text-user, #FFFFFF);
   --ps5-text-2: color-mix(in srgb, var(--ps5-text) 74%, transparent);
   --ps5-text-3: color-mix(in srgb, var(--ps5-text) 52%, transparent);
-  --ps5-glass: color-mix(in srgb, var(--ps5-glass-tint, #0B1630) 70%, transparent);
-  --ps5-glass-strong: color-mix(in srgb, var(--ps5-glass-tint, #0B1630) 92%, transparent);
+  --ps5-glass: color-mix(in srgb, var(--ps5-tint-panel) 70%, transparent);
+  --ps5-glass-strong: color-mix(in srgb, var(--ps5-tint-panel) 92%, transparent);
   --ps5-glass-hover: rgba(255, 255, 255, 0.08);
   --ps5-line: rgba(255, 255, 255, 0.10);
   --ps5-line-strong: rgba(255, 255, 255, 0.22);
@@ -121,7 +126,7 @@ input.DialogInput {
 .ModalPosition_Content,
 .DialogContent,
 .GenericConfirmDialog {
-  background: linear-gradient(180deg, #0d1a3a 0%, #070b16 100%) !important;
+  background: linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-tint-dark) 100%) !important;
   border-radius: var(--ps5-r-l) !important;
   border: 1px solid var(--ps5-line) !important;
   box-shadow: var(--ps5-shadow) !important;
@@ -160,7 +165,7 @@ input.DialogInput {
 
 /* ---------- v1.1.0: settings, properties and other dialog windows (body.ModalDialogBody) ---------- */
 body.ModalDialogBody {
-  background: linear-gradient(180deg, #0b1a3c 0%, #050912 75%) !important;
+  background: linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-tint-dark) 75%) !important;
   color: var(--ps5-text);
 }
 body.ModalDialogBody .PagedSettingsDialog_PageList,

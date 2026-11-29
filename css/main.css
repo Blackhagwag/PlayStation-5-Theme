@@ -29,9 +29,9 @@ body.DesktopUI::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(140% 90% at 85% -10%, var(--ps5-bg-top, #0A1C46) 0%, transparent 60%),
-    radial-gradient(90% 70% at 0% 100%, rgba(0, 60, 160, 0.22) 0%, transparent 70%),
-    linear-gradient(180deg, var(--ps5-bg-top, #0A1C46) 0%, var(--ps5-bg-bottom, #000) 78%);
+    radial-gradient(140% 90% at 85% -10%, var(--ps5-tint-deep) 0%, transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--ps5-accent) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-bg-bottom, #000) 78%);
 }
 #popup_target { position: relative; z-index: 1; }
 
@@ -313,7 +313,7 @@ html.ps5-addr-on .BrowserWrapper > .URLBar { display: none !important; }
   padding: 0 4px;
   box-sizing: border-box;
   border-radius: 12px;
-  background: rgba(4, 12, 30, 0.6);
+  background: color-mix(in srgb, var(--ps5-tint-panel) 60%, transparent);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -455,13 +455,13 @@ html.ps5-hide-list .LibraryWindowDivider { display: none !important; }
 .UpdatesContainer .PartnerEventRowCapsule_Container > div {
   border-radius: 16px !important;
   overflow: hidden !important;
-  background: linear-gradient(180deg, rgba(20, 38, 80, 0.72), rgba(8, 16, 36, 0.92)) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-mid) 72%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 92%, transparent)) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 12px 28px -16px rgba(0, 0, 0, 0.85) !important;
   transition: box-shadow 260ms var(--ps5-ease), background 260ms var(--ps5-ease) !important;
 }
 .UpdatesContainer .PartnerEventRowCapsule_Container > div:hover,
 .UpdatesContainer .PartnerEventRowCapsule_Container > div:focus-within {
-  background: linear-gradient(180deg, rgba(26, 52, 110, 0.85), rgba(10, 22, 50, 0.95)) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-mid) 85%, transparent), color-mix(in srgb, var(--ps5-tint-mid) 95%, transparent)) !important;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 22px -2px var(--ps5-accent-glow), 0 16px 30px -16px rgba(0, 0, 0, 0.9) !important;
 }
 .UpdatesContainer .PartnerEventRowCapsule_Container img {
@@ -491,7 +491,7 @@ html.ps5-hide-list .LibraryWindowDivider { display: none !important; }
 .UpdatesContainer .ScrollButton,
 .LibraryHome .ScrollButton {
   border-radius: 50% !important;
-  background: rgba(9, 20, 46, 0.7) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 70%, transparent) !important;
   color: #fff !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -531,7 +531,7 @@ html.ps5-on-app .PlayBar .InnerContainer.Panel {
   backdrop-filter: none !important;
 }
 html.ps5-on-app .AppDetailsOverviewPanel .Container.InPage .Row {
-  background: rgba(8, 16, 36, 0.86) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 86%, transparent) !important;
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07) !important;
 }
@@ -626,7 +626,7 @@ html.ps5-on-app .LinksSection .LinkInner :is(.Anchor, .Link) { background: none 
 html.ps5-on-app .AppDetailsMain .AppDetailsSectionContainer:not(.LinksSection *),
 html.ps5-on-app .AppDetailsMain .AppDetailsSection.Panel,
 html.ps5-on-app .AppDetailsMain .ActivityFeedContainer > .Panel {
-  background: rgba(8, 16, 36, 0.72) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 72%, transparent) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
   border: 0 !important;
   border-radius: 12px !important;
@@ -645,7 +645,7 @@ html.ps5-on-app .AppDetailsMain .AppDetailsSection > .SectionHeader {
 /* the "would you recommend it?" card */
 html.ps5-on-app .ReviewContainer,
 html.ps5-on-app .RatingContainer {
-  background: rgba(8, 16, 36, 0.72) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 72%, transparent) !important;
   background-image: none !important;
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
@@ -858,7 +858,7 @@ html.ps5-theme:not(.ps5-bb-steam) .BottomBar :is(.AddGameButton, .FriendsButton,
 /* Steam's notices above the bar ("Steam updated…") keep their place */
 .BottomBarContainer .Alert {
   border-radius: 12px !important;
-  background: rgba(9, 20, 46, 0.95) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 95%, transparent) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
 }
 

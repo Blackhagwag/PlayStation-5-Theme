@@ -27,8 +27,8 @@
   opacity: 0.85;
   background:
     radial-gradient(40% 30% at 20% 70%, color-mix(in srgb, var(--ps5-accent) 35%, transparent), transparent 70%),
-    radial-gradient(35% 28% at 80% 30%, rgba(40, 90, 255, 0.28), transparent 70%),
-    radial-gradient(50% 35% at 55% 95%, rgba(0, 170, 255, 0.18), transparent 70%);
+    radial-gradient(35% 28% at 80% 30%, color-mix(in srgb, var(--ps5-accent) 28%, transparent), transparent 70%),
+    radial-gradient(50% 35% at 55% 95%, color-mix(in srgb, var(--ps5-accent) 18%, transparent), transparent 70%);
   animation: ps5-waves 38s ease-in-out infinite alternate;
   will-change: transform;
   transition: opacity 600ms var(--ps5-ease);
@@ -148,7 +148,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   height: 10px;
   border-radius: 50%;
   background: #7a7f8c;
-  border: 2px solid #050a18;
+  border: 2px solid var(--ps5-tint-dark);
 }
 [data-state="1"] > .ps5-dot, .ps5-dot[data-state="1"],
 [data-state="5"] > .ps5-dot, .ps5-dot[data-state="5"],
@@ -343,7 +343,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 .ps5-card:nth-child(3) { animation-delay: 100ms; }
 .ps5-card:nth-child(4) { animation-delay: 150ms; }
 @keyframes ps5-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ps5-card:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--ps5-glass-tint, #0B1630) 60%, rgba(255, 255, 255, 0.12)); box-shadow: var(--ps5-shadow); }
+.ps5-card:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--ps5-tint-panel) 60%, rgba(255, 255, 255, 0.12)); box-shadow: var(--ps5-shadow); }
 .ps5-card > .ps5-ico { color: var(--ps5-text-2); width: 20px; height: 20px; }
 .ps5-card-label { margin-top: 10px; font-size: 12px; color: var(--ps5-text-3); font-weight: 600; }
 .ps5-card-value { margin-top: 2px; font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
@@ -363,8 +363,8 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   box-sizing: border-box;
   color: #fff;
   background:
-    radial-gradient(120% 80% at 80% -10%, rgba(0, 80, 190, 0.35), transparent 60%),
-    linear-gradient(180deg, rgba(6, 16, 40, 0.97), rgba(0, 0, 0, 0.98));
+    radial-gradient(120% 80% at 80% -10%, color-mix(in srgb, var(--ps5-accent) 35%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-panel) 97%, transparent), rgba(0, 0, 0, 0.98));
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   opacity: 0;
@@ -421,7 +421,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   outline: none;
   cursor: pointer;
 }
-.ps5-lib-sort option { background: #0b1630; color: #fff; }
+.ps5-lib-sort option { background: var(--ps5-tint-panel); color: #fff; }
 .ps5-chip {
   height: 34px;
   padding: 0 14px;
@@ -455,7 +455,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   aspect-ratio: 2 / 3;
   border-radius: var(--ps5-r);
   overflow: hidden;
-  background: linear-gradient(160deg, #13244d, #070d1d);
+  background: linear-gradient(160deg, var(--ps5-tint-deep), var(--ps5-tint-dark));
   transition: transform var(--ps5-t) var(--ps5-ease), box-shadow var(--ps5-t) var(--ps5-ease);
 }
 .ps5-gcard-art img {
@@ -678,7 +678,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   border-radius: 16px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%),
-    rgba(9, 20, 46, 0.96);
+    color-mix(in srgb, var(--ps5-tint-panel) 96%, transparent);
   -webkit-backdrop-filter: blur(26px) saturate(1.3);
   backdrop-filter: blur(26px) saturate(1.3);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -18px rgba(0, 0, 0, 0.85);
@@ -793,11 +793,12 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 
 /* Home rail: the game's title to the right of the selected icon, as on PS5 (the next icons
    move over to make room) */
-.ps5-tile.selected:not(.ps5-tile-library) { margin-right: 264px; }
+.ps5-tile.selected:not(.ps5-tile-library) { margin-right: 264px; } /* fallback: js/ps5.js sets the exact width */
+.ps5-tile { transition: width 320ms var(--ps5-ease), height 320ms var(--ps5-ease), box-shadow 320ms var(--ps5-ease), transform 200ms var(--ps5-ease), margin-right 320ms var(--ps5-ease); }
 .ps5-tile:not(.ps5-tile-library) .ps5-tile-name {
   left: calc(100% + 18px);
   top: 50%;
-  width: 240px;
+  width: max-content;
   max-width: 240px;
   font-size: 18px;
   font-weight: 700;

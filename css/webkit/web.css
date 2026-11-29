@@ -16,13 +16,18 @@
 
 :root {
   --ps5-accent: var(--ps5-accent-preset, var(--ps5-accent-user, #0070D1));
+  /* v1.8.2: the dark grounds follow the accent (PS blue by default) */
+  --ps5-tint-deep: color-mix(in srgb, var(--ps5-accent) 30%, #020409);
+  --ps5-tint-panel: color-mix(in srgb, var(--ps5-accent) 16%, #04070d);
+  --ps5-tint-dark: color-mix(in srgb, var(--ps5-accent) 8%, #010205);
+  --ps5-tint-mid: color-mix(in srgb, var(--ps5-accent) 30%, #050912);
   --ps5-accent-soft: color-mix(in srgb, var(--ps5-accent) 26%, transparent);
   --ps5-accent-glow: color-mix(in srgb, var(--ps5-accent) 55%, transparent);
   --ps5-ink: #ffffff;
   --ps5-ink-2: rgba(255, 255, 255, 0.74);
   --ps5-ink-3: rgba(255, 255, 255, 0.5);
-  --ps5-glass: rgba(14, 30, 66, 0.55);
-  --ps5-glass-strong: rgba(9, 20, 46, 0.92);
+  --ps5-glass: color-mix(in srgb, var(--ps5-tint-panel) 55%, transparent);
+  --ps5-glass-strong: color-mix(in srgb, var(--ps5-tint-panel) 92%, transparent);
   --ps5-field: rgba(255, 255, 255, 0.08);
   --ps5-hover: rgba(255, 255, 255, 0.12);
   --ps5-line: rgba(255, 255, 255, 0.10);
@@ -69,8 +74,8 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(120% 80% at 88% -10%, rgba(0, 80, 200, 0.42), transparent 60%),
-    radial-gradient(80% 60% at -10% 110%, rgba(0, 60, 160, 0.25), transparent 70%),
+    radial-gradient(120% 80% at 88% -10%, color-mix(in srgb, var(--ps5-accent) 42%, transparent), transparent 60%),
+    radial-gradient(80% 60% at -10% 110%, color-mix(in srgb, var(--ps5-accent) 25%, transparent), transparent 70%),
     linear-gradient(180deg, #071633 0%, #020611 62%);
 }
 /* a game page: its own art, softened, as the PS Store does */
@@ -305,7 +310,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 .store_nav,
 #store_nav_area .store_nav_bg,
 .Panel[data-ps5-strip] {
-  background: rgba(9, 20, 46, 0.72) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 72%, transparent) !important;
   background-image: none !important;
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   backdrop-filter: blur(22px) saturate(1.2);
@@ -474,7 +479,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.9) !important;
   box-shadow: inset 0 0 0 1px var(--ps5-line) !important;
 }
-.store_main_capsule .info { background: linear-gradient(90deg, rgba(5, 12, 30, 0.95), rgba(5, 12, 30, 0.7)) !important; border: none !important; }
+.store_main_capsule .info { background: linear-gradient(90deg, color-mix(in srgb, var(--ps5-tint-panel) 95%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 70%, transparent)) !important; border: none !important; }
 .store_main_capsule .app_name { color: #fff !important; font-weight: 700 !important; font-size: 24px !important; }
 .carousel_thumbs > div,
 .carousel_thumbs div { border-radius: 99px !important; }
@@ -507,7 +512,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   height: 38px !important;
   margin: 0 !important;
   border-radius: 50% !important;
-  background: rgba(4, 12, 30, 0.68) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 68%, transparent) !important;
   background-image: none !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   -webkit-backdrop-filter: blur(10px);
@@ -584,7 +589,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   border-radius: var(--ps5-r) !important;
   overflow: hidden;
 }
-.label_ctn > .label { background: rgba(5, 12, 30, 0.75) !important; color: #fff !important; }
+.label_ctn > .label { background: color-mix(in srgb, var(--ps5-tint-panel) 75%, transparent) !important; color: #fff !important; }
 /* discovery queue, see more buttons */
 .ds_options,
 .ds_options_tab { border-radius: 999px !important; background: var(--ps5-glass-strong) !important; }
@@ -686,7 +691,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 &.ps5-p-app .game_area_purchase_game_wrapper .game_area_purchase_game,
 &.ps5-p-app .game_area_bundle_item {
   display: flow-root !important;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 16%, transparent), rgba(0, 0, 0, 0) 55%), rgba(8, 16, 36, 0.8) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 16%, transparent), rgba(0, 0, 0, 0) 55%), color-mix(in srgb, var(--ps5-tint-panel) 80%, transparent) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07) !important;
   border: 0 !important;
   border-radius: 12px !important;
@@ -877,7 +882,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 /* ---------- PlayStation Network-style profile ---------- */
 .profile_header_bg,
 .profile_header_bg_texture {
-  background: linear-gradient(180deg, rgba(0, 80, 200, 0.40), transparent) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ps5-accent) 40%, transparent), transparent) !important;
   border-radius: 0 0 var(--ps5-r-l) var(--ps5-r-l);
 }
 .profile_header { padding-top: 26px !important; }
@@ -1035,7 +1040,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 .collectionItem:hover {
   transform: translateY(-3px);
   box-shadow: var(--ps5-focus), var(--ps5-shadow) !important;
-  background: rgba(20, 40, 86, 0.7) !important;
+  background: color-mix(in srgb, var(--ps5-tint-mid) 70%, transparent) !important;
 }
 .apphub_CardContentPreviewImage,
 .workshopItemPreviewImage,
@@ -1083,11 +1088,11 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 :root.ps5-web.ps5-store body {
   --ps5-s-deep: #020611;
   --ps5-s-base: #061230;
-  --ps5-s-elev: #0b1a3c;
-  --ps5-s-raised: #10234d;
-  --ps5-s-hover: #16305f;
-  --ps5-s-high: #1d3a70;
-  --ps5-s-edge: #284a86;
+  --ps5-s-elev: var(--ps5-tint-deep);
+  --ps5-s-raised: color-mix(in srgb, var(--ps5-accent) 22%, #050811);
+  --ps5-s-hover: color-mix(in srgb, var(--ps5-accent) 30%, #060a14);
+  --ps5-s-high: color-mix(in srgb, var(--ps5-accent) 38%, #070b16);
+  --ps5-s-edge: color-mix(in srgb, var(--ps5-accent) 50%, #0a0f1c);
 
   --color-text-light-title: #ffffff;
   --color-text-light-subtitle: #ffffff;
@@ -1107,12 +1112,12 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   --color-greyneutral-11: rgba(255, 255, 255, 0.74);
   --color-greyneutral-12: #ffffff;
   --color-blue-1: #00122e;
-  --color-blue-2: #001a40;
-  --color-blue-3: #002457;
-  --color-blue-4: #00306f;
-  --color-blue-5: #003d8a;
-  --color-blue-6: #004aa6;
-  --color-blue-7: #0058c4;
+  --color-blue-2: color-mix(in srgb, var(--ps5-accent) 30%, #000);
+  --color-blue-3: color-mix(in srgb, var(--ps5-accent) 42%, #000);
+  --color-blue-4: color-mix(in srgb, var(--ps5-accent) 54%, #000);
+  --color-blue-5: color-mix(in srgb, var(--ps5-accent) 66%, #000);
+  --color-blue-6: color-mix(in srgb, var(--ps5-accent) 80%, #000);
+  --color-blue-7: color-mix(in srgb, var(--ps5-accent) 92%, #000);
   --color-blue-8: var(--ps5-accent);
   --color-blue-9: var(--ps5-accent);
   --color-blue-10: color-mix(in srgb, var(--ps5-accent) 80%, #fff);
@@ -1124,7 +1129,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   --Colors-blue: #8fc8ff;
   --Blue-gredient: var(--ps5-accent);
   --Text-Main: #ffffff;
-  --popover-background: rgba(9, 20, 46, 0.96);
+  --popover-background: color-mix(in srgb, var(--ps5-tint-panel) 96%, transparent);
   --popover-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
   --footer-bg-color: transparent;
 
@@ -1135,15 +1140,15 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   --page-background: var(--ps5-s-deep);
   --light-ctn-bg: rgba(255, 255, 255, 0.05);
   --light-ctn-bg-hover: rgba(255, 255, 255, 0.10);
-  --light-ctn-bg-gradient: linear-gradient(180deg, rgba(20, 40, 86, 0.6), rgba(9, 20, 46, 0.6));
+  --light-ctn-bg-gradient: linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-mid) 60%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 60%, transparent));
   --mid-ctn-bg: rgba(255, 255, 255, 0.08);
-  --dark-ctn-bg: rgba(9, 20, 46, 0.6);
-  --dark-ctn-bg-gradient: linear-gradient(180deg, rgba(14, 30, 66, 0.7), rgba(6, 14, 32, 0.7));
+  --dark-ctn-bg: color-mix(in srgb, var(--ps5-tint-panel) 60%, transparent);
+  --dark-ctn-bg-gradient: linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-panel) 70%, transparent), rgba(6, 14, 32, 0.7));
   --price-dark-bg: rgba(2, 8, 22, 0.75);
-  --blue-gradient-bg-bold: linear-gradient(135deg, var(--ps5-accent), #003d8a);
-  --blue-gradient-bg-muted: linear-gradient(180deg, rgba(20, 40, 86, 0.6), rgba(9, 20, 46, 0.6));
-  --multi-color-bg-gradient-1: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), rgba(9, 20, 46, 0.8));
-  --multi-color-bg-gradient-2: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), rgba(9, 20, 46, 0.8));
+  --blue-gradient-bg-bold: linear-gradient(135deg, var(--ps5-accent), color-mix(in srgb, var(--ps5-accent) 66%, #000));
+  --blue-gradient-bg-muted: linear-gradient(180deg, color-mix(in srgb, var(--ps5-tint-mid) 60%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 60%, transparent));
+  --multi-color-bg-gradient-1: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 80%, transparent));
+  --multi-color-bg-gradient-2: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), color-mix(in srgb, var(--ps5-tint-panel) 80%, transparent));
   --green: var(--ps5-accent);
   --green-mid: var(--ps5-accent);
   --blue: var(--ps5-accent);
@@ -1277,7 +1282,7 @@ body .ps5-hero h1.ps5-hero-title.is-long {
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(9, 20, 46, 0.55);
+  background: color-mix(in srgb, var(--ps5-tint-panel) 55%, transparent);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -1494,7 +1499,7 @@ a.ps5-rev-link:hover { color: #fff !important; }
   padding: 0;
   border: none;
   border-radius: 10px;
-  background: rgba(4, 12, 30, 0.66);
+  background: color-mix(in srgb, var(--ps5-tint-panel) 66%, transparent);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   color: #fff;
   cursor: pointer;
@@ -1597,7 +1602,7 @@ a.ps5-rev-link:hover { color: #fff !important; }
   margin: 0 !important;
   border-radius: 50% !important;
   transform: translate(-50%, -50%) !important;
-  background: rgba(4, 12, 30, 0.68) !important;
+  background: color-mix(in srgb, var(--ps5-tint-panel) 68%, transparent) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -1690,7 +1695,7 @@ body .ps5-wsort {
   padding: 0 14px !important;
   cursor: pointer;
 }
-.ps5-wsort option { background: #0b1630; color: #fff; }
+.ps5-wsort option { background: var(--ps5-tint-panel); color: #fff; }
 .ps5-wchip,
 .ps5-wview {
   height: 38px;
@@ -1725,7 +1730,7 @@ body .ps5-wsort {
   aspect-ratio: 2 / 3;
   border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(160deg, #13244d, #070d1d);
+  background: linear-gradient(160deg, var(--ps5-tint-deep), var(--ps5-tint-dark));
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.85);
   transition: transform 240ms var(--ps5-ease), box-shadow 240ms var(--ps5-ease);
 }
@@ -1773,7 +1778,7 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
   z-index: 100000;
   padding: 12px 18px;
   border-radius: 12px;
-  background: rgba(9, 20, 46, 0.96);
+  background: color-mix(in srgb, var(--ps5-tint-panel) 96%, transparent);
   box-shadow: inset 0 0 0 1px var(--ps5-line), var(--ps5-shadow);
   color: #fff;
   font-size: 13px;
@@ -2588,7 +2593,7 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
   html body.v6.checkout {
     background:
       radial-gradient(90% 55% at 100% 0%, color-mix(in srgb, var(--ps5-accent) 28%, transparent), transparent 60%),
-      linear-gradient(180deg, #071640 0%, #030a22 50%, #00040f 100%) !important;
+      linear-gradient(180deg, var(--ps5-tint-deep) 0%, var(--ps5-tint-dark) 50%, var(--ps5-tint-dark) 100%) !important;
     background-attachment: fixed !important;
     color: var(--ps5-ink-2) !important;
     font-family: "Inter", "Segoe UI", system-ui, sans-serif !important;
@@ -2751,7 +2756,7 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
     background:
       radial-gradient(60% 50% at 85% 15%, rgba(255, 255, 255, 0.35), transparent 60%),
       radial-gradient(10px 8px at 30px 40%, #e8d28a 60%, transparent 62%),
-      linear-gradient(135deg, var(--ps5-accent) 0%, #0a2c78 55%, #050e2a 100%);
+      linear-gradient(135deg, var(--ps5-accent) 0%, color-mix(in srgb, var(--ps5-accent) 55%, #000) 55%, var(--ps5-tint-dark) 100%);
     box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
     color: rgba(255, 255, 255, 0.9);
     font: 700 18px/1 "Inter", system-ui, sans-serif;
@@ -2766,7 +2771,7 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
     padding-bottom: 30%;
     background:
       linear-gradient(180deg, transparent 14%, #05070f 14%, #05070f 32%, transparent 32%),
-      linear-gradient(135deg, #0a2c78 0%, #050e2a 100%);
+      linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, #000) 0%, var(--ps5-tint-dark) 100%);
     box-shadow: 0 0 0 2px #fff, 0 20px 44px -18px rgba(0, 0, 0, 0.9);
     animation: ps5-card-flip 420ms var(--ps5-ease);
   }

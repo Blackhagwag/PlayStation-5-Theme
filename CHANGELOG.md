@@ -23,14 +23,18 @@ ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/rele
 - **Game Library covers on hover**: a stray line under the cover and square top corners (the card's
   paint containment cut the zoomed cover). The hover now stays inside the cover (white ring, a
   touch brighter) and the corners are subtle (8 px).
-- Accent colour: the last hard-coded PS blue (Home waves, boot glow, a few store and menu
-  details) now follows the chosen accent; the *Accent color* option also reaches the sign-in window
-  and checkout.
+- **Accent colour now tints the whole theme, backgrounds included**: the dark grounds were
+  hard-coded PS blue (window ground, Control Center, Game Library, menus, dialogs, friends, chat,
+  store panels…). They are now three tones mixed from the accent (`--ps5-tint-deep / -panel /
+  -dark / -mid`): with the default PS blue everything looks as before, with Cosmic Red the grounds
+  turn deep red, and so on. The *Accent color* option also reaches the sign-in window and
+  checkout. The Colors tab loses "Background top" and "Glass" (the accent sets them now).
 
 ### Changed
 - **Home icons use the vertical 600×900 art** (cropped around its upper third); the wide capsule
   only when a game has no vertical one.
-- **The selected game's title sits to the right of its icon**, as on PS5; the next icons move over.
+- **The selected game's title sits to the right of its icon**, as on PS5; the next icons move
+  over by exactly the title's width (no empty gap after a short title).
 
 ## [1.8.1] — 2026-11-28 — Friends List Fixes
 
