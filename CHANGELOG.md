@@ -4,7 +4,7 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
-## [1.8.3] — unreleased — Logo margins
+## [1.8.3] — 2026-11-29 — Logo margins
 
 ### Fixed
 - **Game logos on the Home Screen slid away from the text under them**: many Steam logos carry
