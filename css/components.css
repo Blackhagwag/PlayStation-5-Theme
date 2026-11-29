@@ -26,9 +26,9 @@
   inset: -20%;
   opacity: 0.85;
   background:
-ps5-details, #ps5-lightbox, #ps5-snack)radial-gradient(40% 30% at 20% 70%, rgba(0, 112, 209, 0.35), transparent 70%),
-ps5-details, #ps5-lightbox, #ps5-snack)radial-gradient(35% 28% at 80% 30%, rgba(40, 90, 255, 0.28), transparent 70%),
-ps5-details, #ps5-lightbox, #ps5-snack)radial-gradient(50% 35% at 55% 95%, rgba(0, 170, 255, 0.18), transparent 70%);
+    radial-gradient(40% 30% at 20% 70%, color-mix(in srgb, var(--ps5-accent) 35%, transparent), transparent 70%),
+    radial-gradient(35% 28% at 80% 30%, rgba(40, 90, 255, 0.28), transparent 70%),
+    radial-gradient(50% 35% at 55% 95%, rgba(0, 170, 255, 0.18), transparent 70%);
   animation: ps5-waves 38s ease-in-out infinite alternate;
   will-change: transform;
   transition: opacity 600ms var(--ps5-ease);
@@ -56,8 +56,8 @@ ps5-details, #ps5-lightbox, #ps5-snack)radial-gradient(50% 35% at 55% 95%, rgba(
   position: absolute;
   inset: 0;
   background:
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.05) 75%),
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 22%, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.05) 75%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 22%, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
   opacity: 0;
   transition: opacity 700ms var(--ps5-ease);
 }
@@ -80,7 +80,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 #ps5-boot .ps5-boot-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(45% 40% at 50% 55%, rgba(0, 112, 209, 0.45), transparent 70%);
+  background: radial-gradient(45% 40% at 50% 55%, color-mix(in srgb, var(--ps5-accent) 45%, transparent), transparent 70%);
   animation: ps5-boot-glow 1600ms var(--ps5-ease) forwards;
 }
 #ps5-boot .ps5-boot-mark { display: flex; gap: 18px; position: relative; }
@@ -94,8 +94,8 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 #ps5-boot .ps5-boot-mark i:nth-child(1) { border: none; width: 0; height: 0; border-left: 19px solid transparent; border-right: 19px solid transparent; border-bottom: 32px solid rgba(255, 255, 255, 0.9); }
 #ps5-boot .ps5-boot-mark i:nth-child(2) { border-radius: 50%; animation-delay: 90ms; }
 #ps5-boot .ps5-boot-mark i:nth-child(3) { border: none; position: relative; animation-delay: 180ms; background:
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(45deg, transparent 44%, rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.9) 56%, transparent 56%),
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(-45deg, transparent 44%, rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.9) 56%, transparent 56%); }
+    linear-gradient(45deg, transparent 44%, rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.9) 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.9) 56%, transparent 56%); }
 #ps5-boot .ps5-boot-mark i:nth-child(4) { border-radius: 4px; animation-delay: 270ms; }
 @keyframes ps5-boot-shape { from { opacity: 0; transform: translateY(10px) scale(0.8); } to { opacity: 1; transform: none; } }
 @keyframes ps5-boot-glow { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1.1); } }
@@ -363,8 +363,8 @@ ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(-45deg, transparent 44%, 
   box-sizing: border-box;
   color: #fff;
   background:
-ps5-details, #ps5-lightbox, #ps5-snack)radial-gradient(120% 80% at 80% -10%, rgba(0, 80, 190, 0.35), transparent 60%),
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(180deg, rgba(6, 16, 40, 0.97), rgba(0, 0, 0, 0.98));
+    radial-gradient(120% 80% at 80% -10%, rgba(0, 80, 190, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(6, 16, 40, 0.97), rgba(0, 0, 0, 0.98));
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   opacity: 0;
@@ -677,8 +677,8 @@ ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(180deg, rgba(6, 16, 40, 0
   box-sizing: border-box;
   border-radius: 16px;
   background:
-ps5-details, #ps5-lightbox, #ps5-snack)linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%),
-ps5-details, #ps5-lightbox, #ps5-snack)rgba(9, 20, 46, 0.96);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%),
+    rgba(9, 20, 46, 0.96);
   -webkit-backdrop-filter: blur(26px) saturate(1.3);
   backdrop-filter: blur(26px) saturate(1.3);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -18px rgba(0, 0, 0, 0.85);
@@ -765,3 +765,54 @@ ps5-details, #ps5-lightbox, #ps5-snack)rgba(9, 20, 46, 0.96);
   .ps5-lib-search { width: 100%; }
   .ps5-cc-icon { width: 44px; height: 44px; }
 }
+
+/* ═══════════════ v1.8.2 fixes ═══════════════ */
+/* Steam's title-bar drag area lies under the top of our panels and swallowed clicks on the
+   Library tabs ("Installed", "Your Collection", "Recent") and its close button */
+#ps5-library, #ps5-library *,
+#ps5-cc, #ps5-cc *,
+#ps5-gamemenu, #ps5-gamemenu *,
+#ps5-home, #ps5-home *,
+#ps5-lightbox, #ps5-lightbox * { -webkit-app-region: no-drag; }
+
+/* Game Library covers: a subtle corner, and the picture clipped on its own as well, so the
+   hover zoom no longer shows square top corners and a stray line under the cover */
+.ps5-gcard-art {
+  border-radius: 8px;
+  isolation: isolate;
+  will-change: transform;
+}
+.ps5-gcard-art img { border-radius: inherit; }
+/* the card has content-visibility (paint containment): anything drawn outside it is cut off —
+   which is what produced the stray line and the square top corners. The hover stays inside: a
+   white ring drawn within the cover and a slight lift of the picture, no zoom past the edges. */
+.ps5-gcard:hover .ps5-gcard-art,
+.ps5-gcard:focus-visible .ps5-gcard-art { transform: none; box-shadow: none; outline: 2px solid #fff; outline-offset: -2px; }
+.ps5-gcard:hover .ps5-gcard-art img,
+.ps5-gcard:focus-visible .ps5-gcard-art img { filter: brightness(1.08); }
+
+/* Home rail: the game's title to the right of the selected icon, as on PS5 (the next icons
+   move over to make room) */
+.ps5-tile.selected:not(.ps5-tile-library) { margin-right: 264px; }
+.ps5-tile:not(.ps5-tile-library) .ps5-tile-name {
+  left: calc(100% + 18px);
+  top: 50%;
+  width: 240px;
+  max-width: 240px;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.2;
+  transform: translate(-6px, -50%);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.ps5-tile.selected:not(.ps5-tile-library) .ps5-tile-name { transform: translate(0, -50%); }
+.ps5-tile img { object-position: center 30%; }
+
+/* light hero art: the white Play button and the text keep their edge */
+#ps5-home .ps5-home-play,
+#ps5-home .ps5-btn-play { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.45); }
+#ps5-home .ps5-home-info { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }

@@ -4,6 +4,34 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.8.2] — unreleased — Fixes from a user report
+
+### Fixed
+- **Home Screen shade and PS5 waves were never drawn** (since 1.2.0): twelve value lines in
+  `css/components.css` carried a stray selector fragment, so the browser dropped those
+  declarations — the shade behind the Home text (hence an invisible white Play button on light
+  hero art), the waves background, the Game Library and "…" menu backgrounds, the lightbox close
+  icon. Restored; `scripts/validate.mjs` now rejects such lines. The Play button and the Home text
+  also get a soft edge on light art.
+- **Tabs moved when switching pages**: the address capsule changed width with the page name and
+  pushed Store / Library / Community around. It has one fixed width now.
+- **Hover submenus of the Store / Library / Community tabs stayed open** after leaving them: Steam
+  sizes that small window before the theme's CSS arrives, so it was larger than the visible panel.
+  The panel now fills its window.
+- **Game Library: "Installed", "Your Collection", "Recently Played" and ✕ did not react** to clicks
+  on their text: Steam's window-drag area lay under them. The theme's panels are now outside it.
+- **Game Library covers on hover**: a stray line under the cover and square top corners (the card's
+  paint containment cut the zoomed cover). The hover now stays inside the cover (white ring, a
+  touch brighter) and the corners are subtle (8 px).
+- Accent colour: the last hard-coded PS blue (Home waves, boot glow, a few store and menu
+  details) now follows the chosen accent; the *Accent color* option also reaches the sign-in window
+  and checkout.
+
+### Changed
+- **Home icons use the vertical 600×900 art** (cropped around its upper third); the wide capsule
+  only when a game has no vertical one.
+- **The selected game's title sits to the right of its icon**, as on PS5; the next icons move over.
+
 ## [1.8.1] — 2026-11-28 — Friends List Fixes
 
 From screenshots of a real friends list.

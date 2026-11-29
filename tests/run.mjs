@@ -37,6 +37,17 @@ try {
   await page.waitForTimeout(400);
   check('logo art shown', await page.locator('#ps5-home.has-logo').count() === 1);
   check('description from store API', (await page.locator('.ps5-home-desc').textContent()).includes('"test"'));
+  const fix = await page.evaluate(() => {
+    const cs = (q, p) => { const n = document.querySelector(q); return n ? getComputedStyle(n, p) : null; };
+    const sel = document.querySelector('#ps5-home .ps5-tile.selected'), name = sel.querySelector('.ps5-tile-name');
+    const r = sel.getBoundingClientRect(), nr = name.getBoundingClientRect();
+    return { shade: cs('#ps5-bg .ps5-bg-shade').backgroundImage, waves: cs('#ps5-bg .ps5-bg-waves').backgroundImage,
+      nameRight: nr.left >= r.right + 10 && Math.abs((nr.top + nr.height / 2) - (r.top + r.height / 2)) < 4,
+      tileSrc: (sel.querySelector('img') || {}).currentSrc || (sel.querySelector('img') || {}).src || '' };
+  });
+  check('v1.8.2: home art shade and PS5 waves really drawn (broken value lines since 1.2.0 fixed)', /linear-gradient/.test(fix.shade) && /radial-gradient/.test(fix.waves), fix.shade.slice(0, 40));
+  check('v1.8.2: selected game\'s title to the right of its icon (PS5)', fix.nameRight);
+  check('v1.8.2: home icons from the vertical 600×900 art', /600x900|portrait|vertical/i.test(fix.tileSrc), fix.tileSrc.slice(-60));
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 
@@ -78,6 +89,11 @@ try {
   check('address panel: back presses Steam\'s own arrow', (await page.evaluate(() => window.__back)) === 1);
   check('address panel: no reload outside web pages', await page.locator('#ps5-addr .ps5-addr-reload').isHidden());
   const ab = await page.locator('#ps5-addr').boundingBox();
+  const tabX = await page.evaluate(() => document.querySelector('.SuperNavMenu .MenuButton, .SuperNav .MenuButton').getBoundingClientRect().left);
+  await page.evaluate(() => { const t = document.querySelector('#ps5-addr .ps5-addr-text'); t.textContent = 'store.steampowered.com › a very long page title that goes on and on'; });
+  await page.waitForTimeout(50);
+  const tabX2 = await page.evaluate(() => document.querySelector('.SuperNavMenu .MenuButton, .SuperNav .MenuButton').getBoundingClientRect().left);
+  check('v1.8.2: tabs stay put whatever the address says (fixed-width capsule)', Math.abs(tabX - tabX2) < 1, `${tabX} → ${tabX2}`);
   check('address panel: compact (≤ 340 × 36)', ab.width <= 340 && Math.round(ab.height) === 36, JSON.stringify(ab));
   // ---- v1.3.0: soft background blur on the selected game's art
   const blur = await page.locator('#ps5-bg .ps5-bg-layer.on').evaluate(n => getComputedStyle(n).filter);
@@ -117,6 +133,8 @@ try {
   await page.waitForTimeout(150);
   const allCount = await page.locator('.ps5-gcard').count();
   check('library: first page rendered lazily (60 of 60)', allCount === 60, `cards=${allCount}`);
+  const lnd = await page.evaluate(() => [getComputedStyle(document.querySelector('.ps5-lib-tabs [data-tab]')).webkitAppRegion || getComputedStyle(document.querySelector('.ps5-lib-tabs [data-tab]')).getPropertyValue('-webkit-app-region'), getComputedStyle(document.querySelector('.ps5-gcard-art')).borderTopLeftRadius]);
+  check('v1.8.2: Library tabs and close button outside Steam\'s window-drag area; subtle cover corners', /no-drag/.test(lnd[0]) && lnd[1] === '8px', lnd.join(' '));
   check('library: count label', (await page.locator('.ps5-lib-count').textContent()) === '60 games');
   await page.locator('.ps5-lib-scroll').evaluate(n => { n.scrollTop = n.scrollHeight; });
   await page.waitForTimeout(300);

@@ -64,6 +64,11 @@ for (const f of referenced) {
     const target = path.resolve(path.dirname(path.join(ROOT, f)), u);
     if (!fs.existsSync(target)) errors.push(`${f}: url(${u}) not found`);
   }
+  // a selector fragment glued in front of a value (e.g. "#x)radial-gradient(...)") makes the
+  // browser drop the whole declaration silently — v1.2.0 shipped one; catch it here
+  css.split('\n').forEach((line, i) => {
+    if (/^[^\s/*{}@][^{}:]*\)\s*(linear-gradient|radial-gradient|rgba?|url|color-mix)\(/.test(line)) errors.push(`${f}:${i + 1}: broken value line: ${line.trim().slice(0, 60)}`);
+  });
   const open = (css.match(/{/g) || []).length, close = (css.match(/}/g) || []).length;
   if (open !== close) errors.push(`${f}: unbalanced braces (${open} { vs ${close} })`);
 }

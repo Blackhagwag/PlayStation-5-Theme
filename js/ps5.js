@@ -28,7 +28,7 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.8.1';
+  const VERSION = '1.8.2';
   const doc = document;
   const root = doc.documentElement;
 
@@ -752,8 +752,9 @@
       rail.querySelectorAll('.ps5-tile:not([data-kind]) img').forEach((img, i) => {
         const a = games[i];
         const art = artFor(a);
-        // square-ish tiles: the landscape capsule cropped, like PS5 game icons
-        chain(img, [...art.landscape, ...art.portrait], () => { img.remove(); });
+        // square icons from the vertical 600×900 capsule (cropped around its upper third),
+        // the wide capsule only when a game has no vertical one
+        chain(img, [...art.portrait, ...art.landscape], () => { img.remove(); });
       });
     };
 

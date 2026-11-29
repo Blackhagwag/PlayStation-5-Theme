@@ -84,9 +84,9 @@ body.DesktopUI .contextMenuItem:hover,
 .contextMenuItem.active,
 .contextMenuItem.SubMenu.active,
 .contextMenuItem.Focused {
-  background: var(--ps5-accent, #0070D1) !important;
+  background: var(--ps5-accent) !important;
   color: #fff !important;
-  box-shadow: 0 0 16px -2px var(--ps5-accent-glow, rgba(0, 112, 209, 0.55)) !important;
+  box-shadow: 0 0 16px -2px var(--ps5-accent-glow, color-mix(in srgb, var(--ps5-accent) 55%, transparent)) !important;
 }
 body.ContextMenuPopupBody .MenuItem.Item.Disabled,
 .contextMenuItem.disabled { opacity: 0.4 !important; background: transparent !important; box-shadow: none !important; }
@@ -140,16 +140,16 @@ body.DesktopUI .contextMenu.DropDown .Rule { background: rgba(255, 255, 255, 0.1
 }
 .DialogDropDownMenu_Item { border-radius: 8px !important; }
 .DialogDropDownMenu_Item:hover,
-.DialogDropDownMenu_Item.Selected { background: var(--ps5-accent, #0070D1) !important; color: #fff !important; }
+.DialogDropDownMenu_Item.Selected { background: var(--ps5-accent) !important; color: #fff !important; }
 
 /* the notifications bell menu */
 .NotificationsMenuEntriesContainer > div { border-radius: 12px !important; transition: background 120ms ease; }
 .NotificationsMenuEntriesContainer > div:hover { background: rgba(255, 255, 255, 0.08) !important; }
 .AllNotificationsTitle { color: #fff !important; font-weight: 700 !important; }
-.PinnedTemplateDesktop { background: rgba(0, 112, 209, 0.18) !important; border-radius: 12px !important; }
+.PinnedTemplateDesktop { background: color-mix(in srgb, var(--ps5-accent) 18%, transparent) !important; border-radius: 12px !important; }
 .StandardTemplateDesktop { background: transparent !important; border-radius: 12px !important; }
 .StandardTemplateDesktop.Unread { background: rgba(255, 255, 255, 0.06) !important; }
-.StandardTemplateDesktop.Unread::before { background: var(--ps5-accent, #0070D1) !important; }
+.StandardTemplateDesktop.Unread::before { background: var(--ps5-accent) !important; }
 .AllNotificationsButton {
   background: rgba(255, 255, 255, 0.10) !important;
   border: 0 !important;
@@ -157,3 +157,26 @@ body.DesktopUI .contextMenu.DropDown .Rule { background: rgba(255, 255, 255, 0.1
   color: #fff !important;
 }
 .AllNotificationsButton:hover { background: #fff !important; color: #0b0b0f !important; }
+
+/* v1.8.2: the Store / Library / Community hover submenus (their window's title ends with
+   "Supernav"; Millennium copies the title into a class on <html>). Steam sizes that window
+   from the menu before the theme's CSS arrives; our rows are more compact, so the window
+   stayed larger than the visible panel and the menu did not close while the pointer was over
+   the invisible rest of the window. The panel now fills the window: what you see is where the
+   menu ends. */
+html[class*="Supernav"],
+html[class*="Supernav"] body,
+html[class*="Supernav"] #popup_target,
+html[class*="Supernav"] .contextMenu {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+html[class*="Supernav"] .contextMenuContents,
+html[class*="Supernav"] .MenuPopup {
+  min-width: 100vw !important;
+  min-height: 100vh !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}

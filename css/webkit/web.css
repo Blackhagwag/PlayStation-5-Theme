@@ -15,7 +15,7 @@
    ========================================================================== */
 
 :root {
-  --ps5-accent: var(--ps5-accent-preset, #0070D1);
+  --ps5-accent: var(--ps5-accent-preset, var(--ps5-accent-user, #0070D1));
   --ps5-accent-soft: color-mix(in srgb, var(--ps5-accent) 26%, transparent);
   --ps5-accent-glow: color-mix(in srgb, var(--ps5-accent) 55%, transparent);
   --ps5-ink: #ffffff;
@@ -686,7 +686,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 &.ps5-p-app .game_area_purchase_game_wrapper .game_area_purchase_game,
 &.ps5-p-app .game_area_bundle_item {
   display: flow-root !important;
-  background: linear-gradient(135deg, rgba(0, 112, 209, 0.16), rgba(0, 0, 0, 0) 55%), rgba(8, 16, 36, 0.8) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 16%, transparent), rgba(0, 0, 0, 0) 55%), rgba(8, 16, 36, 0.8) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07) !important;
   border: 0 !important;
   border-radius: 12px !important;
@@ -791,7 +791,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 &.ps5-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] { padding: 6px 0 !important; }
 &.ps5-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] {
   background:
-    linear-gradient(90deg, rgba(0, 112, 209, 0.10), rgba(0, 0, 0, 0) 45%),
+    linear-gradient(90deg, color-mix(in srgb, var(--ps5-accent) 10%, transparent), rgba(0, 0, 0, 0) 45%),
     var(--ps5-glass) !important;
   box-shadow: inset 0 0 0 1px var(--ps5-line) !important;
   border-radius: var(--ps5-r-l) !important;
@@ -888,7 +888,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 .playerAvatarAutoSizeInner img,
 .playerAvatarAutoSizeInner picture img { border-radius: 50% !important; }
 .playerAvatar.profile_header_size {
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 0 44px rgba(0, 112, 209, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 0 44px color-mix(in srgb, var(--ps5-accent) 60%, transparent) !important;
   background: none !important;
 }
 .profile_avatar_frame { display: none !important; }
@@ -906,7 +906,7 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
 .friendPlayerLevel {
   border-radius: 50% !important;
   border-color: var(--ps5-accent) !important;
-  box-shadow: 0 0 16px rgba(0, 112, 209, 0.6);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ps5-accent) 60%, transparent);
 }
 .profile_customization,
 .profile_leftcol .profile_customization,
@@ -1142,8 +1142,8 @@ input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--ps5-
   --price-dark-bg: rgba(2, 8, 22, 0.75);
   --blue-gradient-bg-bold: linear-gradient(135deg, var(--ps5-accent), #003d8a);
   --blue-gradient-bg-muted: linear-gradient(180deg, rgba(20, 40, 86, 0.6), rgba(9, 20, 46, 0.6));
-  --multi-color-bg-gradient-1: linear-gradient(135deg, rgba(0, 112, 209, 0.55), rgba(9, 20, 46, 0.8));
-  --multi-color-bg-gradient-2: linear-gradient(135deg, rgba(0, 112, 209, 0.55), rgba(9, 20, 46, 0.8));
+  --multi-color-bg-gradient-1: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), rgba(9, 20, 46, 0.8));
+  --multi-color-bg-gradient-2: linear-gradient(135deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), rgba(9, 20, 46, 0.8));
   --green: var(--ps5-accent);
   --green-mid: var(--ps5-accent);
   --blue: var(--ps5-accent);

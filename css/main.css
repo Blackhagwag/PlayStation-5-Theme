@@ -306,9 +306,10 @@ html.ps5-addr-on .BrowserWrapper > .URLBar { display: none !important; }
   align-items: center;
   gap: 2px;
   height: 36px;
-  max-width: 340px;
+  /* v1.8.2: one fixed width — a page name of any length no longer pushes the tabs around */
+  width: clamp(180px, 20vw, 260px);
   min-width: 0;
-  flex: 0 1 auto;
+  flex: none;
   padding: 0 4px;
   box-sizing: border-box;
   border-radius: 12px;
@@ -343,6 +344,7 @@ html.ps5-addr-on .BrowserWrapper > .URLBar { display: none !important; }
   display: flex;
   align-items: center;
   gap: 7px;
+  flex: 1 1 auto;
   min-width: 0;
   height: 28px;
   padding: 0 10px 0 6px;
