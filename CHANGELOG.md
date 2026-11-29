@@ -15,9 +15,6 @@ ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/rele
   also get a soft edge on light art.
 - **Tabs moved when switching pages**: the address capsule changed width with the page name and
   pushed Store / Library / Community around. It has one fixed width now.
-- **Hover submenus of the Store / Library / Community tabs stayed open** after leaving them: Steam
-  sizes that small window before the theme's CSS arrives, so it was larger than the visible panel.
-  The panel now fills its window.
 - **Game Library: "Installed", "Your Collection", "Recently Played" and ✕ did not react** to clicks
   on their text: Steam's window-drag area lay under them. The theme's panels are now outside it.
 - **Game Library covers on hover**: a stray line under the cover and square top corners (the card's
@@ -31,8 +28,9 @@ ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/rele
   checkout. The Colors tab loses "Background top" and "Glass" (the accent sets them now).
 
 ### Changed
-- **Home icons use the vertical 600×900 art** (cropped around its upper third); the wide capsule
-  only when a game has no vertical one.
+- **Home icons use the vertical 600×900 art**, cropped to its top where the game's title usually
+  is; the wide capsule only when a game has no vertical one. New option *Home icons* (Home Screen
+  tab): *Vertical art* or *Wide art* (the wide capsule, where the name is usually fully readable).
 - **The selected game's title sits to the right of its icon**, as on PS5; the next icons move
   over by exactly the title's width (no empty gap after a short title).
 

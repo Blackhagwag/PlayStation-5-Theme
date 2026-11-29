@@ -811,7 +811,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 .ps5-tile.selected:not(.ps5-tile-library) .ps5-tile-name { transform: translate(0, -50%); }
-.ps5-tile img { object-position: center 30%; }
+.ps5-tile img { object-position: center top; }  /* vertical art: the title is almost always in its top third */
 
 /* light hero art: the white Play button and the text keep their edge */
 #ps5-home .ps5-home-play,

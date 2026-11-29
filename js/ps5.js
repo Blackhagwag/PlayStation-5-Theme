@@ -752,9 +752,11 @@
       rail.querySelectorAll('.ps5-tile:not([data-kind]) img').forEach((img, i) => {
         const a = games[i];
         const art = artFor(a);
-        // square icons from the vertical 600×900 capsule (cropped around its upper third),
-        // the wide capsule only when a game has no vertical one
-        chain(img, [...art.portrait, ...art.landscape], () => { img.remove(); });
+        // square icons from the vertical 600×900 capsule (cropped to its top, where the title
+        // usually is); option "Home icons → Wide art" puts the wide capsule first instead
+        const wide = cssVar('--ps5-home-icons') === 'wide';
+        img.classList.toggle('ps5-wide', wide);
+        chain(img, wide ? [...art.landscape, ...art.portrait] : [...art.portrait, ...art.landscape], () => { img.remove(); });
       });
     };
 
@@ -865,7 +867,7 @@
       if (now - checked > 3000 || !games.length) {
         checked = now;
         const picked = pickGames();
-        const s = picked.map(a => `${a.appid}:${a.rt_custom_image_mtime || 0}`).join('|') + '|' + lang();
+        const s = picked.map(a => `${a.appid}:${a.rt_custom_image_mtime || 0}`).join('|') + '|' + lang() + '|' + cssVar('--ps5-home-icons');
         if (s !== sig) {
           const keep = games[sel] && games[sel].appid;
           sig = s;

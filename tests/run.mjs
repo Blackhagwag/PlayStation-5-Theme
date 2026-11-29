@@ -63,6 +63,13 @@ try {
   });
   const tb = tint.before, ta = tint.after, red = v => v[0] > v[2], blue = v => v[2] > v[0];
   check('v1.8.2: dark grounds follow the accent (blue by default, red with Cosmic Red)', (blue(tb) || tb[0] <= 1) && (red(ta) || ta[0] > 0.1), JSON.stringify(tint));
+  const pos = await page.evaluate(() => getComputedStyle(document.querySelector('#ps5-home .ps5-tile img')).objectPosition);
+  check('v1.8.2: vertical icon art cropped to its top (where the title is)', /50% 0%|center top/.test(pos), pos);
+  await page.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'home-icons-wide.css') });
+  await page.waitForTimeout(3300);
+  const wsrc = await page.evaluate(() => { const i = document.querySelector('#ps5-home .ps5-tile.selected img'); return i ? (i.currentSrc || i.src) : ''; });
+  check('option «Home icons → Wide art» switches the icons to the wide capsule', /header|capsule_|landscape/i.test(wsrc) && !/600x900/.test(wsrc), wsrc.slice(-50));
+  await page.evaluate(() => { [...document.querySelectorAll('style')].filter(s => s.textContent.includes('--ps5-home-icons')).forEach(s => s.remove()); });
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 

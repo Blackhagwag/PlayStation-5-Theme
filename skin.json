@@ -155,6 +155,23 @@
         }
       }
     },
+    "Home icons": {
+      "description": "Art used for the square game icons on the Home Screen. Vertical: the 600×900 library art, cropped to its top (where the title usually is). Wide: the wide store capsule — the game's name is usually fully readable.",
+      "tab": "Home Screen",
+      "section": "Layout",
+      "default": "Vertical art",
+      "values": {
+        "Vertical art": {},
+        "Wide art": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/home-icons-wide.css"
+          }
+        }
+      }
+    },
     "Game list on Home": {
       "description": "Steam's game list on the left. PS5 mode hides it on the Home Screen and on game pages, so a game opens as one full page; the Game Library (grid button or Ctrl+Shift+L) lists every game.",
       "tab": "Home Screen",
