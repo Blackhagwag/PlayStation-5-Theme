@@ -13,9 +13,11 @@ let skin;
 try { skin = JSON.parse(fs.readFileSync(path.join(ROOT, 'skin.json'), 'utf8')); }
 catch (e) { console.error('skin.json is not valid JSON:', e.message); process.exit(1); }
 
-for (const key of ['name', 'author', 'version', 'description', 'github']) if (!skin[key]) errors.push(`skin.json: missing "${key}"`);
+// a private test build (scripts/package.sh --test) is not for the store: no github block on purpose
+const TEST = !!skin.ps5TestBuild;
+for (const key of ['name', 'author', 'version', 'description', ...(TEST ? [] : ['github'])]) if (!skin[key]) errors.push(`skin.json: missing "${key}"`);
 // Millennium ThemeDatabase listing rules
-if (!skin.github || !skin.github.owner || !skin.github.repo_name) errors.push('skin.json: github.owner / github.repo_name required for the Millennium store');
+if (!TEST && (!skin.github || !skin.github.owner || !skin.github.repo_name)) errors.push('skin.json: github.owner / github.repo_name required for the Millennium store');
 for (const k of ['header_image', 'splash_image']) {
   if (!/^https:\/\//.test(skin[k] || '')) { errors.push(`skin.json: ${k} must be an https URL`); continue; }
   const m = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/.exec(skin[k]);
