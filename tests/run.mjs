@@ -70,6 +70,10 @@ try {
   const wsrc = await page.evaluate(() => { const i = document.querySelector('#ps5-home .ps5-tile.selected img'); return i ? (i.currentSrc || i.src) : ''; });
   check('option «Home icons → Wide art» switches the icons to the wide capsule', /header|capsule_|landscape/i.test(wsrc) && !/600x900/.test(wsrc), wsrc.slice(-50));
   await page.evaluate(() => { [...document.querySelectorAll('style')].filter(s => s.textContent.includes('--ps5-home-icons')).forEach(s => s.remove()); });
+  await page.waitForTimeout(300);
+  const vb = await page.evaluate(() => { const l = document.querySelector('.ps5-home-logo'); return l.style.getPropertyValue('object-view-box'); });
+  const vbl = Number((/inset\(\S+ \S+ \S+ (\d+)px\)/.exec(vb) || [])[1] || 0);
+  check('v1.8.3: transparent margins around a game logo trimmed (logo starts where the text starts)', /^inset\(/.test(vb) && vbl >= 120, vb);
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 

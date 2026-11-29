@@ -4,6 +4,18 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.8.3] — unreleased — Logo margins
+
+### Fixed
+- **Game logos on the Home Screen slid away from the text under them**: many Steam logos carry
+  wide transparent margins inside the PNG (GTA VI: a broad empty strip on the left), and with
+  `object-fit: contain; object-position: left bottom` that strip pushed the visible logo to the
+  right. When a logo loads, its opaque bounds are found on a small canvas and the image is cropped
+  to them with `object-view-box` (Chromium), so the logo starts exactly where the text starts and
+  `max-width` / `max-height` work on the visible part. A cross-origin logo is measured through a
+  CORS copy; if the CDN refuses that, the logo stays as it was (nothing breaks). Results are
+  cached per image. (Idea and approach from a user report.)
+
 ## [1.8.2] — 2026-11-29 — Fixes from a user report
 
 ### Fixed

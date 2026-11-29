@@ -28,7 +28,7 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.8.2';
+  const VERSION = '1.8.3';
   const doc = document;
   const root = doc.documentElement;
 
@@ -321,6 +321,59 @@
     };
     img.onerror = next;
     next();
+  };
+  // v1.8.3: many Steam logos carry wide transparent margins (GTA VI: a broad empty strip on the
+  // left), which pushed the visible logo away from the text under it. Find the opaque bounds on a
+  // small canvas and crop the <img> to them with object-view-box (Chromium): the image's natural
+  // size becomes the cropped area, so max-width / max-height and the left-bottom alignment keep
+  // working. Pixels of a cross-origin picture can only be read with CORS: then a CORS copy is
+  // measured instead, and if that is refused the logo simply stays as it is.
+  const VIEWBOX = !!(window.CSS && CSS.supports && CSS.supports('object-view-box', 'inset(0px)'));
+  const trimCache = new Map();
+  const opaqueInset = im => {
+    const w = im.naturalWidth, h = im.naturalHeight;
+    if (!w || !h) return null;
+    const k = Math.min(1, 256 / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    const cv = doc.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(im, 0, 0, cw, ch);
+    const px = cx.getImageData(0, 0, cw, ch).data;   // throws on a tainted (cross-origin) canvas
+    let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        if (px[(y * cw + x) * 4 + 3] > 12) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return null;   // fully transparent: leave it
+    const sx = w / cw, sy = h / ch;
+    const t = Math.max(0, Math.floor(y0 * sy) - 1), l = Math.max(0, Math.floor(x0 * sx) - 1);
+    const b = Math.max(0, h - Math.ceil((y1 + 1) * sy) - 1), r = Math.max(0, w - Math.ceil((x1 + 1) * sx) - 1);
+    if (t + b < h * 0.02 && l + r < w * 0.02) return '';   // nothing worth trimming
+    return `inset(${t}px ${r}px ${b}px ${l}px)`;
+  };
+  const trimLogo = img => {
+    img.style.removeProperty('object-view-box');
+    if (!VIEWBOX || !img.naturalWidth) return;
+    const src = img.currentSrc || img.src;
+    const apply = v => { if ((img.currentSrc || img.src) === src && v) img.style.setProperty('object-view-box', v); };
+    if (trimCache.has(src)) { apply(trimCache.get(src)); return; }
+    try {
+      const v = opaqueInset(img);
+      trimCache.set(src, v || '');
+      apply(v);
+    } catch (e) {
+      // cross-origin without CORS on the shown copy: measure a CORS copy instead
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.onload = () => { let v = ''; try { v = opaqueInset(probe) || ''; } catch (err) { v = ''; } trimCache.set(src, v); apply(v); };
+      probe.onerror = () => trimCache.set(src, '');
+      probe.src = src;
+    }
   };
   const loadFirst = urls => new Promise(resolve => {
     let i = 0;
@@ -783,12 +836,13 @@
       name.textContent = a.display_name;
       node.classList.remove('has-logo');
       logo.removeAttribute('src');
+      logo.style.removeProperty('object-view-box');
       node.querySelector('[data-act="details"]').title = t.more;
       const appid = a.appid;
       ensureDetails(a).then(() => {
         if (infoFor !== appid) return;
         const art = artFor(a);
-        logo.onload = () => { if (infoFor === appid) node.classList.add('has-logo'); };
+        logo.onload = () => { if (infoFor === appid) { trimLogo(logo); node.classList.add('has-logo'); } };
         chain(logo, art.logo, () => node.classList.remove('has-logo'));
         hero = { key: 'home:' + appid, urls: art.hero };
         if (!Library.isOpen()) Bg.set(hero.key, hero.urls);
