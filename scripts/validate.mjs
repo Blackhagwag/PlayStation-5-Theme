@@ -23,7 +23,7 @@ for (const k of ['header_image', 'splash_image']) {
   const m = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/.exec(skin[k]);
   if (m && fs.existsSync(path.join(ROOT, 'assets')) && !fs.existsSync(path.join(ROOT, m[1]))) errors.push(`skin.json: ${k} points to ${m[1]}, which is not in the repository`);
 }
-if (!/^\d+\.\d+\.\d+$/.test(skin.version || '')) errors.push('skin.json: version must be MAJOR.MINOR.PATCH');
+if (!/^\d+\.\d+\.\d+(\.\d+)?$/.test(skin.version || '')) errors.push('skin.json: version must be MAJOR.MINOR.PATCH (or MAJOR.MINOR.PATCH.HOTFIX)');
 
 const referenced = new Set();
 const add = (file, where) => {

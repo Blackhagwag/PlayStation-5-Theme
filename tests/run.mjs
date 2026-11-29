@@ -102,6 +102,12 @@ try {
   const tab = await page.locator('.SuperNavMenu.Selected > .MenuButton').evaluate(n => [getComputedStyle(n).backgroundColor, getComputedStyle(n, '::before').content, getComputedStyle(n, '::after').transform]);
   check('nav tabs: active tab lit (white pill, icon, blue indicator)', tab[0] === 'rgb(255, 255, 255)' && tab[1] !== 'none' && tab[2] !== 'none', tab.join(' | '));
   const prof = await page.locator('.SuperNavMenu:nth-of-type(4) > .MenuButton').evaluate(n => getComputedStyle(n).getPropertyValue('--ps5-tab-icon'));
+  const bare = await page.evaluate(() => {
+    const t = [...document.querySelectorAll('.SuperNav .SuperNavMenu:not(.Selected)')][0];
+    const cs = n => getComputedStyle(n);
+    return [cs(document.querySelector('.SuperNav .MenuWrapper')).backgroundColor, cs(document.querySelector('.SuperNav .MenuWrapper')).boxShadow, cs(t).backgroundColor, cs(t.querySelector('.MenuButton')).backgroundColor, cs(t.querySelector('.MenuButton')).boxShadow, cs(document.querySelector('.SuperNavMenu.Selected .MenuButton')).backgroundColor];
+  });
+  check('v1.8.3.1: tabs are bare labels (no pill behind any of them), the selected one is the white pill', bare[0] === 'rgba(0, 0, 0, 0)' && bare[1] === 'none' && bare[2] === 'rgba(0, 0, 0, 0)' && bare[3] === 'rgba(0, 0, 0, 0)' && bare[4] === 'none' && bare[5] === 'rgb(255, 255, 255)', bare.join(' | '));
   check('nav tabs: profile tab gets the person icon', /circle/.test(prof));
   // ---- v1.3.0: tab proportions (Steam fixes .SuperNavMenu at 101 px; the mock does too)
   const tabs = await page.$$eval('.SuperNavMenu > .MenuButton', ns => ns.map(n => { const c = getComputedStyle(n); return { h: Math.round(n.getBoundingClientRect().height), fs: c.fontSize, tt: c.textTransform, fits: n.scrollWidth <= n.clientWidth + 1 }; }));

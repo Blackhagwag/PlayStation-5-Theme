@@ -4,6 +4,15 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.8.3.1] — unreleased — Bare top tabs (small patch)
+
+### Changed
+- **Store / Library / Community / profile tabs are bare labels** on the background: no
+  translucent pill behind each of them any more (Steam wraps each tab in its own `.MenuWrapper`,
+  so the capsule drawn on it gave every tab its own pill). The selected tab is still the white
+  pill; hovering a tab shows a thin white outline where the pill will be. Labels get a soft
+  shadow so they stay readable on light art.
+
 ## [1.8.3] — 2026-11-29 — Logo margins
 
 ### Fixed
