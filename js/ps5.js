@@ -28,7 +28,7 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.8.3.1';
+  const VERSION = '1.8.6';
   const doc = document;
   const root = doc.documentElement;
 
@@ -83,8 +83,10 @@
   /* ───────────────────────── small helpers ───────────────────────── */
 
   const cssVar = name => getComputedStyle(root).getPropertyValue(name).trim();
+  // Use hex escapes in regex literals. Millennium's selector pass treats raw
+  // quote characters as string boundaries and adjacent slashes as comments.
   const esc = s => String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\x22/g, '&quot;').replace(/\x27/g, '&#39;');
   const h = (tag, cls, html) => {
     const n = doc.createElement(tag);
     if (cls) n.className = cls;
@@ -167,6 +169,69 @@
     return /^(ru|uk|be|kk)/.test(sys) ? 'ru' : 'en';
   };
   const T = () => STR[lang()];
+
+  // Millennium uses English condition keys as persisted identifiers. Translate
+  // text nodes only inside our own editor. Never replace controls or their values.
+  const editorText = new Map([
+    ['Home Screen','Главный экран'],['Layout','Расположение'],['Home games','Игры на главном экране'],
+    ['Home icons','Обложки игр'],['Game list on Home','Список игр слева'],['Home art blur','Размытие фона'],
+    ['Steam shelves','Полки Steam'],['Steam shelves under Home','Полки под главным экраном'],
+    ["What's New",'Что нового'],['Look','Оформление'],['Colours','Цвета'],['Accent color','Цвет акцента'],
+    ['Background','Фон'],['Motion','Движение'],['Animations','Анимации'],['Boot animation','Анимация запуска'],
+    ['Bars','Панели'],['Top bar','Верхняя панель'],['Clock','Часы'],['Steam account button','Кнопка аккаунта Steam'],
+    ['Privacy blur','Скрывать баланс'],['Steam news button','Кнопка новостей Steam'],['Bottom bar','Нижняя панель'],
+    ['Friends','Друзья'],['Friends list','Список друзей'],['Offline friends','Друзья не в сети'],
+    ['Store & Web','Магазин и сайты'],['Store and Community','Магазин и сообщество'],
+    ['Theme language','Язык темы'],['Language','Язык'],['Auto','Автоматически'],
+    ['Steam default','Стандартный вид Steam'],['Recently played (installed)','Недавние из установленных'],
+    ['Recently played (whole library)','Недавние из всей библиотеки'],['Vertical art','Вертикальные'],
+    ['Wide art','Широкие'],['Hidden on Home and game pages','Скрывать на главной и в играх'],
+    ['Hidden on Home only','Скрывать только на главной'],['Always visible','Всегда показывать'],
+    ['Show','Показывать'],['Hide','Скрывать'],['Hidden','Скрыто'],['Visible','Видно'],['PS5 cards','Карточки PS5'],
+    ['Colors tab','Вкладка цветов'],['Game art','Обложка игры'],['Pure black','Чёрный'],['PS5 ambient waves','Волны PS5'],
+    ['Full','Все'],['Reduced','Минимум'],['On','Вкл.'],['Off','Выкл.'],['24-hour','24 часа'],['12-hour','12 часов'],
+    ['Hidden (PS5 profile)','Скрыто (профиль PS5)'],['List','Список'],['Faces','Аватары'],['PS5 style','Стиль PS5'],
+    ['Default: 10px','По умолчанию 10 пикселей'],
+    ["The PS5 Home Screen on top of the library home: your recently played games in a row, the selected game's art behind everything, Play, the \"…\" game menu and activity cards. Steam's own shelves stay below it.","Недавние игры, фон выбранной игры, запуск и карточки над полками Steam."],
+    ["Which games fill the row: what is installed on this PC, or everything in your library.","Показывать установленные игры или всю библиотеку."],
+    ["Art used for the square game icons on the Home Screen. Vertical: the 600×900 library art, cropped to its top (where the title usually is). Wide: the wide store capsule — the game's name is usually fully readable.","Вертикальная обложка обрезается сверху до квадрата. На широкой обычно лучше видно название."],
+    ["Steam's game list on the left. PS5 mode hides it on the Home Screen and on game pages, so a game opens as one full page; the Game Library (grid button or Ctrl+Shift+L) lists every game.","Список игр слева можно скрыть. Вся библиотека открывается кнопкой с сеткой или сочетанием Ctrl+Shift+L."],
+    ["How soft the selected game's art behind the Home Screen is. A light blur keeps it recognisable and the text easy to read; 0 is sharp.","Степень размытия фона игры. При нуле изображение остаётся чётким."],
+    ["Steam's own shelves (recent games, your collections) under the PS5 Home Screen.","Показывать недавние игры и коллекции Steam под главным экраном PS5."],
+    ["Steam's What's New shelf as PS5 content cards, or hidden.","Показывать новости в виде карточек PS5 или скрыть их."],
+    ["Highlight colour for buttons, focus, discounts and progress bars, in every window and on Steam's web pages. \"Colors tab\" uses the Accent from this theme's Colors tab.","Цвет кнопок, выделения, скидок и индикаторов прогресса. Свой цвет можно задать на вкладке цветов."],
+    ["What sits behind the glass in the main window when no game art is shown.","Фон главного окна, когда обложка игры не отображается."],
+    ["Full: PS5 motion for cards, panels, menus and the background. Reduced: near-instant, for slower PCs.","Полные анимации PS5 или ускоренные переходы для слабых компьютеров."],
+    ["The short PS5-style fade when the Steam window opens.","Плавное появление окна при запуске Steam."],
+    ["The clock in the top-right corner, as on the PS5.","Формат часов в правом верхнем углу."],
+    ["Steam's own account button. Hidden: the PS5 avatar is the single profile button — status, wallet, account details, store preferences and change account are in its panel (Control Center → Profile).","Когда кнопка скрыта, аккаунт и кошелёк доступны через аватар PS5."],
+    ["Blurs your wallet balance (in the PS5 profile panel and in Steam's account button) until you hover it — for streams and screenshots.","Скрывать баланс до наведения мыши. Удобно для трансляций и снимков экрана."],
+    ["Steam's news (megaphone) button in the top bar.","Отображение кнопки с мегафоном на верхней панели."],
+    ["Add a Game, Downloads (with live progress) and Friends & Chat as compact PS5 capsules, or Steam's own look.","Оформление кнопок добавления игры, загрузок и чата."],
+    ["The Offline group of the friends list: Steam's rows, or a grid of round faces (the name shows on hover).","Показывать друзей не в сети списком или сеткой аватаров."],
+    ["PS5 design for the Store (home, game pages with the PS Store header, search, wishlist grid), Workshop, discussions and the rest of the Community. User profiles always stay as Steam draws them. Steam default leaves every web page untouched.","Вид магазина, поиска, списка желаемого, мастерской и сообщества. Профили сохраняют стандартный вид Steam."],
+    ["Language of the text the theme draws itself (Home Screen, Control Center, Game Library, store panels). Auto follows your system.","Язык интерфейса PS5 и подписей в редакторе темы. Автоматический режим использует язык системы."],
+  ]);
+  const originals = new Map();
+  function localizeEditor(restore = false) {
+    const editor = !restore && doc.querySelector('.MillenniumDesktopSidebar_Editor[data-theme-name="PlayStation 5"]');
+    const ru = editor && lang() === 'ru';
+    for (const [n, original] of originals) {
+      if (ru && editor.contains(n) && n.data === original.translated) continue;
+      if (n.data === original.translated) n.data = original.source;
+      originals.delete(n);
+    }
+    if (!ru) return;
+    const walker = doc.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      const key = n.data.trim();
+      if (!editorText.has(key) || originals.has(n) || n.parentElement.closest('input,textarea,option,script,style')) continue;
+      const translated = n.data.replace(key, editorText.get(key));
+      originals.set(n, { source: n.data, translated });
+      n.data = translated;
+    }
+  }
+  onCleanup(() => localizeEditor(true));
 
   /* ───────────────────────── formatting ───────────────────────── */
 
@@ -402,7 +467,7 @@
         if (!d) return null;
         return {
           desc: decodeEntities(d.short_description || ''),
-          shots: (d.screenshots || []).map(s => ({ thumb: s.path_thumbnail, full: s.path_full })).filter(s => /^https?:\/\//.test(s.thumb || '')).slice(0, 10),
+          shots: (d.screenshots || []).map(s => ({ thumb: s.path_thumbnail, full: s.path_full })).filter(s => /^https?:\/\x2f/.test(s.thumb || '')).slice(0, 10),
           genres: (d.genres || []).map(g => g.description).slice(0, 3),
           release: d.release_date && d.release_date.date,
           developer: (d.developers || [])[0] || '',
@@ -471,7 +536,7 @@
     let holders = 0, hidden = false;
     const browser = () => safe(() => S().MainWindowBrowserManager.m_browser, null);
     const onWebPage = () => {
-      const lc = doc.querySelector('.LocalContentContainer');
+      const lc = doc.querySelector('.LocalContentContainer, .HlxcAb-IEBU-');
       const web = doc.querySelector('.BrowserWrapper');
       if (web && web.offsetParent !== null && (!lc || lc.style.display === 'none' || lc.offsetParent === null)) return true;
       return /^\/browser/.test(currentPath());
@@ -530,7 +595,7 @@
     const show = src => {
       mount();
       const next = layers[1 - front];
-      next.style.backgroundImage = `url("${String(src).replace(/"/g, '%22')}")`;
+      next.style.backgroundImage = `url("${String(src).replace(/\x22/g, '%22')}")`;
       next.classList.add('on');
       layers[front].classList.remove('on');
       front = 1 - front;
@@ -629,15 +694,15 @@
       });
     };
     const update = () => {
-      const bar = doc.querySelector('.SuperNavBar');
+      const bar = doc.querySelector('.SuperNavBar, .AvYYV-KXj-0-');
       if (!bar) { if (node) node.remove(); root.classList.remove('ps5-addr-on'); return; }
       if (!node) build();
       if (node.parentElement !== bar || bar.firstElementChild !== node) bar.insertBefore(node, bar.firstElementChild);
       root.classList.add('ps5-addr-on');
       const [backA, fwdA] = steamArrows();
       const en = a => !a || !a.classList.contains('Disabled');
-      node.querySelector('.ps5-addr-back').disabled = !en(backA);
-      node.querySelector('.ps5-addr-fwd').disabled = !en(fwdA);
+      node.querySelector('.ps5-addr-back')['disabled'] = !en(backA);
+      node.querySelector('.ps5-addr-fwd')['disabled'] = !en(fwdA);
       const web = WebView.onWebPage();
       const where = node.querySelector('.ps5-addr-where');
       let html, title;
@@ -645,7 +710,7 @@
         const url = webURL();
         let host = '', rest = '';
         try { const u = new URL(url); host = u.hostname.replace(/^www\./, ''); rest = (u.pathname + u.search).replace(/\/$/, ''); } catch (e) { host = url; }
-        html = `<b>${esc(host)}</b>${rest ? `<i> › ${esc(rest.replace(/^\//, ''))}</i>` : ''}`;
+        html = `<b>${esc(host)}</b>${rest ? `<i> › ${esc(rest.replace(/^\x2f/, ''))}</i>` : ''}`;
         title = url;
       } else {
         const [a, b] = sectionLabel(currentPath());
@@ -660,7 +725,7 @@
         node.querySelector('.ps5-addr-ico').innerHTML = web ? I.globe : I.home;
         where.title = web ? `${title}\n${lang() === 'ru' ? 'Нажмите, чтобы скопировать' : 'Click to copy'}` : title;
         where.classList.toggle('copyable', web);
-        node.querySelector('.ps5-addr-reload').hidden = !web;
+        node.querySelector('.ps5-addr-reload')['hidden'] = !web;
         const lbl = { back: lang() === 'ru' ? 'Назад' : 'Back', fwd: lang() === 'ru' ? 'Вперёд' : 'Forward', reload: lang() === 'ru' ? 'Обновить' : 'Reload' };
         for (const [cls, l] of [['back', lbl.back], ['fwd', lbl.fwd], ['reload', lbl.reload]]) {
           const b = node.querySelector('.ps5-addr-' + cls); b.title = l; b.setAttribute('aria-label', l);
@@ -688,7 +753,7 @@
       };
     };
     const mount = () => {
-      const bar = doc.querySelector('.SuperNavBar');
+      const bar = doc.querySelector('.SuperNavBar, .AvYYV-KXj-0-');
       if (!node) {
         node = h('div', '', `
           <button class="ps5-top-btn" data-act="library" title="">${icon('grid')}</button>
@@ -908,17 +973,20 @@
     };
 
     const update = () => {
-      const host = doc.querySelector('.LibraryHome');
+      const scroller = doc.querySelector('._4jbG0oe2QO4- .td8i5i5b0Hw-, .vkanknXlxnc- .td8i5i5b0Hw-');
+      const host = scroller || doc.querySelector('.LibraryHome, .vkanknXlxnc- .-Jz-lDb1AVM-');
       if (!host || cssVar('--ps5-home') === 'off' || !S()) { unmount(); return false; }
       if (!node) build();
       // The home is the first thing in the scroller, above Steam's What's New shelf and
       // shelves (both live in .Body.InnerContainer). v1.1.0 sat right before .LibraryHome,
       // i.e. UNDER What's New, which then opened the page.
-      const anchor = host.closest('.Body.InnerContainer') || host.parentElement;
+      const anchor = scroller || host.closest('.Body.InnerContainer') || host.parentElement;
+      if (!anchor) { unmount(); return false; }
       if (node.parentElement !== anchor || anchor.firstElementChild !== node) anchor.insertBefore(node, anchor.firstElementChild);
       root.classList.add('ps5-home-mounted');
       const now = Date.now();
-      if (now - checked > 3000 || !games.length) {
+      if (now - checked > 3000 || !games.length || node.lang !== lang()) {
+        node.lang = lang();
         checked = now;
         const picked = pickGames();
         const s = picked.map(a => `${a.appid}:${a.rt_custom_image_mtime || 0}`).join('|') + '|' + lang() + '|' + cssVar('--ps5-home-icons');
@@ -1515,7 +1583,7 @@
      and puts the game's art behind the glass. */
   const Details = (() => {
     // the header already shows the art: no second copy washed over the whole page
-    const update = () => { if (/^\/library\/app\//.test(currentPath())) Bg.clear(); };
+    const update = () => { if (/^\/library\/app\x2f/.test(currentPath())) Bg.clear(); };
     return { update };
   })();
 
@@ -1549,13 +1617,14 @@
     const tick = () => {
       if (!doc.body) return;
       Bg.mount();
+      localizeEditor();
       Topbar.mount();
       const path = currentPath();
       const onHome = Home.update();
       Details.update();
       // background: home → selected game; game page → set by Details; elsewhere → ambient
-      if (!onHome && !/^\/library\/app\//.test(path) && !Library.isOpen()) Bg.clear();
-      const onApp = /^\/library\/app\//.test(path);
+      if (!onHome && !/^\/library\/app\x2f/.test(path) && !Library.isOpen()) Bg.clear();
+      const onApp = /^\/library\/app\x2f/.test(path) || (!onHome && [...doc.querySelectorAll('.MainPanel .PlayBar, .vkanknXlxnc- .Aq5NYlWgszU-, .vkanknXlxnc- .shMQ9aPAAXY-')].some(el => el.getClientRects().length && !el.closest('.FcMG2BRXDXw-, .mbalISjHmHQ-')));
       root.classList.toggle('ps5-on-app', onApp);
       // «Game list»: hidden on Home and game pages (default) · Home only · always visible
       const listMode = cssVar('--ps5-home-sidebar');
@@ -1578,7 +1647,7 @@
     let watched = null;
     const watch = () => {
       if (watched && watched.isConnected && watched !== doc.body) return;
-      const target = doc.querySelector('.MainPanel') || doc.body;
+      const target = doc.querySelector('.MainPanel, .OnJ8dHEJeWk-') || doc.body;
       if (!target || target === watched) return;
       mo.disconnect();
       mo.observe(target, { childList: true, subtree: true });
@@ -1599,7 +1668,7 @@
 
     const start = () => {
       Downloads.start();
-      tick(); watch(); hookHistory(); boot();
+      watch(); hookHistory(); soon(); boot();
       every(() => {
         if (doc.hidden) return;
         watch(); hookHistory(); soon();

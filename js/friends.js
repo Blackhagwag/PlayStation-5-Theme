@@ -18,7 +18,7 @@
   const CDN = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/';
   const art = id => `url("${CDN}${id}/library_hero.jpg"), url("${CDN}${id}/header.jpg")`;
   const appidOf = img => {
-    const m = /\/apps\/(\d+)\//.exec((img && (img.currentSrc || img.getAttribute('src'))) || '');
+    const m = /\/apps\/(\d+)\x2f/.exec((img && (img.currentSrc || img.getAttribute('src'))) || '');
     return m ? m[1] : '';
   };
   const root = document.documentElement;

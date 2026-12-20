@@ -36,7 +36,7 @@
   const state = window.__ps5Web = { kind: '', on: false };
 
   const STORE_PAGES = [
-    ['wishlist', /^\/wishlist/i], ['app', /^\/app\//i], ['sub', /^\/(sub|bundle)\//i], ['search', /^\/search/i],
+    ['wishlist', /^\/wishlist/i], ['app', /^\/app\x2f/i], ['sub', /^\/(sub|bundle)\x2f/i], ['search', /^\/search/i],
     ['cart', /^\/cart/i], ['account', /^\/account/i], ['charts', /^\/charts/i], ['explore', /^\/explore/i],
     ['category', /^\/(category|tags|genre|curator|developer|publisher|franchise|specials|sale|vr|greatondeck)/i],
     ['news', /^\/news/i], ['points', /^\/points/i], ['calendar', /^\/personalcalendar/i], ['recommender', /^\/recommender/i],
@@ -48,9 +48,9 @@
     ['friends', /^\/(id|profiles)\/[^/]+\/(friends|groups|followedgames|following)(\/|$|\?)/i],
     ['badges', /^\/(id|profiles)\/[^/]+\/(badges|gamecards|badge)/i], ['inventory', /^\/(id|profiles)\/[^/]+\/(inventory|tradeoffers)/i],
     ['screenshots', /^\/(id|profiles)\/[^/]+\/(screenshots|images|videos|myworkshopfiles|mycollections|recommended|reviews)|^\/sharedfiles\/filedetails.*screenshot/i],
-    ['userpage', /^\/(id|profiles)\//i],
-    ['workshop', /^\/(workshop|sharedfiles)/i], ['discussions', /^\/discussions|\/discussions\//i],
-    ['market', /^\/market/i], ['hub', /^\/app\//i], ['groups', /^\/groups\//i], ['home', /^\/($|\?|home)/i],
+    ['userpage', /^\/(id|profiles)\x2f/i],
+    ['workshop', /^\/(workshop|sharedfiles)/i], ['discussions', /^\/discussions|\/discussions\x2f/i],
+    ['market', /^\/market/i], ['hub', /^\/app\x2f/i], ['groups', /^\/groups\x2f/i], ['home', /^\/($|\?|home)/i],
   ];
   const kindOf = () => {
     const path = location.pathname + location.search;
@@ -68,9 +68,9 @@
     if (state.kind !== 'app' && state.kind !== 'hub') { root.style.removeProperty('--ps5-page-art'); return; }
     let url = '';
     const bg = document.querySelector('.game_page_background[style*="url"], .apphub_background[style*="url"], .page_background_holder[style*="url"]');
-    if (bg) { const m = /url\((['"]?)(.*?)\1\)/.exec(bg.getAttribute('style') || ''); if (m) url = m[2]; }
+    if (bg) { const m = /url\(([\x27\x22]?)(.*?)\1\)/.exec(bg.getAttribute('style') || ''); if (m) url = m[2]; }
     if (!url) { const meta = document.querySelector('meta[property="og:image"]'); if (meta) url = meta.content || ''; }
-    if (url && /^https?:\/\//.test(url)) root.style.setProperty('--ps5-page-art', `url("${url.replace(/"/g, '%22')}")`);
+    if (url && /^https?:\/\x2f/.test(url)) root.style.setProperty('--ps5-page-art', `url("${url.replace(/\x22/g, '%22')}")`);
   };
 
   const markMounts = () => {

@@ -2,7 +2,7 @@
   "name": "PlayStation 5",
   "description": "A PlayStation 5 shell for the Steam desktop client: PS5 Home Screen with your real games, Game Library, Control Center, PS5 game pages, a PS Store look for the store and wishlist, glass menus and smooth motion — every Steam function kept. Not affiliated with Sony Interactive Entertainment.",
   "author": "Blackhagwag",
-  "version": "1.8.3.1",
+  "version": "1.8.6",
   "source": "https://github.com/Blackhagwag/PlayStation-5-Theme",
   "github": {
     "owner": "Blackhagwag",
@@ -24,7 +24,7 @@
   "UseDefaultPatches": false,
   "Patches": [
     {
-      "MatchRegexString": "^Steam$",
+      "MatchRegexString": "^(Steam|SP Desktop(_uid[0-9]+)?)$",
       "TargetCss": [
         "css/shared.css",
         "css/menus.css",
@@ -131,7 +131,7 @@
         "Steam default": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/home-off.css"
           }
@@ -148,7 +148,7 @@
         "Recently played (whole library)": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/home-all.css"
           }
@@ -165,7 +165,7 @@
         "Wide art": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/home-icons-wide.css"
           }
@@ -182,7 +182,7 @@
         "Hidden on Home only": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/sidebar-home-only.css"
           }
@@ -190,7 +190,7 @@
         "Always visible": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/sidebar-home-show.css"
           }
@@ -220,7 +220,7 @@
         "Hide": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/shelves-hide.css"
           }
@@ -237,7 +237,7 @@
         "Hidden": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/whatsnew-hide.css"
           }
@@ -254,7 +254,7 @@
         "Cosmic Red": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -274,7 +274,7 @@
         "Nova Pink": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -294,7 +294,7 @@
         "Galactic Purple": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -314,7 +314,7 @@
         "Starlight Blue": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -334,7 +334,7 @@
         "Volcanic Orange": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -363,7 +363,7 @@
         "PS5 ambient waves": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/bg-waves.css"
           }
@@ -371,7 +371,7 @@
         "Pure black": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/bg-black.css"
           }
@@ -388,7 +388,7 @@
         "Reduced": {
           "TargetCss": {
             "affects": [
-              "^Steam$",
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$",
               ".DesktopUI",
               ".friendsui-container",
               "Menu$",
@@ -415,7 +415,7 @@
         "Off": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/boot-off.css"
           }
@@ -432,7 +432,7 @@
         "12-hour": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/clock-12.css"
           }
@@ -440,7 +440,7 @@
         "Hidden": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/clock-off.css"
           }
@@ -457,7 +457,7 @@
         "Visible": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/account-show.css"
           }
@@ -474,7 +474,7 @@
         "On": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/privacy-blur.css"
           }
@@ -491,7 +491,7 @@
         "Hidden": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/news-hide.css"
           }
@@ -508,7 +508,7 @@
         "Steam default": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/bottombar-steam.css"
           }
@@ -559,7 +559,7 @@
         "English": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/lang-en.css"
           }
@@ -567,7 +567,7 @@
         "Русский": {
           "TargetCss": {
             "affects": [
-              "^Steam$"
+              "^(Steam|SP Desktop(_uid[0-9]+)?)$"
             ],
             "src": "css/options/lang-ru.css"
           }

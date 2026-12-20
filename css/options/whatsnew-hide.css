@@ -1,3 +1,5 @@
 /* What's New → Hidden. html prefix: option files load before main.css */
 html .LibraryHome div:has(> .UpdatesContainer),
 html .UpdatesContainer { display: none !important; }
+
+html .td8i5i5b0Hw- .txLryFC2Jig- { display: none !important; }

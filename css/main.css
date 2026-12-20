@@ -168,6 +168,7 @@ body.DesktopUI,
    label, all share one height and one type size, and the strip is a single capsule.
    Order is Steam's: 1 Store, 2 Library, 3 Community, profile = the tab whose button
    holds the user name in a <span>, 5 Console (dev builds only). */
+html.ps5-theme .d6lC1DgobB8- .AvYYV-KXj-0-,
 .TopBar .SuperNavBar {
   display: flex !important;
   align-items: center !important;
@@ -883,3 +884,36 @@ html.ps5-web-hidden .BrowserWrapper { visibility: hidden; }
 
 .BrowserWrapper { background: transparent !important; }
 .MillenniumSettings { background: transparent !important; }
+
+/* Steam desktop module layout (Dec 2026). Keep the readable selectors above
+   for older clients. Never hide a route, its scroll parent or the native grid. */
+html.ps5-theme :is(.vkanknXlxnc-, .OnJ8dHEJeWk-, ._5vCM-W9orgY-, .Ts7QPz3pNsA-,
+    ._4jbG0oe2QO4-, .td8i5i5b0Hw-, .-Jz-lDb1AVM-, .Rt1W3uXgXFk-, .shMQ9aPAAXY-,
+    .aqfOaplliDM-, .tDK2Pg6-zpk-, .AvYYV-KXj-0-, .d6lC1DgobB8-) {
+  background: transparent !important;
+}
+html.ps5-theme :is(.v-FPNUwrkrc-, .rOIqmU9Ripo-) {
+  background: var(--ps5-glass, rgba(15,24,43,.42)) !important;
+  border-radius: var(--ps5-r-l, 18px);
+}
+html.ps5-hide-list .vkanknXlxnc- :is(.uht8-6ZJUF0-, .O6-bj2KvXcU-) { display: none !important; }
+html.ps5-on-app .Aq5NYlWgszU- .nXL8r1X8zLo- {
+  background: var(--ps5-glass, rgba(12,18,36,.72)) !important;
+  backdrop-filter: blur(22px);
+}
+html.ps5-on-app .Aq5NYlWgszU- .-hiWGIFEsJs- {
+  background: white !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+html.ps5-on-app .Aq5NYlWgszU- .-hiWGIFEsJs- .ucMtLnTJ6s4- {
+  background: transparent !important;
+  color: #0b0b0f !important;
+  box-shadow: none !important;
+}
+html.ps5-on-app .Aq5NYlWgszU- .-hiWGIFEsJs- .ucMtLnTJ6s4- :is(span, div, svg, path) {
+  color: #0b0b0f !important;
+  fill: currentColor !important;
+}
+html.ps5-theme .HlxcAb-IEBU- > ._1vRnipgcEJM- { display: none !important; }
+html.ps5-on-app .MainPanel .AppDetailsTransitionGroup > div > div:has(> .AppDetailsMain, > .PlayBar) { background: transparent !important; }

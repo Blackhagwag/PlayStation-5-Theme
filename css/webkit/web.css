@@ -2491,8 +2491,27 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
   border-radius: var(--ps5-r) !important;
 }
 &.ps5-p-search .search_result_row:hover { box-shadow: 0 0 0 2px #fff !important; transform: none !important; }
-&.ps5-p-search .search_result_row .search_discount_block,
-&.ps5-p-search .search_result_row .discount_block { border-radius: 10px !important; overflow: hidden; }
+/* Steam sizes the price wrapper to a fraction of its own grid track.
+   Fill that track and let long prices grow towards the start edge. */
+.search_result_row .responsive_search_name_combined > .search_price_discount_combined {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  justify-self: end;
+}
+.search_result_row :is(.search_discount_and_price, .search_discount_block) {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.search_result_row :is(.search_price_discount_combined, .search_discount_and_price, .discount_block, .discount_prices) {
+  overflow: visible !important;
+}
+.search_result_row .search_discount_block { justify-content: flex-end !important; }
+.search_result_row :is(.discount_prices, .discount_pct, .discount_final_price, .discount_original_price) {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
 &.ps5-p-search .search_pagination_right a,
 &.ps5-p-search .search_pagination_right span {
   padding: 3px 10px !important;

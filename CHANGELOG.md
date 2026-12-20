@@ -4,6 +4,17 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.8.6] — 2026-12-21 — December Steam Library compatibility and Store prices
+
+### Fixed
+- Keep the 1.8.3.1 Home Screen, Game Library, Control Center and game menu. Fix a startup syntax error during Millennium selector processing that left only the native Steam shelves visible.
+- Restore PS5 Home, artwork, the game list toggle and Collections styling on the December Steam layout. Thanks to FieraHord for identifying the window and selector changes in #5.
+- Translate the PS5 theme editor labels and descriptions in Russian without changing saved option keys (#3). Steam and Millennium keep their own interface languages.
+- **Store > All New Releases and search results** now use the full price column. Long prices and discount badges are no longer cropped by the theme.
+- **Library** can now recognize game pages from the visible play bar or overview when Steam's navigation history is unavailable. Updated the background and game list selectors for the new Library layout.
+
+If you installed the temporary PS5 Theme Auto-Fix plugin, disable it before testing this release.
+
 ## [1.8.3.1] — 2026-11-29 — Bare top tabs (small patch)
 
 ### Changed
