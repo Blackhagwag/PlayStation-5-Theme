@@ -28,9 +28,9 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.12.1';
+  const VERSION = '1.12.2';
   const doc = document;
-  const root = doc.documentElement;
+  let root = doc.documentElement;
 
   /* ───────────────────────── lifecycle bookkeeping ───────────────────────── */
 
@@ -2777,10 +2777,19 @@
     let queued = 0, pendingSince = 0;
     const tick = () => {
       if (!doc.body || doc.hidden) return;
+      if(root!==doc.documentElement)root=doc.documentElement;
+      if(!root.classList.contains('ps5-theme'))root.classList.add('ps5-theme');
       Bg.mount();
       localizeEditor();
       Topbar.mount();
-      const path = currentPath();
+      // During the handoff the shared history can still point to Big Picture.
+      // Recover only if the desktop Library Home is actually visible.
+      let path = currentPath();
+      if (/^\/(?:library\/tab\/|gamepadui(?:\/|$)|home\/?$)/i.test(path)) {
+        const home = doc.querySelector('.OnJ8dHEJeWk- .td8i5i5b0Hw-, .MainPanel .LibraryHome');
+        if (home?.getClientRects().length && !home.closest('.FcMG2BRXDXw-, .mbalISjHmHQ-') &&
+            getComputedStyle(home).visibility==='visible') path='/library/home';
+      }
       const route = Details.route(path);
       const onApp = !!route;
       const canHome = !onApp && (!path || path === '/' || /^\/library(?:\/home)?\/?$/.test(path));
@@ -2837,6 +2846,7 @@
       const hist = historyOf();
       if (history === hist) return;
       if (unlisten) { safe(unlisten); unlisten = null; }
+      history = null;
       if (hist && typeof hist.listen === 'function') {
         try {
           const u = hist.listen(() => { Library.close(); CC.close(); GameMenu.close(); closeDescription(); soon(); });
@@ -2847,7 +2857,17 @@
     };
     onCleanup(() => { if (unlisten) unlisten(); });
 
+    const restore = () => {
+      if (queued) cancelAnimationFrame(queued);
+      queued=0;
+      if (doc.hidden || !doc.body) return;
+      appsCache.at=0;
+      watch(); hookHistory(); soon();
+    };
     const start = () => {
+      listen(window,'pageshow',restore);
+      listen(window,'focus',restore);
+      listen(doc,'visibilitychange',restore);
       Downloads.start();
       watch(); hookHistory(); soon(); boot();
       every(() => {
@@ -2872,7 +2892,6 @@
     }
     if (CC.key(e) || Home.key(e)) e.preventDefault();
   }, true);
-  listen(doc, 'visibilitychange', () => { if (!doc.hidden) Shell.soon(); });
   listen(window, 'popstate', Shell.soon);
   listen(window, 'hashchange', Shell.soon);
   listen(window, 'resize', () => { if (Library.isOpen()) root.style.setProperty('--ps5-top', Math.round((doc.querySelector('.TitleBar') || { getBoundingClientRect: () => ({ bottom: 32 }) }).getBoundingClientRect().bottom) + 'px'); }, { passive: true });

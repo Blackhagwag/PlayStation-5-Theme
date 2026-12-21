@@ -299,6 +299,12 @@
     panel.setAttribute('aria-hidden','true');
     const shelf=make('shelf'),clip=make('clip',shelf), row=make('row',clip), title=make('title',shelf), all=make('all',shelf);
     icon(all,'grid');all.title=tr('Библиотека','Library');
+    const libraryView=make('collection'),libraryCopy=make('collection-copy',libraryView);
+    const libraryName=make('collection-name',libraryCopy),summary=make('collection-summary',libraryCopy);
+    const browse=make('open',libraryCopy),fan=make('collection-art',libraryView);
+    libraryName.textContent=tr('Библиотека игр','Game Library');
+    icon(browse,'grid');browse.append(doc.createTextNode(tr('Открыть библиотеку','Open Library')));
+    libraryView.hidden=true;
     const about=make('about'), mark=make('mark',about),heading=make('heading',about), desc=make('desc',about),last=make('last',about);
     const actions=make('actions',about),go=make('open',actions),more=make('more',actions),cloud=make('cloud',actions);
     icon(go,'play'); go.append(doc.createTextNode(tr('Центр игры','Game hub')));
@@ -325,6 +331,33 @@
       card.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,view:window,clientX:r.x+r.width/2,clientY:r.y+r.height/2}));
     };
     all.onclick=()=>open(shortcut);
+    browse.onclick=()=>open(shortcut);
+    // The last item in Recent Games is a native link, not an app. Only
+    // borrow art from the visible shelf. Never preview a hidden game.
+    function showLibrary(records){
+      const covers=records.filter(r=>r.id && r.src).slice(-3);
+      const sig=covers.map(r=>r.id+'|'+r.src).join(';');
+      if(fan.dataset.key!==sig){
+        fan.dataset.key=sig;
+        fan.replaceChildren();
+        for(const item of covers){
+          const slot=make('collection-cover',fan);
+          portrait(item,slot);
+        }
+      }
+      const counts=safe(()=>{
+        const apps=store('appStore').allApps,collections=store('collectionStore');
+        let total=0,installed=0;
+        for(const a of apps){
+          if(!a || (a.app_type!==1 && a.app_type!==1073741824) || a.visible_in_game_list===false ||
+              collections?.BIsHidden?.(a.appid))continue;
+          total++;
+          if(isInstalled(a))installed++;
+        }
+        return total ? tr('Всего игр: ','Games: ')+total+'   ·   '+tr('Установлено: ','Installed: ')+installed : '';
+      });
+      setText(summary,counts||tr('Все игры, коллекции и избранное','All games, collections and favorites'));
+    }
     go.onclick=()=>open(selected);
     more.onclick=()=>options(selected);
     story.onclick=()=>{if(latest)safe(()=>store('SteamClient').URL.ExecuteSteamURL('steam://openurl/'+latest));};
@@ -414,6 +447,7 @@
         return;
       }
       shortcut=rail.querySelector('[class~="vBiGF8lDUsk-"]') || Array.from(rail.querySelectorAll('[role="link"]')).find(c=>!cards.includes(c));
+      const wasLibrary=library;
       library=!!shortcut?.matches('.gpfocus,:focus');
       const focused=rail.querySelector('.gpfocus')||doc.activeElement;
       const current=focused?.closest(tile)||focused?.querySelector(tile)||
@@ -431,6 +465,8 @@
       updateRow(records);
       all.hidden=!shortcut;
       all.classList.toggle('ps5-bp-chosen',library);
+      libraryView.hidden=!library;
+      if(library && (!wasLibrary || !fan.childElementCount))showLibrary(records);
       const base=86*unit,extra=43*unit;
       const room=width*.938-(shortcut?100*unit:0);
       const visible=Math.max(2,Math.round((room-extra+14*unit)/(100*unit)));
@@ -450,8 +486,12 @@
       const after=local+base+extra+gap;
       const before=room-after<Math.min(370*unit,room*.38);
       title.style.left=(library||before?0:after)+'px';
-      title.style.width=Math.max(0,library?room:before?local-gap:room-after)+'px';
+      title.style.width=Math.max(0,library?room-extra-gap:before?local-gap:room-after)+'px';
       panel.classList.toggle('ps5-bp-library',library);
+      if(library){
+        if(active){clearData();active='';}
+        return;
+      }
       const key=record.id+'|'+record.name+'|'+String(!!record.app);
       if(key!==active){active=key;load(record);}
     }
@@ -782,13 +822,25 @@
     }
   });
   routes.observe(doc, { childList: true, subtree: true });
-  doc.addEventListener('visibilitychange', schedule);
+  function resume(){
+    if(dead)return;
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    if(!doc.hidden)schedule();
+  }
+  function suspend(event){
+    if(!event.persisted)destroy();
+    else if(frame){cancelAnimationFrame(frame);frame=0;}
+  }
+  doc.addEventListener('visibilitychange', resume);
+  window.addEventListener('pageshow',resume);
+  window.addEventListener('focus',resume);
   doc.addEventListener('load', scheduleStyles, true);
   function scheduleStyles(event) {
     if (event.target.tagName === 'LINK') schedule();
   }
   window.addEventListener('resize', schedule);
-  window.addEventListener('pagehide', destroy);
+  window.addEventListener('pagehide', suspend);
   function destroy() {
     dead = true;
     hub?.dispose();
@@ -796,10 +848,12 @@
     routes.disconnect();
     cancelAnimationFrame(frame);
     page?.dispose();
-    doc.removeEventListener('visibilitychange', schedule);
+    doc.removeEventListener('visibilitychange', resume);
+    window.removeEventListener('pageshow',resume);
+    window.removeEventListener('focus',resume);
     doc.removeEventListener('load', scheduleStyles, true);
     window.removeEventListener('resize', schedule);
-    window.removeEventListener('pagehide', destroy);
+    window.removeEventListener('pagehide', suspend);
     delete window[key];
   }
   window[key] = destroy;

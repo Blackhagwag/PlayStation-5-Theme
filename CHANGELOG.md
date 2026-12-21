@@ -4,6 +4,12 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.12.2] — Big Picture Library and window recovery
+
+- Show a dedicated Library preview with recent covers, game counts when available and an Open Library action.
+- Align the Library selection with the portrait row and suppress Steam's duplicate focus rectangle on the original shortcut.
+- Refresh desktop Library bindings when the Steam window returns. Keep Big Picture handlers alive when a page is temporarily cached.
+
 ## [1.12.1] — Desktop Library compatibility (#6)
 
 - Keep the library shortcut outside the scrolling list of games and place long titles to the left near the end of the row.

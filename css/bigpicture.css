@@ -113,7 +113,7 @@
   }
   #Main [data-ps5-bp-caption] [data-ps5-bp-rail] {
     position:absolute !important;top:var(--bp-top);width:100% !important;
-    opacity:.001;pointer-events:none !important;transform:none !important;z-index:0;
+    opacity:0!important;pointer-events:none !important;transform:none !important;z-index:0;
   }
   #Main [data-ps5-bp-caption] [data-ps5-bp-rail] * {pointer-events:none !important}
   #Main [data-ps5-bp-caption] [data-ps5-bp-art] {
@@ -163,7 +163,10 @@
     outline:2px solid #fff;outline-offset:2px;
     box-shadow:0 0 0 3px #090e1d88,0 5px 30px rgb(var(--ps5-hub-light,152 200 255)/.56);
   }
-  .ps5-bp-all.ps5-bp-chosen {width:var(--ps5-hub-box);height:var(--ps5-hub-h)}
+  .ps5-bp-all.ps5-bp-chosen {
+    color:#0b1a2d;background:linear-gradient(140deg,#fff,#cbdefa);
+    --ps5-hub-light:103 178 255;
+  }
   .ps5-bp-title {
     position:absolute;top:calc(148 * var(--ps5-hub-u));font:600 calc(25 * var(--ps5-hub-u))/1.2 var(--pad-font);
     letter-spacing:-.032em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
@@ -218,6 +221,34 @@
   .ps5-bp-story-date {font-size:calc(14 * var(--ps5-hub-u));margin-top:calc(6 * var(--ps5-hub-u));color:#eff2f8}
   .ps5-bp-library :is(.ps5-bp-about,.ps5-bp-stats,.ps5-bp-right) {visibility:hidden}
   .ps5-bp-library .ps5-bp-title {text-align:end}
+  /* Steam draws its focus ring in a sibling layer, outside the original
+     carousel. Hide only the duplicate when its library link has DOM focus. */
+  :root:has(#Main [data-ps5-bp-caption] [data-ps5-bp-rail] [class~="vBiGF8lDUsk-"]:focus)
+    [class~="_-5HDHEcJvzI-"] > [class~="bXqaBMkoZYQ-"] {opacity:0!important;animation:none!important}
+  #Main [data-ps5-bp-caption]:has(.ps5-bp-library) [data-ps5-bp-art]::after {
+    background:radial-gradient(ellipse at 73% 63%,#4e9dec70,transparent 52%),
+      linear-gradient(105deg,#081125ed,#112950a8 65%,#07152aa8),linear-gradient(0deg,#030914ee,transparent);
+  }
+  .ps5-bp-collection {
+    --lib-u:var(--ps5-hub-u);
+    position:absolute;top:calc(var(--bp-top) + 215 * var(--lib-u));bottom:var(--bp-bottom);width:100%;
+    display:flex;align-items:center;justify-content:space-between;animation:ps5-pad-in var(--pad-motion);
+  }
+  .ps5-bp-collection-copy {width:48%;text-shadow:0 3px 16px #02071255}
+  .ps5-bp-collection-name {font-size:calc(62 * var(--lib-u));letter-spacing:-.045em;font-weight:600;line-height:1.12}
+  .ps5-bp-collection-summary {font-size:calc(22 * var(--lib-u));margin-top:calc(18 * var(--lib-u));color:#e1ecff;white-space:pre-wrap}
+  .ps5-bp-collection .ps5-bp-open {width:fit-content;margin-top:calc(38 * var(--lib-u));text-shadow:none}
+  .ps5-bp-collection-art {display:flex;align-items:center;justify-content:center;width:49%;isolation:isolate}
+  .ps5-bp-collection-cover {
+    width:calc(230 * var(--lib-u));aspect-ratio:2/3;flex:none;position:relative;border-radius:calc(16 * var(--lib-u));overflow:hidden;
+    box-shadow:0 16px 36px #0106136b,0 0 calc(52 * var(--lib-u)) rgb(var(--ps5-hub-light,112 175 255)/.26);
+  }
+  .ps5-bp-collection-cover:empty {visibility:hidden}
+  .ps5-bp-collection-cover img {width:100%;height:100%;object-fit:cover}
+  .ps5-bp-collection-cover::after {content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff38}
+  .ps5-bp-collection-cover:first-child:not(:last-child) {transform:translate(21%,4%) rotate(-9deg) scale(.9);z-index:-1}
+  .ps5-bp-collection-cover:last-child:nth-child(3) {transform:translate(-21%,4%) rotate(9deg) scale(.9);z-index:-1}
+  @media (prefers-reduced-motion:reduce) {.ps5-bp-collection {animation:none}}
   /* Distinguish library selection from hover, and carry the artwork colours
      into the grid without changing virtual cell measurements. */
   #Main [role="tabpanel"][data-ps5-bp-grid] {
