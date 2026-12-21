@@ -1,8 +1,8 @@
 {
   "name": "PlayStation 5",
-  "description": "A PlayStation 5 shell for the Steam desktop client: PS5 Home Screen with your real games, Game Library, Control Center, PS5 game pages, a PS Store look for the store and wishlist, glass menus and smooth motion — every Steam function kept. Not affiliated with Sony Interactive Entertainment.",
+  "description": "PlayStation 5 for Steam Desktop and Big Picture. Cinematic home, game hubs, library, Control Center, store and wishlist. Big Picture keeps Steam Input, button prompts and game actions. Unofficial fan project.",
   "author": "Blackhagwag",
-  "version": "1.8.6",
+  "version": "1.12.1",
   "source": "https://github.com/Blackhagwag/PlayStation-5-Theme",
   "github": {
     "owner": "Blackhagwag",
@@ -14,7 +14,8 @@
     "PlayStation",
     "Glass",
     "Animated",
-    "Blue"
+    "Blue",
+    "Big Picture"
   ],
   "header_image": "https://raw.githubusercontent.com/Blackhagwag/PlayStation-5-Theme/HEAD/assets/real/header-store.jpg",
   "splash_image": "https://raw.githubusercontent.com/Blackhagwag/PlayStation-5-Theme/HEAD/assets/real/home.jpg",
@@ -33,6 +34,11 @@
         "css/millennium.css"
       ],
       "TargetJs": "js/ps5.js"
+    },
+    {
+      "MatchRegexString": "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$",
+      "TargetCss": "css/bigpicture.css",
+      "TargetJs": "js/bigpicture.js"
     },
     {
       "MatchRegexString": ".DesktopUI",
@@ -121,6 +127,31 @@
     }
   ],
   "Conditions": {
+    "Big Picture": {
+      "description": "Portrait covers and full-screen game pages with achievements, news and DLC. Compact keeps the original layout. Reopen Big Picture after switching layouts.",
+      "tab": "Big Picture",
+      "section": "Layout",
+      "default": "PlayStation 5",
+      "values": {
+        "PlayStation 5": {},
+        "Compact": {
+          "TargetCss": {
+            "affects": [
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/bp-compact.css"
+          }
+        },
+        "Steam default": {
+          "TargetCss": {
+            "affects": [
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/bp-off.css"
+          }
+        }
+      }
+    },
     "Home Screen": {
       "description": "The PS5 Home Screen on top of the library home: your recently played games in a row, the selected game's art behind everything, Play, the \"…\" game menu and activity cards. Steam's own shelves stay below it.",
       "tab": "Home Screen",
@@ -156,7 +187,7 @@
       }
     },
     "Home icons": {
-      "description": "Art used for the square game icons on the Home Screen. Vertical: the 600×900 library art, cropped to its top (where the title usually is). Wide: the wide store capsule — the game's name is usually fully readable.",
+      "description": "Show full vertical Steam covers (600×900). Wide art fits the landscape capsule inside each tile.",
       "tab": "Home Screen",
       "section": "Layout",
       "default": "Vertical art",
@@ -266,7 +297,8 @@
               ".ModalDialogPopup",
               ".FullModalOverlay",
               "https://(store\\.steampowered\\.com|steamcommunity\\.com|checkout\\.steampowered\\.com)(/.*)?",
-              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/accent-red.css"
           }
@@ -286,7 +318,8 @@
               ".ModalDialogPopup",
               ".FullModalOverlay",
               "https://(store\\.steampowered\\.com|steamcommunity\\.com|checkout\\.steampowered\\.com)(/.*)?",
-              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/accent-pink.css"
           }
@@ -306,7 +339,8 @@
               ".ModalDialogPopup",
               ".FullModalOverlay",
               "https://(store\\.steampowered\\.com|steamcommunity\\.com|checkout\\.steampowered\\.com)(/.*)?",
-              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/accent-purple.css"
           }
@@ -326,7 +360,8 @@
               ".ModalDialogPopup",
               ".FullModalOverlay",
               "https://(store\\.steampowered\\.com|steamcommunity\\.com|checkout\\.steampowered\\.com)(/.*)?",
-              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/accent-starlight.css"
           }
@@ -346,7 +381,8 @@
               ".ModalDialogPopup",
               ".FullModalOverlay",
               "https://(store\\.steampowered\\.com|steamcommunity\\.com|checkout\\.steampowered\\.com)(/.*)?",
-              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/accent-orange.css"
           }
@@ -398,7 +434,8 @@
               "ModalDialogBody",
               "DesktopToastContainer",
               ".ModalDialogPopup",
-              ".FullModalOverlay"
+              ".FullModalOverlay",
+              "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/motion-reduced.css"
           }

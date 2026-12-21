@@ -6,7 +6,7 @@
      · Game Library     (full-screen grid: Installed / All, search, sort, filter)
      · Control Center   (profile, friends, notifications, voice, music,
                          downloads, settings, power)
-     · Game hub strip   (game page: activity cards, description, screenshots)
+     · Game hub         (Steam app route, media, badges, news, DLC, community)
      · Top bar extras   (Library / Control Center buttons, avatar, clock)
    All data comes from the Steam client itself (window.opener: appStore,
    collectionStore, appDetailsStore, SteamUIStore, SteamClient, FriendStore)
@@ -28,7 +28,7 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.8.6';
+  const VERSION = '1.12.1';
   const doc = document;
   const root = doc.documentElement;
 
@@ -66,19 +66,25 @@
     return null;
   };
   const safe = (fn, fallback) => { try { const v = fn(); return v === undefined ? fallback : v; } catch (e) { return fallback; } };
+  const store = key => safe(() => S()[key], null) || safe(() => window[key], null) || safe(() => window.opener[key], null);
+  const historyOf = () => safe(() => store('SteamUIStore').WindowStore.MainWindowInstance.m_history, null) ||
+    safe(() => store('tempNavStore').m_history, null) || safe(() => store('SteamUIStore').m_history, null);
 
   const steamURL = url => {
     try { SC().URL.ExecuteSteamURL(url); return true; } catch (e) { console.warn('[PS5] steam url failed', url, e); return false; }
   };
   const openWeb = url => steamURL('steam://openurl/' + url);
   const navigate = path => {
-    const o = S();
-    try { o.SteamUIStore.Navigate(path); return; } catch (e) { /* older client */ }
+    try { store('SteamUIStore').Navigate(path); return; } catch (e) { /* older client */ }
     const m = /^\/library\/app\/(\d+)/.exec(path);
     if (m) steamURL('steam://nav/games/details/' + m[1]);
     else steamURL('steam://open/library/view/home');
   };
-  const currentPath = () => safe(() => S().SteamUIStore.WindowStore.MainWindowInstance.m_history.location.pathname, '') || '';
+  const currentPath = () => safe(() => historyOf().location.pathname, '') ||
+    safe(() => store('tempNavStore').m_locationPathname, '') ||
+    safe(() => store('SteamUIStore').WindowStore.MainWindowInstance.m_locationPathname, '') ||
+    (location.hash.startsWith('#/library') ? location.hash.slice(1) : '') ||
+    (location.pathname.startsWith('/library') ? location.pathname : '');
 
   /* ───────────────────────── small helpers ───────────────────────── */
 
@@ -107,6 +113,14 @@
   const STR = {
     en: {
       play: 'Play', stop: 'Stop', cancel: 'Cancel', install: 'Install', details: 'Game hub', more: 'More',
+      resume: 'Resume download', update: 'Update', download: 'Download', preload: 'Preload', pause: 'Pause', stopping: 'Stopping…',
+      native: 'Steam game page', returnHub: 'Back to game hub', unavailable: 'Open in Steam', close: 'Close', description: 'Read full description',
+      playingFriends: 'Friends who play', nowPlaying: n => n + ' playing now', playedFriends: n => n + ' have played',
+      news: 'News', media: 'Recordings & screenshots', trading: 'Trading cards', dlc: 'Additional content', community: 'Community content',
+      inLibrary: 'In library', coming: 'Coming soon', free: 'Free', level: 'Level', xp: 'XP', missing: n => n + ' cards missing',
+      prev: 'Previous', next: 'Next', top: 'Back to top', showMore: 'Show more', spoiler: 'Spoiler', restricted: 'Content hidden by Steam',
+      guide: 'Guide', video: 'Video', artwork: 'Artwork', goMedia: 'Open media manager', openSteam: 'View in Steam',
+      cloud: ['Unknown', 'Disabled', 'Unknown', 'Up to date', 'Checking', 'Out of sync', 'Uploading', 'Downloading', 'Sync failed', 'Conflict', 'Pending on another device'],
       library: 'Game Library', libraryHint: 'All your games', controlCenter: 'Control Center',
       lastPlayed: 'Last played', never: 'Not played yet', playtime: 'Play time', achievements: 'Trophies',
       storage: 'Storage', installed: 'Installed', notInstalled: 'Not installed', twoWeeks: 'last 2 weeks',
@@ -135,6 +149,14 @@
     },
     ru: {
       play: 'Играть', stop: 'Остановить', cancel: 'Отмена', install: 'Установить', details: 'Центр игры', more: 'Ещё',
+      resume: 'Продолжить загрузку', update: 'Обновить', download: 'Скачать', preload: 'Предзагрузить', pause: 'Приостановить', stopping: 'Остановка…',
+      native: 'Страница игры Steam', returnHub: 'В центр игры', unavailable: 'Открыть в Steam', close: 'Закрыть', description: 'Полное описание',
+      playingFriends: 'Играющие друзья', nowPlaying: n => 'Сейчас играют: ' + n, playedFriends: n => 'Играли: ' + n,
+      news: 'Новости', media: 'Записи и скриншоты', trading: 'Коллекционные карточки', dlc: 'Дополнительный контент', community: 'Контент сообщества',
+      inLibrary: 'В библиотеке', coming: 'Скоро выйдет', free: 'Бесплатно', level: 'Уровень', xp: 'ед. опыта', missing: n => 'Не хватает карточек: ' + n,
+      prev: 'Назад', next: 'Вперёд', top: 'Наверх', showMore: 'Показать ещё', spoiler: 'Спойлер', restricted: 'Контент скрыт Steam',
+      guide: 'Руководство', video: 'Видео', artwork: 'Иллюстрация', goMedia: 'Открыть менеджер записей и скриншотов', openSteam: 'Открыть в Steam',
+      cloud: ['Неизвестно', 'Отключено', 'Неизвестно', 'Синхронизировано', 'Проверка', 'Не синхронизировано', 'Отправка', 'Загрузка', 'Ошибка синхронизации', 'Конфликт', 'Ожидается другое устройство'],
       library: 'Библиотека игр', libraryHint: 'Все ваши игры', controlCenter: 'Центр управления',
       lastPlayed: 'Последний запуск', never: 'Ещё не запускалась', playtime: 'Время в игре', achievements: 'Достижения',
       storage: 'Память', installed: 'Установлена', notInstalled: 'Не установлена', twoWeeks: 'за 2 недели',
@@ -194,7 +216,7 @@
     ['Default: 10px','По умолчанию 10 пикселей'],
     ["The PS5 Home Screen on top of the library home: your recently played games in a row, the selected game's art behind everything, Play, the \"…\" game menu and activity cards. Steam's own shelves stay below it.","Недавние игры, фон выбранной игры, запуск и карточки над полками Steam."],
     ["Which games fill the row: what is installed on this PC, or everything in your library.","Показывать установленные игры или всю библиотеку."],
-    ["Art used for the square game icons on the Home Screen. Vertical: the 600×900 library art, cropped to its top (where the title usually is). Wide: the wide store capsule — the game's name is usually fully readable.","Вертикальная обложка обрезается сверху до квадрата. На широкой обычно лучше видно название."],
+    ["Show full vertical Steam covers (600×900). Wide art fits the landscape capsule inside each tile.","Полные вертикальные обложки Steam (600×900). В режиме широких обложек карточка вмещает всё горизонтальное изображение."],
     ["Steam's game list on the left. PS5 mode hides it on the Home Screen and on game pages, so a game opens as one full page; the Game Library (grid button or Ctrl+Shift+L) lists every game.","Список игр слева можно скрыть. Вся библиотека открывается кнопкой с сеткой или сочетанием Ctrl+Shift+L."],
     ["How soft the selected game's art behind the Home Screen is. A light blur keeps it recognisable and the text easy to read; 0 is sharp.","Степень размытия фона игры. При нуле изображение остаётся чётким."],
     ["Steam's own shelves (recent games, your collections) under the PS5 Home Screen.","Показывать недавние игры и коллекции Steam под главным экраном PS5."],
@@ -271,14 +293,14 @@
   const isGame = a => a && (a.app_type === 1 || a.app_type === SHORTCUT);
   const isInstalled = a => {
     try {
-      if (a.per_client_data) return [...a.per_client_data].some(c => c && c.installed);
+      if (a.per_client_data && [...a.per_client_data].some(c => c && c.installed)) return true;
     } catch (e) { /* fall through */ }
     return !!(a && a.installed);
   };
   const sizeOnDisk = a => Number(safe(() => a.size_on_disk, 0)) || 0;
   const isHidden = (o, id) => safe(() => !!o.collectionStore.BIsHidden(id), false);
-  const gameIdOf = a => String((a && (a.gameid || a.m_gameid || a.appid)) || '');
-  const appById = id => safe(() => S().appStore.GetAppOverviewByAppID(Number(id)), null);
+  const gameIdOf = a => String(safe(() => a.GetGameID(), '') || (a && (a.gameid || a.m_gameid || a.appid)) || '');
+  const appById = id => safe(() => store('appStore').GetAppOverviewByAppID(Number(id)), null);
 
   // allApps is walked at most once every 3 s; everything else reads this cache.
   let appsCache = { at: 0, len: -1, list: [] };
@@ -297,20 +319,36 @@
     return list;
   };
 
-  // EDisplayStatus values Steam uses for the Play button
-  const LAUNCHING = 1, RUNNING = 4, TERMINATING = 36;
+  // Steam's per-client display status. Never run a game as fallback for a failed stop.
+  const clientData = app => safe(() => app.local_per_client_data || app.selected_per_client_data, null) || app;
   const playState = app => {
-    const status = safe(() => {
-      const local = app.local_per_client_data;
-      return local && local.display_status !== undefined ? local.display_status : app.display_status;
-    }, undefined);
-    if (status === LAUNCHING) return 'cancel';
-    if (status === RUNNING || status === TERMINATING) return 'stop';
-    return isInstalled(app) ? 'play' : 'install';
+    if (safe(() => app.BIsAppBlocked(), false)) return 'unavailable';
+    const d = clientData(app);
+    const status = Number(d.display_status ?? app.display_status);
+    switch (status) {
+      case 1: return 'cancel';
+      case 4: return 'stop';
+      case 36: return 'stopping';
+      case 6: case 7: return 'pause';
+      case 18: case 22: case 38: case 39: return 'resume';
+      case 19: case 20: case 21: return 'update';
+      case 23: case 24: case 25: return 'download';
+      case 9: return 'install';
+      case 10: return 'preload';
+      case 2: case 3: case 5: case 13: case 17: case 27: case 29: case 30: case 31: case 32: case 33: return 'unavailable';
+    }
+    if (d.update_paused || d.download_paused) return 'resume';
+    if (d.update_required || app.update_required) return 'update';
+    return isInstalled(app) || app.app_type === SHORTCUT ? 'play' : 'install';
   };
+  const playIcon = state => ({
+    stop: 'stop', stopping: 'stop', cancel: 'cross', install: 'install', download: 'install',
+    preload: 'install', resume: 'download', pause: 'pause', update: 'reload', unavailable: 'link',
+  })[state] || 'play';
 
   const snack = (() => {
     let node = null, timer = 0;
+    onCleanup(() => { clearTimeout(timer); if (node) node.remove(); node = null; });
     return text => {
       if (!node) { node = h('div', '', ''); node.id = 'ps5-snack'; doc.body.appendChild(node); }
       node.textContent = text;
@@ -319,57 +357,151 @@
       timer = setTimeout(() => node && node.classList.remove('on'), 2600);
     };
   })();
-  onCleanup(() => { const n = doc.getElementById('ps5-snack'); if (n) n.remove(); });
 
   const runAction = (app, state) => {
-    const sc = SC();
-    if (!sc || !app) return;
-    const id = gameIdOf(app);
+    if (!app || state === 'stopping') return;
+    const sc = SC(), id = gameIdOf(app);
+    const fallback = () => {
+      if (state === 'install' || state === 'preload') steamURL('steam://install/' + app.appid);
+      else if (state === 'play') steamURL('steam://rungameid/' + id);
+      else if (['update', 'resume', 'download', 'pause'].includes(state)) steamURL('steam://open/downloads');
+      else Details.native(app.appid);
+    };
     try {
-      if (state === 'stop') sc.Apps.TerminateApp(id, false);
-      else if (state === 'cancel') sc.Apps.CancelLaunch(id);
-      else if (state === 'install') steamURL('steam://install/' + app.appid);
-      else { sc.Apps.RunGame(id, '', -1, 100); snack(T().launching(app.display_name)); }
-    } catch (e) {
-      console.warn('[PS5] action failed, falling back to steam://', e);
-      steamURL(state === 'install' ? 'steam://install/' + app.appid : 'steam://rungameid/' + id);
-    }
+      const client = clientData(app).clientid ?? '0';
+      let result;
+      if (state === 'stop') result = sc.Apps.TerminateApp(id, false);
+      else if (state === 'cancel') result = sc.Apps.CancelLaunch(id);
+      else if (state === 'pause') result = sc.Downloads.PauseAppUpdate(app.appid, client);
+      else if (state === 'resume' || state === 'update' || state === 'download') result = sc.Downloads.ResumeAppUpdate(app.appid, client);
+      else if (state === 'play') { result = sc.Apps.RunGame(id, '', -1, 100); snack(T().launching(app.display_name)); }
+      else { fallback(); return; }
+      if (result && typeof result.catch === 'function') result.catch(fallback);
+    } catch (e) { fallback(); }
+  };
+
+  /* ───────────────────────── selected app data and lifecycle ───────────────────────── */
+
+  const reduced = () => cssVar('--ps5-motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior = () => reduced() ? 'auto' : 'smooth';
+  const put = (map, key, value, limit = 96) => {
+    map.delete(key);
+    map.set(key, value);
+    if (map.size > limit) map.delete(map.keys().next().value);
+    return value;
+  };
+  const isStoreApp = app => app && app.app_type !== SHORTCUT && app.appid > 0 && app.appid < SHORTCUT;
+  const setting = name => {
+    const settings = store('settingsStore');
+    const value = safe(() => settings.GetClientSetting(name), null);
+    return (Array.isArray(value) ? value[0] : value) ?? safe(() => settings.clientSettings[name], undefined);
+  };
+  const detailsOf = id => safe(() => store('appDetailsStore').GetAppDetails(id), null) ||
+    safe(() => store('appDetailsStore').GetAppData(id).details, null);
+  const later = (signal, ms, fn) => {
+    if (signal.aborted) return;
+    const clear = () => clearTimeout(id);
+    const id = setTimeout(() => {
+      signal.removeEventListener('abort', clear);
+      if (!signal.aborted) fn();
+    }, ms);
+    signal.addEventListener('abort', clear, { once: true });
+  };
+
+  // Bound work even when the Steam bridge itself has no abort support. Aborting a selection
+  // removes its queue entries, cancels fetches and prevents any late bridge result from painting.
+  const request = (() => {
+    const queue = [];
+    let active = 0, disposed = false;
+    const pump = () => {
+      if (disposed || doc.hidden) return;
+      while (active < 4 && queue.length) {
+        const job = queue.shift();
+        job.signal.removeEventListener('abort', job.drop);
+        if (job.signal.aborted) { job.resolve(null); continue; }
+        active++;
+        const ctl = new AbortController(), abort = () => ctl.abort();
+        job.signal.addEventListener('abort', abort, { once: true });
+        let timer;
+        Promise.race([
+          Promise.resolve().then(() => ctl.signal.aborted ? null : job.fn(ctl.signal)),
+          new Promise(resolve => { timer = setTimeout(() => { ctl.abort(); resolve(null); }, 9000); }),
+        ]).then(value => job.resolve(ctl.signal.aborted ? null : value), () => job.resolve(null)).finally(() => {
+          clearTimeout(timer);
+          job.signal.removeEventListener('abort', abort);
+          active--;
+          pump();
+        });
+      }
+    };
+    listen(doc, 'visibilitychange', pump);
+    onCleanup(() => { disposed = true; for (const job of queue.splice(0)) job.drop(); });
+    return (signal, fn) => new Promise(resolve => {
+      if (signal.aborted || disposed) { resolve(null); return; }
+      const job = { signal, fn, resolve, drop: () => {
+        const index = queue.indexOf(job);
+        if (index >= 0) queue.splice(index, 1);
+        resolve(null);
+      } };
+      signal.addEventListener('abort', job.drop, { once: true });
+      queue.push(job);
+      pump();
+    });
+  })();
+
+  const dataCache = new Map();
+  const cached = async (key, signal, fn, ttl = 300000) => {
+    const entry = dataCache.get(key);
+    if (entry && entry.until > Date.now()) return entry.value;
+    const value = await request(signal, fn);
+    if (!signal.aborted && value != null) put(dataCache, key, { until: Date.now() + ttl, value }, 144);
+    return value;
+  };
+  const fetchJSON = async (url, signal, credentials = 'omit') => {
+    const res = await fetch(url, { signal, credentials, referrerPolicy: 'no-referrer' });
+    return res.ok === false ? null : res.json();
+  };
+  const language = () => lang() === 'ru' ? 'russian' : 'english';
+  const localDate = unix => new Date(Number(unix) * 1000).toLocaleDateString(lang() === 'ru' ? 'ru-RU' : 'en-US',
+    { day: 'numeric', month: 'long', year: 'numeric' });
+  const picture = src => {
+    if (typeof src !== 'string' || !src) return '';
+    const url = safe(() => new URL(src, location.href), null);
+    if (!url || url.username || url.password) return '';
+    return url.protocol === 'https:' || url.origin === location.origin && url.protocol === 'http:' ? url.href : '';
+  };
+  const plain = s => decodeEntities(String(s || '').replace(/\[(?:\/?)(?:h[123]|b|i|u|url|list|img|quote|p|br|\*)(?:=[^\]]*)?\]/gi, ' '));
+  const textIn = (el, value) => { if (el.textContent !== String(value)) el.textContent = value; };
+  const htmlIn = (el, html) => {
+    if (el._ps5Markup !== html) { el.innerHTML = html; el._ps5Markup = html; }
   };
 
   /* ───────────────────────── artwork ───────────────────────── */
 
   const CDN = id => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
-  const listFrom = (o, fn, app) => safe(() => { const v = o.appStore[fn](app); return Array.isArray(v) ? v : v ? [v] : []; }, []);
-  const detailsArt = (o, fn, key, app) => safe(() => { const l = o.appDetailsStore[fn](app)[key]; return Array.isArray(l) ? l.filter(Boolean) : []; }, []);
+  const listFrom = (o, fn, app) => safe(() => { const v = o[fn](app); return Array.isArray(v) ? v : v ? [v] : []; }, []);
+  const detailsArt = (fn, key, app) => safe(() => { const l = store('appDetailsStore')[fn](app)[key]; return Array.isArray(l) ? l.filter(Boolean) : []; }, []);
   const uniq = l => [...new Set(l.filter(Boolean))];
 
-  // Newer games keep library art in hashed folders listed in the app details; ask for them once.
-  const detailsAsked = new Map();
-  const ensureDetails = app => {
-    const o = S();
-    if (!o || !app) return Promise.resolve();
-    let p = detailsAsked.get(app.appid);
-    if (p) return p;
-    let ask = null;
-    try { if (!o.appDetailsStore.GetAppDetails(app.appid)) ask = o.appDetailsStore.RequestAppDetails(app.appid); } catch (e) { /* plain paths only */ }
-    p = ask ? Promise.race([Promise.resolve(ask), new Promise(r => setTimeout(r, 1500))]).catch(() => {}) : Promise.resolve();
-    detailsAsked.set(app.appid, p);
-    if (detailsAsked.size > 400) detailsAsked.delete(detailsAsked.keys().next().value);
-    return p;
-  };
-
-  const artFor = app => {
-    const o = S();
+  const artVersion = app => [app.appid, app.rt_custom_image_mtime, app.custom_images_found,
+    app.local_cache_version, app.rt_store_asset_mtime].join(':');
+  const artFor = (app, coverOnly = false) => {
+    const o = store('appStore');
     const id = app.appid;
-    const custom = fn => (app.rt_custom_image_mtime ? listFrom(o, fn, app) : []);
+    const custom = fn => listFrom(o, fn, app);
+    const details = store('appDetailsStore');
+    const hero = !coverOnly && safe(() => details.GetHeroImage(app));
     return {
       portrait: uniq([...custom('GetCustomVerticalCapsuleURLs'), ...listFrom(o, 'GetCachedVerticalCapsuleURL', app),
-        ...listFrom(o, 'GetVerticalCapsuleURLForApp', app), `/assets/${id}/library_600x900.jpg`, `${CDN(id)}/library_600x900.jpg`]),
-      landscape: uniq([...listFrom(o, 'GetCachedLandscapeImageURL', app), ...listFrom(o, 'GetLandscapeImageURLForApp', app),
+        ...listFrom(o, 'GetVerticalCapsuleURLForApp', app), `/assets/${id}/library_600x900.jpg`,
+        ...listFrom(o, 'GetPregeneratedVerticalCapsuleForApp', app), isStoreApp(app) && `${CDN(id)}/library_600x900.jpg`]),
+      landscape: uniq([...custom('GetCustomLandcapeImageURLs'), ...listFrom(o, 'GetCachedLandscapeImageURL', app), ...listFrom(o, 'GetLandscapeImageURLForApp', app),
+        ...listFrom(details, 'GetHeaderImages', app),
         `/assets/${id}/header.jpg`, `${CDN(id)}/header.jpg`]),
-      hero: uniq([...custom('GetCustomHeroImageURLs'), ...detailsArt(o, 'GetHeroImages', 'rgHeroImages', app),
-        `/assets/${id}/library_hero.jpg`, `${CDN(id)}/library_hero.jpg`]),
-      logo: uniq([...custom('GetCustomLogoImageURLs'), ...detailsArt(o, 'GetLogoImages', 'rgLogoImages', app),
+      hero: coverOnly ? [] : uniq([...custom('GetCustomHeroImageURLs'), typeof hero === 'string' ? hero : hero?.strHeroURL,
+        ...detailsArt('GetHeroImages', 'rgHeroImages', app), safe(() => detailsOf(id).libraryAssets.strHeroURL, ''),
+        `/assets/${id}/library_hero.jpg`, isStoreApp(app) && `${CDN(id)}/library_hero.jpg`]),
+      logo: coverOnly ? [] : uniq([...custom('GetCustomLogoImageURLs'), ...detailsArt('GetLogoImages', 'rgLogoImages', app),
         `/assets/${id}/logo.png`, `${CDN(id)}/logo.png`]),
       icon: uniq([safe(() => app.icon_data ? `data:image/${app.icon_data_format || 'jpeg'};base64,${app.icon_data}` : '', ''),
         safe(() => app.icon_hash ? `/assets/${id}/${app.icon_hash}.jpg` : '', ''),
@@ -429,65 +561,208 @@
     if (trimCache.has(src)) { apply(trimCache.get(src)); return; }
     try {
       const v = opaqueInset(img);
-      trimCache.set(src, v || '');
+      put(trimCache, src, v || '');
       apply(v);
     } catch (e) {
       // cross-origin without CORS on the shown copy: measure a CORS copy instead
       const probe = new Image();
       probe.crossOrigin = 'anonymous';
-      probe.onload = () => { let v = ''; try { v = opaqueInset(probe) || ''; } catch (err) { v = ''; } trimCache.set(src, v); apply(v); };
-      probe.onerror = () => trimCache.set(src, '');
+      probe.onload = () => { let v = ''; try { v = opaqueInset(probe) || ''; } catch (err) { v = ''; } put(trimCache, src, v); apply(v); };
+      probe.onerror = () => put(trimCache, src, '');
       probe.src = src;
     }
   };
-  const loadFirst = urls => new Promise(resolve => {
-    let i = 0;
-    const next = () => {
-      if (i >= urls.length) { resolve(null); return; }
-      const src = urls[i++];
-      const im = new Image();
-      im.decoding = 'async';
-      im.onload = () => resolve(src);
-      im.onerror = next;
-      im.src = src;
-    };
-    next();
-  });
 
-  /* ───────────────────────── store details (description, screenshots) ───────────────────────── */
+  /* ───────────────────────── cover light ───────────────────────── */
 
-  const storeCache = new Map();
-  const storeInfo = appid => {
-    if (!appid || appid >= SHORTCUT) return Promise.resolve(null);
-    if (storeCache.has(appid)) return storeCache.get(appid);
-    const p = fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&filters=basic,screenshots,genres,release_date,developers`)
-      .then(r => r.json())
-      .then(j => {
-        const d = j && j[appid] && j[appid].success && j[appid].data;
-        if (!d) return null;
-        return {
-          desc: decodeEntities(d.short_description || ''),
-          shots: (d.screenshots || []).map(s => ({ thumb: s.path_thumbnail, full: s.path_full })).filter(s => /^https?:\/\x2f/.test(s.thumb || '')).slice(0, 10),
-          genres: (d.genres || []).map(g => g.description).slice(0, 3),
-          release: d.release_date && d.release_date.date,
-          developer: (d.developers || [])[0] || '',
-        };
-      })
-      .catch(() => { storeCache.delete(appid); return null; });
-    storeCache.set(appid, p);
-    if (storeCache.size > 200) storeCache.delete(storeCache.keys().next().value);
-    return p;
+  const lightCache = new Map(), coverCache = new Map();
+  const sampleCover = img => {
+    const cv = doc.createElement('canvas');
+    cv.width = 28; cv.height = 42;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    const bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+      const hi = Math.max(r, g, b), lo = Math.min(r, g, b), range = hi - lo;
+      if (a < 160 || hi < 46 || lo > 218 || range < 19) continue;
+      const hue = hi === r ? (g - b) / range : hi === g ? 2 + (b - r) / range : 4 + (r - g) / range;
+      const index = Math.round((hue + 6) * 4) % 24;
+      // Saturated artwork should count more than neutral walls and white titles.
+      const w = Math.pow(range / hi, 1.55) * Math.pow(hi / 255, 1.35) * a / 255;
+      const bin = bins[index];
+      bin[0] += w; bin[1] += r * w; bin[2] += g * w; bin[3] += b * w;
+    }
+    let best = 0, rgb = '';
+    bins.forEach((bin, i) => {
+      const left = bins[(i + 23) % 24], right = bins[(i + 1) % 24];
+      const sum = j => bin[j] + (left[j] + right[j]) * 0.55;
+      const score = sum(0);
+      if (score < 1.5 || score <= best) return;
+      best = score;
+      const channels = [1, 2, 3].map(j => sum(j) / score);
+      const gain = Math.min(2.1, 244 / Math.max(...channels));
+      rgb = channels.map(c => Math.round(Math.min(255, c * gain + 5))).join(' ');
+    });
+    return rgb;
   };
 
-  const achievementsOf = app => safe(() => {
-    const e = S().appAchievementProgressCache.m_achievementProgress.mapCache.get(app.appid);
-    return e && e.total > 0 ? e : null;
-  }, null);
+  const Cover = (() => {
+    const queue = new Map();
+    let scheduled = 0;
+    const schedule = () => {
+      if (scheduled || doc.hidden || !queue.size) return;
+      scheduled = requestAnimationFrame(() => {
+        scheduled = 0;
+        if (doc.hidden) return;
+        for (const [img, run] of queue) {
+          queue.delete(img);
+          if (img.isConnected && img.naturalWidth) { run(); break; }
+        }
+        schedule();
+      });
+    };
+    listen(doc, 'visibilitychange', schedule);
+    onCleanup(() => { queue.clear(); cancelAnimationFrame(scheduled); });
+    const light = (tile, img, a) => {
+      const src = img.currentSrc || img.src;
+      const k = artVersion(a) + '|' + src;
+      const apply = rgb => {
+        if (!img.isConnected || (img.currentSrc || img.src) !== src) return;
+        if (rgb) tile.style.setProperty('--ps5-light', rgb);
+        else {
+          // Tainted canvas or achromatic cover: let Chromium blur the original texture.
+          tile.style.setProperty('--ps5-reflection', `url("${src.replace(/\x22/g, '%22')}")`);
+          tile.classList.add('ps5-reflect');
+        }
+      };
+      if (lightCache.has(k)) { apply(lightCache.get(k)); return; }
+      queue.set(img, () => {
+        if (!lightCache.has(k)) put(lightCache, k, safe(() => sampleCover(img), ''), 320);
+        apply(lightCache.get(k));
+      });
+      schedule();
+    };
+    const load = (tile, a, wide = false, glow = true) => {
+      const img = tile.querySelector('img');
+      const art = artFor(a, true);
+      const urls = wide ? [...art.landscape, ...art.portrait] : [...art.portrait, ...art.landscape];
+      const k = artVersion(a) + '|' + urls[0] + '|' + wide;
+      img.onload = () => {
+        put(coverCache, k, img.getAttribute('src'), 400);
+        tile.classList.add('loaded');
+        if (glow) light(tile, img, a);
+      };
+      chain(img, uniq([coverCache.get(k), ...urls, ...art.icon]), () => {
+        img.remove(); tile.classList.add('noart');
+      });
+    };
+    return { load };
+  })();
 
+  /* ───────────────────────── descriptions and Steam events ───────────────────────── */
+
+  const descriptionFor = async (app, signal) => {
+    const id = app.appid, key = 'desc:' + lang() + ':' + id;
+    const bridge = store('appDetailsStore'), loc = language();
+    const normalize = d => {
+      if (!d) return null;
+      const full = plain(d.strFullDescription || d.about_the_game || d.detailed_description);
+      const short = plain(d.strSnippet || d.short_description) || full;
+      return short ? { short, full: full || short } : null;
+    };
+    const clientLang = safe(() => store('LocalizationManager').m_strLanguage, '') ||
+      setting('language') || safe(() => store('SteamUIStore').language, '') || doc.documentElement.lang;
+    const nativeLanguage = !clientLang || [loc, lang(), lang() === 'ru' ? 'ru-RU' : 'en-US'].includes(clientLang);
+    const read = () => normalize(safe(() => bridge.GetAppData(id).descriptionsData, null));
+    const cachedNative = nativeLanguage && read();
+    if (cachedNative) return cachedNative;
+    if (!isStoreApp(app)) return read();
+    return cached(key, signal, async inner => {
+      let local = null;
+      if (nativeLanguage && bridge) {
+        local = normalize(await safe(() => bridge.GetDescriptions(id), null));
+        if (local) return local;
+        // GetDescriptions starts a cache lookup and may initially return null.
+        for (const delay of [100, 200, 350]) {
+          if (inner.aborted) return null;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          local = read();
+          if (local) return local;
+        }
+      }
+      if (inner.aborted || setting('library_low_bandwidth_mode')) return null;
+      const json = await fetchJSON(`https://store.steampowered.com/api/appdetails?appids=${id}&l=${loc}&filters=basic`, inner);
+      const d = json && json[id];
+      return d && d.success ? normalize(d.data) : null;
+    }, 1800000);
+  };
+
+  const achievementsOf = app => {
+    const cache = store('appAchievementProgressCache');
+    const d = detailsOf(app.appid)?.achievements;
+    const entry = safe(() => cache.m_achievementProgress.mapCache.get(app.appid), null);
+    const total = Number(entry?.total ?? d?.nTotal ?? d?.total);
+    const unlocked = Number(entry?.unlocked ?? d?.nAchieved ?? d?.nUnlocked ?? d?.unlocked);
+    if (!(total > 0) || !Number.isFinite(unlocked) || unlocked < 0 || unlocked > total) return null;
+    return { total, unlocked, percent: unlocked === total ? 100 : Math.min(99, Math.round(100 * unlocked / total)) };
+  };
+
+  const appEvents = async (id, signal, count) => {
+    const langID = lang() === 'ru' ? 8 : 0;
+    const partner = store('partnerEventStore'), library = store('libraryEventStore');
+    const key = 'events:' + langID + ':' + id + ':';
+    const normalize = events => {
+      const seen = new Set(), out = [];
+      for (const e of events || []) {
+        if (!e || Number(e.appid ?? e.appID ?? safe(() => e.GetAppIDOrReferenceAppID(), 0)) !== id) continue;
+        if (safe(() => e.BIsVisibleEvent(), true) === false || safe(() => e.BIsUnlistedEvent(), false)) continue;
+        const gid = String(e.GID || e.gid || '');
+        const announcement = String(e.announcement_gid || e.AnnouncementGID || '');
+        const date = Number(safe(() => e.GetStartTimeAndDateUnixSeconds(), 0) || e.startTime || e.date);
+        const title = plain(safe(() => e.GetNameWithFallback(langID), '') || e.title || e.strName);
+        const url = /^\d+$/.test(gid) && gid !== '0' && !e.bOldAnnouncement
+          ? `https://store.steampowered.com/news/app/${id}/view/${gid}`
+          : /^\d+$/.test(announcement) && announcement !== '0'
+            ? `https://steamcommunity.com/games/${id}/announcements/detail/${announcement}` : '';
+        if (!url || !title || !date || date > Date.now() / 1000 || seen.has(url) || e.bHidden || e.bDeleted) continue;
+        const imageURL = (type, l) => safe(() => e.GetImageURL(type, l), '');
+        const image = picture(imageURL('capsule', langID) || imageURL('capsule', 0) ||
+          imageURL('background', langID) || imageURL('background', 0) || e.strCapsuleURL || e.image_url);
+        seen.add(url);
+        out.push({ date, title, image, url });
+      }
+      return out.sort((a, b) => b.date - a.date);
+    };
+    const full = dataCache.get(key + 'all');
+    if (full && full.until > Date.now()) return full.value.slice(0, count);
+    return cached(key + (count === 1 ? 'latest' : 'all'), signal, async inner => {
+      const whats = safe(() => library.GetWhatsNewEvents(), null);
+      const local = Array.isArray(whats) ? whats : whats?.eventsToShow || [];
+      const recent = safe(() => partner.GetAppImportantUpdate(id), null);
+      const list = [...local, recent?.event || recent];
+      if (partner && !setting('library_low_bandwidth_mode')) {
+        const around = await Promise.resolve(safe(() => partner.LoadAdjacentPartnerEvents(null, null, id, 0, Math.max(3, count)), null)).catch(() => null);
+        if (inner.aborted) return null;
+        if (Array.isArray(around)) list.push(...around);
+      }
+      const result = normalize(list).slice(0, count);
+      return result.length ? result : null;
+    });
+  };
 
   /* ───────────────────────── icons (inline SVG, no external files) ───────────────────────── */
 
   const I = {
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    cloudOk: '<svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19.5a5.4 5.4 0 1 1-.7-10.7 7 7 0 0 1 13.7.9 5 5 0 1 1 .8 9.8H8Z"/><path d="m10.5 13 2.3 2.3 4.7-4.8"/></svg>',
+    cloudSync: '<svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19.5a5.4 5.4 0 1 1-.7-10.7 7 7 0 0 1 13.7.9 5 5 0 1 1 .8 9.8H8Z"/><path d="M14 8.5v4.7m0 2.8v.1"/></svg>',
+    stored: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14 5 6.4A2 2 0 0 1 7 5h10a2 2 0 0 1 2 1.4l2.5 7.6"/><rect x="2.5" y="12.5" width="19" height="7" rx="2.2"/><path d="M16.7 16h.1m-3.8 0h.1"/></svg>',
+    media: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect width="11" height="16" x="9" y="5" rx="2"/><path d="m7 19-3-1L2 5l11-2v2m-1 8 2.5-3 2.5 3-2.5 3z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 7-7 7 7M12 7v13"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h12v12M5 19 19 5"/></svg>',
     play: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.9-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg>',
     stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
     cross: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6.5 6.5l11 11m0-11l-11 11"/></svg>',
@@ -583,39 +858,70 @@
   /* ───────────────────────── background art layer ───────────────────────── */
 
   const Bg = (() => {
-    let node = null, layers = [], front = 0, key = '';
+    let node, layers, current, pending, key = '', serial = 0;
     const mount = () => {
       if (node && node.isConnected) return;
-      node = doc.getElementById('ps5-bg') || h('div', '', '<div class="ps5-bg-waves"></div><div class="ps5-bg-layer"></div><div class="ps5-bg-layer"></div><div class="ps5-bg-shade"></div>');
+      node = h('div', '', '<div class="ps5-bg-waves"></div><img class="ps5-bg-layer" alt=""><img class="ps5-bg-layer" alt=""><div class="ps5-bg-shade"></div>');
       node.id = 'ps5-bg';
       node.setAttribute('aria-hidden', 'true');
-      if (node.parentElement !== doc.body) doc.body.insertBefore(node, doc.body.firstChild);
+      doc.body.prepend(node);
       layers = [...node.querySelectorAll('.ps5-bg-layer')];
+      current = pending = null;
+      key = '';
     };
-    const show = src => {
-      mount();
-      const next = layers[1 - front];
-      next.style.backgroundImage = `url("${String(src).replace(/\x22/g, '%22')}")`;
-      next.classList.add('on');
-      layers[front].classList.remove('on');
-      front = 1 - front;
-      node.classList.add('has-art');
+    const stop = () => {
+      serial++;
+      if (!pending) return;
+      pending.onload = pending.onerror = null;
+      pending.removeAttribute('src');
+      pending = null;
     };
     const clear = () => {
-      mount();
+      if (!node || (!key && !current && !pending)) return;
+      stop();
       key = '';
-      layers.forEach(l => l.classList.remove('on'));
+      current = null;
+      layers.forEach(l => { l.classList.remove('on', 'base'); l.removeAttribute('src'); });
       node.classList.remove('has-art');
     };
-    // urls: candidates, first that loads wins; k: identity so stale loads are dropped
-    const set = (k, urls) => {
+    const set = (id, urls) => {
       mount();
-      if (k === key) return;
+      const k = id + '|' + urls.join('|');
+      if (k === key || doc.hidden) return;
+      if (!urls.length) { clear(); return; }
+      stop();
       key = k;
-      if (!urls || !urls.length) { clear(); return; }
-      loadFirst(urls).then(src => { if (key !== k) return; if (src) show(src); else clear(); });
+      const token = serial;
+      let i = 0;
+      const next = layers.find(l => l !== current);
+      // Keep one opaque, decoded picture behind the incoming image throughout the fade.
+      if (current) current.classList.add('base');
+      next.classList.remove('base', 'on');
+      next.decoding = 'async';
+      pending = next;
+      const load = () => {
+        if (serial !== token) return;
+        if (i >= urls.length) {
+          clear();
+          key = k;
+          return;
+        }
+        next.src = urls[i++];
+      };
+      next.onerror = load;
+      next.onload = async () => {
+        try { await next.decode(); } catch (e) { if (!next.naturalWidth) { load(); return; } }
+        if (serial !== token || !node) return;
+        if (next.naturalWidth < 8 || next.naturalHeight < 8) { load(); return; }
+        next.onload = next.onerror = null;
+        current = next;
+        pending = null;
+        node.classList.add('has-art');
+        next.classList.add('on');
+      };
+      load();
     };
-    onCleanup(() => { if (node) node.remove(); node = null; });
+    onCleanup(() => { clear(); if (node) node.remove(); node = null; });
     return { mount, set, clear, get key() { return key; } };
   })();
 
@@ -678,9 +984,9 @@
         if (!b) return;
         const [backA, fwdA] = steamArrows();
         if (b.classList.contains('ps5-addr-back')) {
-          if (!press(backA)) safe(() => S().SteamUIStore.WindowStore.MainWindowInstance.m_history.goBack());
+          if (!press(backA)) safe(() => historyOf().goBack());
         } else if (b.classList.contains('ps5-addr-fwd')) {
-          if (!press(fwdA)) safe(() => S().SteamUIStore.WindowStore.MainWindowInstance.m_history.goForward());
+          if (!press(fwdA)) safe(() => historyOf().goForward());
         } else if (b.classList.contains('ps5-addr-reload')) {
           const btn = doc.querySelector('.BrowserWrapper .URLBar .ReloadButton, .BrowserWrapper .URLBar [class*="Reload"]');
           if (btn) btn.click();
@@ -809,217 +1115,430 @@
 
   /* ───────────────────────── PS5 Home Screen ───────────────────────── */
 
-  const Home = (() => {
-    let node = null, games = [], sel = 0, sig = '', checked = 0, infoFor = -1, hero = null;
+  /* Shared first screen. Steam remains the owner of selection, navigation and actions. */
+  const coverButton = (a, i, active = false) => `
+    <button type="button" class="ps5-tile${active ? ' selected' : ''}" role="option" data-i="${i}"
+      data-app="${a.appid}" title="${esc(a.display_name)}" aria-label="${esc(a.display_name)}" aria-selected="${active}">
+      <span class="ps5-sleeve"><img alt="" decoding="async"><span class="ps5-no-cover">${esc(a.display_name)}</span></span>
+      <span class="ps5-tile-name">${esc(a.display_name)}</span>
+    </button>`;
 
-    const pickGames = () => {
-      const o = S();
-      const whole = cssVar('--ps5-home-games') === 'all';
-      const list = allGames().filter(a => (whole || isInstalled(a)) && !isHidden(o, a.appid));
-      const played = list.filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
-      // nothing played yet: show installed games by name so the row is never empty
-      const rest = played.length < 12
-        ? list.filter(a => !a.rt_last_time_played).sort((a, b) => String(a.sort_as || a.display_name).localeCompare(String(b.sort_as || b.display_name))).slice(0, 12 - played.length)
-        : [];
-      return [...played, ...rest].slice(0, 12);
-    };
+  const friendsOf = id => {
+    const fs = store('friendStore') || safe(() => friendsApp().FriendStore, null);
+    const direct = safe(() => fs.GetFriendsInGame(id), null) || safe(() => friendsApp().FriendStore.GetFriendsInGame(id), null);
+    const now = Array.isArray(direct) ? direct : null;
+    const all = safe(() => fs.allFriends || fs.all_friends, null) || safe(() => friendsApp().FriendStore.all_friends, null);
+    const playing = now || (Array.isArray(all) ? all.filter(f => Number(f.persona?.m_unGamePlayedAppID || f.persona?.m_gameid) === id) : null);
+    const d = detailsOf(id);
+    const past = d?.vecFriendsPlayed || d?.friendsWhoPlay?.rgPlayed || safe(() => fs.GetFriendsWhoPlayed(id), null);
+    const played = Array.isArray(past) ? past : null;
+    const faces = [], names = [];
+    for (const f of [...(playing || []).slice(0, 12), ...(played || []).slice(0, 12)]) {
+      if (!f || faces.length === 4) break;
+      const user = f.persona ? f : safe(() => fs.GetFriendState(f.accountid || f), f);
+      const p = user?.persona || user;
+      const src = picture(p?.avatar_url_medium || p?.avatar_url || p?.avatar_url_full);
+      if (!src || faces.includes(src)) continue;
+      faces.push(src);
+      names.push(user?.display_name || p.m_strPlayerName || '');
+    }
+    return { count: playing ? playing.length : null, played: played ? played.length : null, faces, names };
+  };
+  const closeDescription = () => {
+    const dialog = doc.getElementById('ps5-about');
+    if (dialog) { dialog.close(); dialog.remove(); }
+  };
+  const showDescription = (name, description) => {
+    if (!description) return;
+    closeDescription();
+    const dialog = h('dialog', '', `<header><h2 id="ps5-about-title">${esc(name)}</h2>
+      <button type="button" class="ps5-btn-round" aria-label="${esc(T().close)}">${icon('cross')}</button></header><article></article>`);
+    dialog.id = 'ps5-about';
+    dialog.setAttribute('aria-labelledby', 'ps5-about-title');
+    dialog.querySelector('article').textContent = description.full;
+    dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('button')) closeDescription(); });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    doc.body.appendChild(dialog);
+    dialog.showModal();
+  };
+  onCleanup(closeDescription);
 
-    const build = () => {
-      node = h('section', '', `
-        <div class="ps5-home-rail" role="listbox" aria-orientation="horizontal"></div>
+  const newsCard = (event, latest = false) => `<button type="button" data-act="story" data-url="${esc(event.url)}"
+    class="ps5-story ps5-glass${latest ? ' ps5-latest' : ''}" title="${esc(event.title)}">
+    ${event.image ? `<img src="${esc(event.image)}" decoding="async" loading="lazy" alt="">` : ''}
+    <span class="ps5-story-text"><strong>${esc(event.title)}</strong><time>${esc(localDate(event.date))}</time></span></button>`;
+
+  const Stage = (node, single) => {
+    const screen = h('div', 'ps5-screen', `
+      <div class="ps5-home-rail" role="listbox" aria-orientation="horizontal"></div>
+      <div class="ps5-overview">
         <div class="ps5-home-info">
-          <div class="ps5-home-title"><img class="ps5-home-logo" alt=""><h1 class="ps5-home-name"></h1></div>
+          <div class="ps5-home-title"><h1 class="ps5-home-name"></h1></div>
+          <button class="ps5-home-desc" data-act="read" type="button" hidden></button>
           <div class="ps5-home-sub"></div>
           <div class="ps5-home-actions">
-            <button class="ps5-btn-play" data-act="play"></button>
-            <button class="ps5-btn-round" data-act="details" title="" aria-haspopup="menu" aria-expanded="false">${icon('dots')}</button>
+            <button class="ps5-btn-play" data-act="play" type="button"></button>
+            <button class="ps5-btn-round" data-act="details" type="button" aria-haspopup="menu" aria-expanded="false">${icon('dots')}</button>
+            <button class="ps5-cloud" data-act="cloud" type="button" hidden></button>
           </div>
-          <p class="ps5-home-desc"></p>
-          <div class="ps5-cards ps5-home-cards"></div>
+          <div class="ps5-home-cards">
+            <div class="ps5-card ps5-glass" data-stat="time"></div>
+            <div class="ps5-card ps5-glass" data-stat="storage"></div>
+            <button class="ps5-card ps5-glass" type="button" data-stat="friends" data-act="friends"></button>
+          </div>
         </div>
-        <div class="ps5-home-hint"></div>`);
-      node.id = 'ps5-home';
-      node.tabIndex = -1;
-      node.addEventListener('click', e => {
-        const tile = e.target.closest('.ps5-tile');
-        if (tile) {
-          if (tile.dataset.kind === 'library') { Library.open(); return; }
-          const i = Number(tile.dataset.i);
-          if (i === sel && e.detail >= 2) { navigate('/library/app/' + games[i].appid); return; }
-          select(i);
+        <div class="ps5-featured">
+          <div class="ps5-headline" hidden></div>
+          <button class="ps5-achievements ps5-glass" type="button" data-act="achievements" hidden></button>
+        </div>
+      </div>`);
+    node.appendChild(screen);
+    const q = s => screen.querySelector(s);
+    const rail = q('.ps5-home-rail'), info = q('.ps5-overview'), title = q('.ps5-home-title');
+    const description = q('.ps5-home-desc'), story = q('.ps5-headline'), cloud = q('.ps5-cloud');
+    const button = q('.ps5-btn-play'), more = q('[data-act="details"]'), ach = q('.ps5-achievements');
+    const time = q('[data-stat="time"]'), storage = q('[data-stat="storage"]'), friends = q('[data-stat="friends"]');
+    let app, ctl, desc, artKey = '', logo, lastRefresh = 0, hero, langKey = '';
+    const valid = signal => !signal.aborted && node.isConnected && ctl?.signal === signal;
+    const appNow = () => app && (appById(app.appid) || app);
+    const drawArt = a => {
+      const art = artFor(a);
+      // A missing or placeholder hero should still leave the selected game's art behind the UI.
+      const urls = uniq([...art.hero, ...art.landscape, ...art.portrait].filter(url => typeof url === 'string'));
+      const key = [artVersion(a), ...urls, ...art.logo].join('|');
+      if (key !== artKey) {
+        artKey = key;
+        hero = { key: artVersion(a), urls };
+        if (logo) { logo.onload = logo.onerror = null; logo.remove(); }
+        logo = h('img', 'ps5-home-logo');
+        logo.alt = a.display_name;
+        const current = logo;
+        logo.onload = () => {
+          if (current !== logo || !node.isConnected || !current.naturalWidth) return;
+          trimLogo(current);
+          node.classList.add('has-logo');
+        };
+        title.prepend(logo);
+        chain(logo, art.logo, () => { if (current === logo) node.classList.remove('has-logo'); });
+      }
+      if (!Library.isOpen()) Bg.set(hero.key, hero.urls);
+    };
+    const stat = (ico, label, value, note, raw = false) => `<span class="ps5-stat-heading">${icon(ico)}<span>${esc(label)}</span></span>
+      <strong class="ps5-card-value">${raw ? value : esc(value)}</strong><span class="ps5-card-note">${esc(note)}</span>`;
+    const paint = (force = false) => {
+      if (!app || !node.isConnected || ctl.signal.aborted) return;
+      if (!force && Date.now() - lastRefresh < 1300) {
+        if (hero && !Library.isOpen()) Bg.set(hero.key, hero.urls);
+        return;
+      }
+      lastRefresh = Date.now();
+      const a = appNow(), t = T(), d = detailsOf(a.appid);
+      const state = playState(a), installed = isInstalled(a);
+      textIn(q('.ps5-home-sub'), a.rt_last_time_played ? t.lastPlayed + ': ' + fmtAgo(a.rt_last_time_played) : t.never);
+      if (button.dataset.state !== state || button.dataset.lang !== langKey) {
+        button.dataset.state = state;
+        button.dataset.lang = langKey;
+        button['disabled'] = state === 'stopping';
+        htmlIn(button, icon(playIcon(state)) + '<span>' + esc(t[state]) + '</span>');
+      }
+      const total = a.minutes_playtime_forever, recent = a.minutes_playtime_last_two_weeks;
+      htmlIn(time, stat('clock', t.playtime, total == null ? '—' : fmtPlaytime(total),
+        recent == null ? '' : fmtPlaytime(recent) + ' ' + t.twoWeeks));
+      const bytes = sizeOnDisk(a) || Number(clientData(a).size_on_disk || d?.nSizeOnDisk || 0);
+      htmlIn(storage, stat('stored', t.storage, installed ? fmtBytes(bytes) : '—', installed ? t.installed : t.notInstalled));
+      const f = safe(() => friendsOf(a.appid), { faces: [], names: [], count: null, played: null });
+      const avatars = f.faces.map((src, i) => `<img src="${esc(src)}" alt="${esc(f.names[i])}" title="${esc(f.names[i])}">`).join('');
+      const count = f.count == null ? '' : t.nowPlaying(f.count);
+      const played = f.played == null ? '' : t.playedFriends(f.played);
+      htmlIn(friends, stat('friends', t.playingFriends, avatars || esc(count || '—'), avatars ? count || played : played, true));
+      friends.title = [count, played].filter(Boolean).join(' · ');
+      const progress = achievementsOf(a);
+      ach.hidden = !progress;
+      if (progress) {
+        const { total, unlocked, percent } = progress;
+        ach.classList.toggle('ps5-complete', total === unlocked);
+        htmlIn(ach, `<span class="ps5-stat-heading">${icon('trophy')}<span>${esc(t.myAchievements)}</span></span>
+          <span class="ps5-earned"><strong>${unlocked}<small>/${total}</small></strong><b>${percent}%</b></span>
+          <span role="progressbar" aria-label="${esc(t.myAchievements)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${unlocked}" class="ps5-meter"><i style="transform:scaleX(${unlocked / total})"></i></span>`);
+      }
+      const status = d?.eCloudStatus;
+      const supported = isStoreApp(a) && (d?.bCloudEnabledForApp === true || d?.bSupportsCloud === true || status > 2);
+      cloud.hidden = !supported;
+      if (supported) {
+        const level = d.bCloudEnabledForApp === false || d.bCloudEnabledForAccount === false ? 1 : status;
+        const extra = [4, 6, 7].includes(level) && Number.isFinite(d.nCloudProgressPercent) ? ' ' + d.nCloudProgressPercent + '%' : '';
+        const label = 'Steam Cloud · ' + (t.cloud[level] || t.cloud[0]) + extra;
+        cloud.title = label;
+        cloud.setAttribute('aria-label', label);
+        cloud.dataset.cloud = String(level);
+        htmlIn(cloud, icon(level === 3 ? 'cloudOk' : level === 1 ? 'cloud' : 'cloudSync'));
+      }
+      drawArt(a);
+    };
+    const stop = () => {
+      if (ctl) ctl.abort();
+      ctl = null;
+      app = desc = hero = null;
+      if (logo) { logo.onload = logo.onerror = null; logo.removeAttribute('src'); logo.remove(); logo = null; }
+      artKey = '';
+      if (info.getAnimations) info.getAnimations().forEach(a => a.cancel());
+      closeDescription();
+    };
+    const select = a => {
+      stop();
+      node.classList.remove('has-logo');
+      info.hidden = !a;
+      if (!a) { Bg.clear(); return; }
+      app = a;
+      node.dataset.app = a.appid;
+      langKey = lang();
+      node.lang = langKey;
+      ctl = new AbortController();
+      const signal = ctl.signal, id = a.appid;
+      textIn(q('.ps5-home-name'), a.display_name);
+      more.title = T().more;
+      more.setAttribute('aria-label', more.title);
+      description.title = T().description;
+      description.hidden = story.hidden = true;
+      story.replaceChildren();
+      textIn(description, '');
+      paint(true);
+      if (!reduced()) info.animate([{ opacity: .72, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 270, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      const begin = () => {
+        if (!valid(signal)) return;
+        if (doc.hidden) {
+          doc.addEventListener('visibilitychange', begin, { signal, once: true });
           return;
         }
-        const b = e.target.closest('[data-act]');
-        if (!b) return;
-        const app = games[sel];
-        if (!app) return;
-        if (b.dataset.act === 'play') runAction(appById(app.appid) || app, b.dataset.state || 'play');
-        else if (b.dataset.act === 'details') GameMenu.open(appById(app.appid) || app, b);
-      });
-      node.addEventListener('dblclick', e => {
-        const tile = e.target.closest('.ps5-tile:not([data-kind])');
-        if (tile && games[Number(tile.dataset.i)]) navigate('/library/app/' + games[Number(tile.dataset.i)].appid);
+        const details = store('appDetailsStore');
+        const refresh = () => { if (valid(signal) && !doc.hidden) safe(() => paint(true)); };
+        const reg = safe(() => details.RegisterForAppData(id, refresh), null);
+        if (reg) signal.addEventListener('abort', () => safe(() => typeof reg === 'function' ? reg() : reg.unregister()), { once: true });
+        else if (!detailsOf(id) && details?.RequestAppDetails) request(signal, () => details.RequestAppDetails(id)).then(refresh);
+        if (isStoreApp(a)) safe(() => store('appAchievementProgressCache').GetAchievementProgress(id));
+        descriptionFor(a, signal).then(data => {
+          if (!valid(signal) || !data) return;
+          desc = data;
+          textIn(description, data.short);
+          description.hidden = false;
+        });
+        if (!single && isStoreApp(a)) appEvents(id, signal, 1).then(events => {
+          if (!valid(signal) || !events?.length) return;
+          story.innerHTML = newsCard(events[0], true);
+          story.hidden = false;
+        });
+      };
+      later(signal, single ? 0 : 90, begin);
+    };
+    screen.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b || !app) return;
+      const a = appNow();
+      switch (b.dataset.act) {
+        case 'play': runAction(a, playState(a)); break;
+        case 'details': GameMenu.open(a, more); break;
+        case 'read': showDescription(a.display_name, desc); break;
+        case 'achievements': openWeb('https://steamcommunity.com/my/stats/' + a.appid + '/achievements/'); break;
+        case 'friends': CC.open('friends'); break;
+        case 'cloud': Details.native(a.appid); break;
+        case 'story': openWeb(b.dataset.url); break;
+      }
+    });
+    node.addEventListener('error', e => {
+      if (e.target.matches('.ps5-story img, .ps5-card-value img')) e.target.remove();
+    }, true);
+    return { screen, rail, select, paint, stop, get app() { return app; } };
+  };
+
+  const Home = (() => {
+    let node, stage, games = [], sel = 0, signature = '', checked = 0, active = false;
+    let savedLeft = 0, frame = 0, resize, panel, anchor, size = '';
+    const pick = () => {
+      const whole = cssVar('--ps5-home-games') === 'all';
+      const o = S();
+      const eligible = allGames().filter(a => (whole || isInstalled(a) || a.app_type === SHORTCUT) && !isHidden(o, a.appid));
+      const recent = eligible.filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
+      const limit = 17;
+      if (recent.length >= limit) return recent.slice(0, limit);
+      const rest = eligible.filter(a => !a.rt_last_time_played)
+        .sort((a, b) => String(a.sort_as || a.display_name).localeCompare(String(b.sort_as || b.display_name)));
+      return recent.concat(rest.slice(0, limit - recent.length));
+    };
+    const position = (instant = false, restore = false) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!active || !node.isConnected) return;
+        const rail = stage.rail, tile = rail.children[sel];
+        if (!tile || !games[sel]) return;
+        const edge = parseFloat(getComputedStyle(rail).paddingLeft);
+        const title = tile.querySelector('.ps5-tile-name');
+        const gap = parseFloat(getComputedStyle(rail).columnGap);
+        const tail = rail.lastElementChild;
+        const room = tail.offsetLeft + tail.offsetWidth - tile.offsetLeft - tile.offsetWidth + (tail === tile ? 0 : tail.offsetWidth * .5);
+        tile.classList.toggle('ps5-caption-left', room < title.offsetWidth + gap + 3 && tile.offsetLeft >= edge + gap + title.offsetWidth + 3);
+        const left = tile.offsetLeft + Math.min(0, title.offsetLeft) - edge;
+        const right = tile.offsetLeft + Math.max(tile.offsetWidth, title.offsetLeft + title.offsetWidth) + gap;
+        let x = restore ? savedLeft : rail.scrollLeft;
+        if (left < x) x = Math.max(0, left - tile.offsetWidth);
+        else if (right > x + rail.clientWidth) x = Math.max(0, right - rail.clientWidth + tile.offsetWidth);
+        if (Math.abs(x - rail.scrollLeft) > 1) rail.scrollTo({ left: x, behavior: instant ? 'auto' : behavior() });
       });
     };
-
-    const renderRail = () => {
-      const rail = node.querySelector('.ps5-home-rail');
-      rail.innerHTML = games.map((a, i) =>
-        `<button class="ps5-tile" role="option" data-i="${i}" title="${esc(a.display_name)}" aria-label="${esc(a.display_name)}"><img alt="" decoding="async"><span class="ps5-tile-name">${esc(a.display_name)}</span></button>`).join('') +
-        `<button class="ps5-tile ps5-tile-library" data-kind="library" title="${esc(T().library)}" aria-label="${esc(T().library)}">${icon('grid')}<span class="ps5-tile-name">${esc(T().library)}</span></button>`;
-      rail.querySelectorAll('.ps5-tile:not([data-kind]) img').forEach((img, i) => {
-        const a = games[i];
-        const art = artFor(a);
-        // square icons from the vertical 600×900 capsule (cropped to its top, where the title
-        // usually is); option "Home icons → Wide art" puts the wide capsule first instead
-        const wide = cssVar('--ps5-home-icons') === 'wide';
-        img.classList.toggle('ps5-wide', wide);
-        chain(img, wide ? [...art.landscape, ...art.portrait] : [...art.portrait, ...art.landscape], () => { img.remove(); });
+    const sizeScreen = () => {
+      if (!active || !panel) return;
+      const r = panel.getBoundingClientRect();
+      const max = innerHeight - Math.max(0, r.top);
+      const bottom = doc.querySelector('.BottomBarContainer, .BottomBar');
+      const reserve = bottom && bottom.getBoundingClientRect().height || 0;
+      const height = Math.round(Math.min(r.height || max, max - reserve));
+      const next = panel.clientWidth + ':' + height;
+      if (next === size || height < 180) return;
+      size = next;
+      node.style.setProperty('--ps5-screen-h', height + 'px');
+      position(true);
+    };
+    const select = (index, rebuild = false, restore = false) => {
+      const next = Math.max(0, Math.min(index, games.length - 1));
+      if (!rebuild && sel === next && stage.app) return;
+      const previous = stage.rail.children[sel];
+      if (previous) {
+        previous.classList.remove('selected');
+        previous.setAttribute('aria-selected', 'false');
+        previous.tabIndex = -1;
+      }
+      sel = next;
+      const tile = stage.rail.children[sel];
+      if (tile && games[sel]) {
+        tile.classList.add('selected');
+        tile.setAttribute('aria-selected', 'true');
+        tile.tabIndex = 0;
+        if (doc.activeElement === previous) tile.focus({ preventScroll: true });
+      } else if (tile) tile.tabIndex = 0;
+      stage.select(games[sel]);
+      position(rebuild, restore);
+    };
+    const build = () => {
+      node = h('section', 'ps5-stage');
+      node.id = 'ps5-home';
+      node.tabIndex = -1;
+      stage = Stage(node, false);
+      const rail = stage.rail;
+      const strip = h('div', 'ps5-home-strip');
+      const library = h('button', 'ps5-tile ps5-tile-library', `<span class="ps5-sleeve">${icon('grid')}</span>`);
+      library.type = 'button';
+      library.dataset.kind = 'library';
+      library.addEventListener('click', () => Library.open());
+      rail.before(strip);
+      strip.append(rail, library);
+      resize = new ResizeObserver(sizeScreen);
+      rail.addEventListener('click', e => {
+        const tile = e.target.closest('.ps5-tile');
+        if (!tile) return;
+        select(Number(tile.dataset.i));
+      });
+      rail.addEventListener('dblclick', e => {
+        const tile = e.target.closest('.ps5-tile[data-app]');
+        if (tile) Details.open(Number(tile.dataset.app));
+      });
+      rail.addEventListener('contextmenu', e => {
+        const tile = e.target.closest('.ps5-tile[data-app]');
+        if (!tile) return;
+        e.preventDefault();
+        const a = games[Number(tile.dataset.i)];
+        GameMenu.open(appById(a.appid) || a, tile);
+      });
+      rail.addEventListener('scroll', () => { if (active && node.isConnected) savedLeft = rail.scrollLeft; }, { passive: true });
+      rail.addEventListener('wheel', e => {
+        if (e.ctrlKey || e.deltaX || !e.deltaY) return;
+        const max = rail.scrollWidth - rail.clientWidth;
+        if (max < 2 || (e.deltaY > 0 ? rail.scrollLeft >= max - 1 : rail.scrollLeft <= 1)) return;
+        e.preventDefault();
+        rail.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? rail.clientWidth : 1);
+      }, { passive: false });
+    };
+    const renderRail = wide => {
+      const rail = stage.rail;
+      rail.setAttribute('aria-label', T().library);
+      const library = rail.nextElementSibling;
+      library.title = T().library;
+      library.setAttribute('aria-label', library.title);
+      rail.innerHTML = games.map((a, i) => coverButton(a, i)).join('');
+      games.forEach((a, i) => {
+        const tile = rail.children[i];
+        tile.tabIndex = -1;
+        Cover.load(tile, a, wide);
       });
     };
-
-    const paintPlay = () => {
-      if (!node) return;
-      const b = node.querySelector('.ps5-btn-play');
-      const a = games[sel] && (appById(games[sel].appid) || games[sel]);
-      if (!a) return;
-      const state = playState(a);
-      if (b.dataset.state === state && b.dataset.lang === lang()) return;
-      b.dataset.state = state;
-      b.dataset.lang = lang();
-      const ico = state === 'stop' ? 'stop' : state === 'cancel' ? 'cross' : state === 'install' ? 'install' : 'play';
-      b.innerHTML = `${icon(ico)}<span>${esc(T()[state])}</span>`;
-    };
-
-    const renderInfo = () => {
-      const a = games[sel] && (appById(games[sel].appid) || games[sel]);
-      if (!a) return;
-      infoFor = a.appid;
-      const t = T();
-      const logo = node.querySelector('.ps5-home-logo');
-      const name = node.querySelector('.ps5-home-name');
-      name.textContent = a.display_name;
-      node.classList.remove('has-logo');
-      logo.removeAttribute('src');
-      logo.style.removeProperty('object-view-box');
-      node.querySelector('[data-act="details"]').title = t.more;
-      const appid = a.appid;
-      ensureDetails(a).then(() => {
-        if (infoFor !== appid) return;
-        const art = artFor(a);
-        logo.onload = () => { if (infoFor === appid) { trimLogo(logo); node.classList.add('has-logo'); } };
-        chain(logo, art.logo, () => node.classList.remove('has-logo'));
-        hero = { key: 'home:' + appid, urls: art.hero };
-        if (!Library.isOpen()) Bg.set(hero.key, hero.urls);
-      });
-
-      const sub = [];
-      if (a.rt_last_time_played) sub.push(`${t.lastPlayed}: ${fmtAgo(a.rt_last_time_played)}`);
-      if (a.minutes_playtime_forever > 0) sub.push(fmtPlaytime(a.minutes_playtime_forever));
-      node.querySelector('.ps5-home-sub').textContent = sub.join(' · ');
-
-      const ach = achievementsOf(a);
-      const cards = [
-        { ico: 'clock', label: t.lastPlayed, value: fmtAgo(a.rt_last_time_played) },
-        { ico: 'controller', label: t.playtime, value: a.minutes_playtime_forever > 0 ? fmtPlaytime(a.minutes_playtime_forever) : '—',
-          note: a.minutes_playtime_last_two_weeks > 0 ? `${fmtPlaytime(a.minutes_playtime_last_two_weeks)} ${t.twoWeeks}` : '' },
-        ach ? { ico: 'trophy', label: t.achievements, value: `${ach.unlocked}/${ach.total}`, bar: Math.round(ach.unlocked / ach.total * 100) } : null,
-        { ico: 'disk', label: t.storage, value: isInstalled(a) ? fmtBytes(sizeOnDisk(a)) : t.notInstalled, note: isInstalled(a) ? t.installed : '' },
-      ].filter(Boolean);
-      node.querySelector('.ps5-home-cards').innerHTML = cards.map(c => `
-        <div class="ps5-card">
-          ${icon(c.ico)}
-          <div class="ps5-card-label">${esc(c.label)}</div>
-          <div class="ps5-card-value">${esc(c.value)}</div>
-          ${c.bar != null ? `<div class="ps5-bar"><i style="width:${c.bar}%"></i></div>` : ''}
-          ${c.note ? `<div class="ps5-card-note">${esc(c.note)}</div>` : ''}
-        </div>`).join('');
-
-      const desc = node.querySelector('.ps5-home-desc');
-      desc.textContent = '';
-      desc.classList.remove('on');
-      storeInfo(a.appid).then(info => {
-        if (infoFor !== appid || !info || !info.desc) return;
-        desc.textContent = info.desc;
-        desc.classList.add('on');
-      });
-      paintPlay();
-    };
-
-    const select = i => {
-      if (!games.length) return;
-      sel = Math.max(0, Math.min(games.length - 1, i));
-      node.querySelectorAll('.ps5-tile').forEach((t, k) => {
-        const on = k === sel && !t.dataset.kind;
-        t.classList.toggle('selected', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        // the title sits to the right of the selected icon: exactly its width is freed, so a
-        // short title leaves no empty gap before the next icons
-        const name = t.querySelector('.ps5-tile-name');
-        t.style.marginRight = on && name ? `${Math.ceil(Math.min(name.scrollWidth, 240)) + 30}px` : '';
-      });
-      const tile = node.querySelector('.ps5-tile.selected');
-      if (tile) tile.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: cssVar('--ps5-motion') === 'reduced' ? 'auto' : 'smooth' });
-      node.classList.remove('swap');
-      void node.offsetWidth;   // restart the info fade
-      node.classList.add('swap');
-      renderInfo();
-    };
-
     const unmount = () => {
-      if (node && node.isConnected) node.remove();
+      if (!active) return;
+      active = false;
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      stage.stop();
+      node.remove();
+      panel = anchor = null;
+      size = '';
       root.classList.remove('ps5-home-mounted');
       GameMenu.close();
     };
-
     const update = () => {
       const scroller = doc.querySelector('._4jbG0oe2QO4- .td8i5i5b0Hw-, .vkanknXlxnc- .td8i5i5b0Hw-');
       const host = scroller || doc.querySelector('.LibraryHome, .vkanknXlxnc- .-Jz-lDb1AVM-');
-      if (!host || cssVar('--ps5-home') === 'off' || !S()) { unmount(); return false; }
+      const parent = scroller || host?.closest('.Body.InnerContainer') || host?.parentElement;
+      if (!parent || cssVar('--ps5-home') === 'off' || !S()) { unmount(); return false; }
       if (!node) build();
-      // The home is the first thing in the scroller, above Steam's What's New shelf and
-      // shelves (both live in .Body.InnerContainer). v1.1.0 sat right before .LibraryHome,
-      // i.e. UNDER What's New, which then opened the page.
-      const anchor = scroller || host.closest('.Body.InnerContainer') || host.parentElement;
-      if (!anchor) { unmount(); return false; }
-      if (node.parentElement !== anchor || anchor.firstElementChild !== node) anchor.insertBefore(node, anchor.firstElementChild);
+      const attach = !active || anchor !== parent || !node.isConnected;
+      const restore = !!signature;
+      if (attach) {
+        active = true;
+        anchor = parent;
+        panel = parent.closest('.MainPanel, .OnJ8dHEJeWk-') || parent;
+        resize.disconnect();
+        resize.observe(panel);
+      }
+      if (node.parentElement !== parent || parent.firstElementChild !== node) parent.prepend(node);
       root.classList.add('ps5-home-mounted');
-      const now = Date.now();
-      if (now - checked > 3000 || !games.length || node.lang !== lang()) {
-        node.lang = lang();
-        checked = now;
-        const picked = pickGames();
-        const s = picked.map(a => `${a.appid}:${a.rt_custom_image_mtime || 0}`).join('|') + '|' + lang() + '|' + cssVar('--ps5-home-icons');
-        if (s !== sig) {
-          const keep = games[sel] && games[sel].appid;
-          sig = s;
+      if (attach) sizeScreen();
+      const currentLang = lang();
+      if (attach || Date.now() - checked > 3000 || node.lang !== currentLang) {
+        checked = Date.now();
+        const picked = pick();
+        const wide = cssVar('--ps5-home-icons') === 'wide';
+        const sig = picked.map(a => artVersion(a) + a.display_name).join('|') + '|' + currentLang + '|' + wide;
+        if (sig !== signature) {
+          const keep = games[sel]?.appid;
+          signature = sig;
+          node.lang = currentLang;
           games = picked;
-          renderRail();
-          const k = games.findIndex(a => a.appid === keep);
-          node.querySelector('.ps5-home-hint').textContent = T().keysHint;
-          select(k >= 0 ? k : 0);
+          renderRail(wide);
+          const i = games.findIndex(a => a.appid === keep);
+          select(i < 0 ? 0 : i, true, attach && restore && i === sel);
           return true;
         }
+        if (attach) { select(sel, true, true); return true; }
       }
-      // same key as before → no reload; after the Library or a game page it comes back
-      if (hero && !Library.isOpen()) Bg.set(hero.key, hero.urls);
-      paintPlay();
+      stage.paint();
       return true;
     };
-
     const key = e => {
-      if (!node || !node.isConnected || inTextField() || CC.isOpen() || Library.isOpen()) return false;
-      if (e.key === 'ArrowRight') { select(sel + 1); return true; }
-      if (e.key === 'ArrowLeft') { select(sel - 1); return true; }
-      if (e.key === 'Enter' && games[sel] && (doc.activeElement === doc.body || node.contains(doc.activeElement))) {
-        runAction(appById(games[sel].appid) || games[sel], playState(appById(games[sel].appid) || games[sel]));
+      if (!active || !node.isConnected || e.altKey || e.ctrlKey || e.metaKey || inTextField() || CC.isOpen() ||
+          GameMenu.isOpen() || Library.isOpen() || doc.getElementById('ps5-about')) return false;
+      const focus = doc.activeElement;
+      if (focus?.closest('.LeftListSizableContainer, .uht8-6ZJUF0-, [role="menu"], [role="dialog"], select')) return false;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        select(sel + (e.key === 'ArrowRight' ? 1 : -1));
+        return true;
+      }
+      if (e.key === 'Enter' && games[sel] && (focus === doc.body || focus === node || focus.closest('.ps5-tile[data-app]'))) {
+        const a = appById(games[sel].appid) || games[sel];
+        runAction(a, playState(a));
         return true;
       }
       return false;
     };
-
     onCleanup(unmount);
-    return { update, unmount, key, get mounted() { return !!(node && node.isConnected); }, get selected() { return games[sel]; } };
+    return { update, unmount, key, get mounted() { return active && node.isConnected; }, get selected() { return games[sel]; } };
   })();
 
   /* ───────────────────────── PS5 Game Library ───────────────────────── */
@@ -1076,7 +1595,17 @@
           return;
         }
         const card = e.target.closest('.ps5-gcard');
-        if (card) { close(); navigate('/library/app/' + card.dataset.app); }
+        if (card) { close(); Details.open(Number(card.dataset.app)); }
+      });
+      node.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.matches('.ps5-gcard')) { e.preventDefault(); e.target.click(); }
+      });
+      node.addEventListener('contextmenu', e => {
+        const card = e.target.closest('.ps5-gcard');
+        if (!card) return;
+        e.preventDefault();
+        GameMenu.open(appById(card.dataset.app), card);
       });
       const input = node.querySelector('.ps5-lib-search input');
       let qt = 0;
@@ -1138,7 +1667,7 @@
         <div class="ps5-gcard-art"><img alt="" loading="lazy" decoding="async"><span class="ps5-gcard-fallback">${esc(a.display_name)}</span></div>
         <div class="ps5-gcard-name">${esc(a.display_name)}</div>
         <div class="ps5-gcard-meta">${esc(meta)}</div>
-        <button class="ps5-gcard-play" data-app="${a.appid}" title="${esc(T()[playState(a)])}">${icon(inst ? 'play' : 'install')}</button>
+        <button class="ps5-gcard-play" data-app="${a.appid}" title="${esc(T()[playState(a)])}">${icon(playIcon(playState(a)))}</button>
       </div>`;
     };
 
@@ -1150,11 +1679,7 @@
       frag.innerHTML = slice.map(cardHTML).join('');
       const cards = [...frag.content.querySelectorAll('.ps5-gcard')];
       grid.appendChild(frag.content);
-      cards.forEach((c, i) => {
-        const img = c.querySelector('img');
-        img.onload = () => c.classList.add('loaded');
-        chain(img, artFor(slice[i]).portrait, () => { img.remove(); c.classList.add('noart'); });
-      });
+      cards.forEach((c, i) => Cover.load(c, slice[i], false, false));
       shown += slice.length;
     };
 
@@ -1185,7 +1710,7 @@
       node.classList.add('open');
       root.classList.add('ps5-library-open');
       refresh();
-      Bg.clear();
+      // Keep the decoded art behind the grid so closing it never flashes to black.
       const input = node.querySelector('.ps5-lib-search input');
       if (opts.focusSearch) setTimeout(() => input.focus(), 60);
       else node.focus && node.focus();
@@ -1266,11 +1791,11 @@
       const c = node.querySelector('.ps5-cc-card');
       let html = '';
       if (section === 'home') {
-        const g = Home.selected || allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played)[0];
+        const g = Details.selected || Home.selected || allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played)[0];
         html = `<h3>Home</h3><div class="ps5-cc-actions">
           ${btn('nav-home', lang() === 'ru' ? 'Главный экран' : 'Home Screen', 'home')}
           ${btn('library', t.library, 'grid')}
-          ${g ? btn('play-last', `${t.play}: ${g.display_name}`, 'play', 'primary') : ''}
+          ${g ? btn('play-last', `${t[playState(g)]}: ${g.display_name}`, playIcon(playState(g)), 'primary') : ''}
         </div>`;
         if (g) c.dataset.app = g.appid;
       } else if (section === 'profile') {
@@ -1479,6 +2004,7 @@
      Now "…" opens this menu — one instance, anchored to the button, kept inside the
      window — and every entry is a real Steam action. The game page itself is only
      opened on purpose ("Game hub" entry, double-click on a tile). */
+
   const GameMenu = (() => {
     let node = null, forApp = null, anchorEl = null;
     const close = () => {
@@ -1496,8 +2022,9 @@
       const steamApp = app.app_type !== SHORTCUT;
       const inst = isInstalled(app);
       return [
-        { act: 'run', ico: state === 'stop' ? 'stop' : state === 'cancel' ? 'cross' : state === 'install' ? 'install' : 'play', label: t[state], primary: true },
+        { act: 'run', ico: playIcon(state), label: t[state], primary: true },
         { act: 'hub', ico: 'controller', label: t.details },
+        { act: 'native', ico: 'home', label: t.native },
         steamApp && { act: 'store', ico: 'bag', label: t.storePage },
         steamApp && { act: 'achievements', ico: 'trophy', label: t.myAchievements },
         { act: 'screenshots', ico: 'image', label: t.screenshots },
@@ -1524,10 +2051,11 @@
         try {
           switch (b.dataset.act) {
             case 'run': runAction(app, playState(app)); break;
-            case 'hub': navigate('/library/app/' + id); break;
+            case 'hub': Details.open(id); break;
+            case 'native': Details.native(id); break;
             case 'store': try { sc.Apps.ShowStore(id); } catch (err) { openWeb('https://store.steampowered.com/app/' + id + '/'); } break;
             case 'achievements': openWeb('https://steamcommunity.com/my/stats/' + id + '/achievements/'); break;
-            case 'screenshots': sc.Apps.BrowseScreenshotsForApp(String(id)); break;
+            case 'screenshots': openMedia(app); break;
             case 'hubweb': openWeb('https://steamcommunity.com/app/' + id + '/'); break;
             case 'controller': sc.Apps.ShowControllerConfigurator(id); break;
             case 'shortcut': sc.Apps.CreateDesktopShortcutForApp(id); snack(T().shortcutDone); break;
@@ -1577,14 +2105,647 @@
     return { open, close, isOpen: () => !!(node && !node.hidden) };
   })();
 
-  /* ───────────────────────── game page: background only ─────────────────────────
-     Steam's own game page (achievements, activity, news, screenshots, play bar) is
-     the single view of a game; the theme only styles it (main.css, html.ps5-on-app)
-     and puts the game's art behind the glass. */
-  const Details = (() => {
-    // the header already shows the art: no second copy washed over the whole page
-    const update = () => { if (/^\/library\/app\x2f/.test(currentPath())) Bg.clear(); };
+  // Some builds keep media and community controllers on Steam's mounted app page only.
+  // Inspect just the ancestry of a known app element. No component tree or state is modified.
+  const appComponent = (el, extract) => safe(() => {
+    if (!el) return null;
+    const key = Object.keys(el).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$'));
+    let f = key && el[key];
+    for (let i = 0; f && i < 30; i++, f = f.return) {
+      const value = extract(f.memoizedProps || {}, f.stateNode);
+      if (value) return value;
+    }
+    return null;
+  }, null);
+
+  const HubSections = (hub, page, app, signal) => {
+    const t = T();
+    const below = h('div', 'ps5-below', `
+      <div class="ps5-extras"></div>
+      <div class="ps5-carousels"></div>
+      <section class="ps5-community"></section>`);
+    const up = h('button', 'ps5-up', icon('up'));
+    up.title = t.top;
+    up.setAttribute('aria-label', t.top);
+    up.hidden = true;
+    hub.append(below, up);
+    // A sticky inline button uses the hub scrollport, so the Steam bars stay usable.
+    up.addEventListener('click', () => hub.scrollTo({ top: 0, behavior: behavior() }));
+    const active = () => !signal.aborted && hub.isConnected && !doc.hidden;
+    const observers = new Map(), refresh = [];
+    const io = new IntersectionObserver(entries => {
+      if (!active()) return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const fn = observers.get(entry.target);
+        if (fn) {
+          io.unobserve(entry.target);
+          observers.delete(entry.target);
+          fn();
+        }
+      }
+    }, { root: hub, rootMargin: '0px' });
+    const lazy = (el, fn) => {
+      observers.set(el, fn);
+      io.observe(el);
+    };
+    const context = { app, id: app.appid, hub, page, below, active, lazy, signal, refresh, t };
+    const onScroll = () => { up.hidden = hub.scrollTop < hub.clientHeight * .6; };
+    hub.addEventListener('scroll', onScroll, { passive: true });
+    const visible = () => {
+      if (!active()) return;
+      for (const el of observers.keys()) { io.unobserve(el); io.observe(el); }
+      refresh.forEach(fn => fn());
+    };
+    doc.addEventListener('visibilitychange', visible);
+    signal.addEventListener('abort', () => {
+      doc.removeEventListener('visibilitychange', visible);
+      io.disconnect();
+      observers.clear();
+      refresh.length = 0;
+    }, { once: true });
+    mountMedia(context);
+    if (isStoreApp(app)) {
+      mountCarousels(context);
+      mountCommunity(context);
+    }
+    let last = 0;
+    const update = () => {
+      if (!active() || Date.now() - last < 1800) return;
+      last = Date.now();
+      for (const fn of refresh) safe(fn);
+    };
     return { update };
+  };
+
+  /* ───────────────────────── recordings, screenshots and trading cards ───────────────────────── */
+
+  const openMedia = (app, item) => {
+    const media = safe(() => store('tempNavStore').GetNavigator().Media, null);
+    const gameid = gameIdOf(app), filter = { listSource: { type: 'app', gameid } };
+    try {
+      if (item?.type === 'clip' && item.id && media?.Clip) { media.Clip({ state: { id: item.id } }); return; }
+      if (item?.type === 'recording' && media?.Recording) { media.Recording({ state: { gameid } }); return; }
+      if (item?.type === 'screenshot' && item.id && media?.Screenshot) {
+        media.Screenshot({ state: { id: item.id, filter } });
+        return;
+      }
+      if (item?.element?.isConnected) { item.element.click(); return; }
+      if (media?.Grid) { media.Grid({ state: { filter } }); return; }
+    } catch (e) { /* legacy media manager */ }
+    try { SC().Apps.BrowseScreenshotsForApp(String(app.appid)); }
+    catch (e) { steamURL('steam://open/screenshots'); }
+  };
+
+  const shotItem = (s, gameid) => {
+    if (!s || s.strGameID && String(s.strGameID) !== gameid) return null;
+    const src = s.strUrl || s.strThumbnailURL || s.thumbnail_url;
+    const url = picture(src && !src.includes('://') ? 'https://steamloopback.host/' + src.replace(/^\x2f/, '') : src);
+    const handle = s.hHandle ?? s.local?.hHandle;
+    const id = s.id || (s.bUploaded && s.ugcHandle ? s.ugcHandle : handle != null ? gameid + '_' + handle : '');
+    return url && !s.spoiler_tag && !s.remote?.spoiler_tag ? { type: 'screenshot', url, id, date: s.rtCreated || s.nCreated || 0 } : null;
+  };
+
+  const nativeMedia = (page, gameid) => {
+    const section = page.querySelector('.C7Z0ls42HrA-, .ScreenshotsSection, .AppDetailsMedia, [data-feature="media"]');
+    const grid = section?.querySelector('._0aqDBuJsqt4-, .ScreenshotGrid, .MediaGrid, [role="grid"]');
+    if (!grid) return null;
+    const items = [];
+    for (const element of [...grid.children].slice(0, 5)) {
+      const props = appComponent(element, p => (p.screenshot || p.clip || p.highlights || p.mediaID) && p);
+      const img = element.querySelector('img'), clip = props?.clip;
+      let item = shotItem(props?.screenshot, gameid);
+      if (clip && (!clip.game_id || String(clip.game_id) === gameid)) {
+        item = { type: 'clip', id: clip.clip_id, url: picture(clip.thumbnail_url), duration: Number(clip.duration_ms) / 1000 };
+      } else if (props?.highlights || props?.mediaID) {
+        item = { type: 'recording', url: picture(img?.currentSrc || img?.src) };
+      } else if (!props && img) {
+        item = { type: 'media', url: picture(img.currentSrc || img.src) };
+      }
+      if (item) items.push({ ...item, element });
+    }
+    // The native Manage Media button includes Steam's de-duplicated total for this app.
+    const action = grid.nextElementSibling || grid.parentElement?.nextElementSibling;
+    const countText = action?.textContent?.trim() || '';
+    const n = countText.length <= 180 && countText.match(/[\d][\d \u00a0\u202f.,]*/g);
+    const value = n?.length === 1 ? Number(n[0].replace(/\D/g, '')) : null;
+    const total = Number.isSafeInteger(value) && value >= items.length ? value : null;
+    return { items, total };
+  };
+
+  const loadShots = async (app, signal) => request(signal, async inner => {
+    const id = app.appid, sc = SC(), gameid = gameIdOf(app);
+    let shots = null;
+    try { shots = await sc.Apps.GetScreenshotsInTimeRange(id, 0, 0); } catch (e) { /* alternate bridge */ }
+    if (!Array.isArray(shots)) {
+      // Avoid a global scan for large collections. The native manager remains available.
+      const n = await sc.Screenshots.GetAllAppsLocalScreenshotsCount();
+      if (inner.aborted || !Number.isInteger(n) || n > 400) return null;
+      const all = n ? await sc.Screenshots.GetAllAppsLocalScreenshotsRange(0, n - 1) : [];
+      shots = all.filter(s => String(s.strGameID) === gameid);
+    }
+    if (inner.aborted) return null;
+    const recent = [];
+    let total = 0;
+    for (const s of shots) {
+      const item = shotItem(s, gameid);
+      if (!item) continue;
+      total++;
+      if (recent.length >= 5 && recent[4].date > item.date) continue;
+      recent.push(item);
+      recent.sort((a, b) => b.date - a.date);
+      if (recent.length > 5) recent.pop();
+    }
+    return { items: recent, total };
+  });
+
+  const mountMedia = ctx => {
+    const { below, app, id, page, lazy, signal, refresh, active, t } = ctx;
+    const row = below.querySelector('.ps5-extras');
+    const media = h('section', 'ps5-media ps5-glass', `
+      <button class="ps5-extra-heading" type="button" data-media="grid" title="${esc(t.goMedia)}">
+        ${icon('media')}<h2>${esc(t.media)}</h2><span class="ps5-media-count"></span>${icon('expand')}</button>
+      <div class="ps5-previews"></div>`);
+    const badge = h('button', 'ps5-badge ps5-glass');
+    badge.hidden = true;
+    row.append(media, badge);
+    const previews = media.querySelector('.ps5-previews'), count = media.querySelector('.ps5-media-count');
+    const gameid = gameIdOf(app);
+    let local = null, items = [], started = false, badgeReads = 0, lastBadge;
+    const paintMedia = () => {
+      if (!active()) return;
+      const native = nativeMedia(page, gameid);
+      const latest = native?.items?.length ? native : local;
+      items = latest?.items || [];
+      const total = native?.total ?? null;
+      textIn(count, total !== null ? String(total) : local?.total != null ? t.screenshots + ' · ' + local.total : '');
+      const markup = items.map((s, index) => `
+        <button type="button" data-media="${index}" class="ps5-preview" aria-label="${esc(t.openSteam)} ${index + 1}">
+          ${s.url ? `<img loading="lazy" alt="" src="${esc(s.url)}">` : ''}
+          ${s.type === 'clip' || s.type === 'recording' ? `<span>${icon('play')}${s.duration ? fmtTime(s.duration) : ''}</span>` : ''}
+        </button>`).join('');
+      htmlIn(previews, markup || `<button type="button" class="ps5-open-media" data-media="grid">${icon('image')}${esc(t.goMedia)}</button>`);
+    };
+    media.addEventListener('click', e => {
+      const b = e.target.closest('[data-media]');
+      if (b) openMedia(app, items[Number(b.dataset.media)]);
+    });
+    badge.addEventListener('click', () => openWeb('https://steamcommunity.com/my/gamecards/' + id + '/'));
+    const paintBadge = () => {
+      if (!active() || !isStoreApp(app)) return;
+      const bs = store('badgeStore');
+      if (!bs) return;
+      let data = safe(() => bs.m_mapBadgeData.get(id), null);
+      if (!data && !lastBadge && badgeReads < 6) { badgeReads++; data = safe(() => bs.GetBadgeData(id), null); }
+      data ||= lastBadge;
+      if (!data?.rgCards?.length || !(data.strName || data.strIconURL || data.nLevel != null)) return;
+      lastBadge = data;
+      const cards = data.rgCards;
+      const missing = cards.every(c => c.nOwned != null) ? cards.filter(c => Number(c.nOwned) < 1).length : null;
+      const meta = [data.nLevel != null && t.level + ' ' + data.nLevel, data.nXP != null && data.nXP + ' ' + t.xp].filter(Boolean);
+      const image = picture(data.strIconURL);
+      const samples = [...cards].slice(0, 5).map(c => {
+        const src = picture(c.strImgURL || c.strArtworkURL);
+        return src ? `<img alt="${esc(c.strTitle || c.strName)}" title="${esc(c.strTitle || c.strName)}" src="${esc(src)}" loading="lazy">` : '';
+      }).join('');
+      htmlIn(badge, `<span class="ps5-extra-heading">${icon('cards')}<span>${esc(t.trading)}</span>${icon('expand')}</span>
+        <span class="ps5-badge-body">
+          ${image ? `<img class="ps5-badge-icon" src="${esc(image)}" alt="">` : ''}
+          <span class="ps5-badge-data"><strong>${esc(data.strName || t.badges)}</strong>
+          <span>${esc(meta.join(' · '))}</span>
+          ${missing != null && !data.bMaxed ? `<span>${esc(t.missing(missing))}</span>` : ''}</span>
+          <span class="ps5-card-stack">${samples}</span>
+        </span>`);
+      badge.hidden = false;
+    };
+    lazy(row, () => {
+      started = true;
+      paintMedia();
+      paintBadge();
+      if (!nativeMedia(page, gameid)?.items.length) loadShots(app, signal).then(value => { local = value; paintMedia(); });
+      for (const delay of [250, 780, 2200]) later(signal, delay, () => { paintMedia(); paintBadge(); });
+    });
+    refresh.push(() => { if (started && row.getBoundingClientRect().bottom > -200) { paintMedia(); paintBadge(); } });
+  };
+
+  /* ───────────────────────── news and DLC ───────────────────────── */
+
+  const walletCurrency = () => {
+    const code = safe(() => store('settingsStore').storePreferences.currency_code, '') ||
+      safe(() => store('SteamUIStore').walletCurrency, '') || store('g_strCurrencyCode');
+    if (typeof code === 'string' && /^[A-Z]{3}$/.test(code)) return code;
+    const balance = doc.querySelector('.AccountMenu .WalletBalance')?.textContent || '';
+    if (/₽|руб/i.test(balance)) return 'RUB';
+    if (/€/.test(balance)) return 'EUR';
+    if (/₴/.test(balance)) return 'UAH';
+    if (/₸/.test(balance)) return 'KZT';
+    if (/₪/.test(balance)) return 'ILS';
+    if (/£/.test(balance)) return 'GBP';
+    if (/USD|US\$/i.test(balance)) return 'USD';
+    return '';
+  };
+  const dlcPrice = (item, native, currency) => {
+    const t = T();
+    if (native?.rtPurchaseDate > 0 || native?.bOwned || native?.bInstalled || item.is_owned) return esc(t.inLibrary);
+    if (item.release_date?.coming_soon || native?.bComingSoon) return esc(t.coming);
+    if (item.is_free || native?.bFree) return esc(t.free);
+    const p = native?.price_overview || native?.best_purchase_option || item.price_overview;
+    if (!p) return '';
+    // Never convert a default US price or guess a currency from the UI language.
+    const code = p.currency || p.currency_code;
+    if (currency && code && code !== currency) return '';
+    if (!currency && p === item.price_overview && (!code || code === 'USD')) return '';
+    const format = v => {
+      if (!Number.isFinite(v) || !code || !/^[A-Z]{3}$/.test(code)) return '';
+      return safe(() => new Intl.NumberFormat(lang(), { style: 'currency', currency: code }).format(v / 100), '');
+    };
+    const final = p.final_formatted || p.formatted_final_price || format(p.final);
+    const old = p.initial_formatted || p.formatted_original_price || format(p.initial);
+    const pct = Number(p.discount_percent ?? p.discount_pct);
+    if (!final) return '';
+    return (pct > 0 && pct <= 100 ? `<b>−${pct}%</b>${old ? `<s>${esc(old)}</s>` : ''}` : '') + esc(final);
+  };
+  const storeDLC = async (id, signal) => {
+    if (setting('library_low_bandwidth_mode')) return [];
+    const locale = language(), currency = walletCurrency();
+    const country = safe(() => store('settingsStore').storePreferences.country_code, '') || store('g_strStoreCountryCode');
+    const cc = typeof country === 'string' && /^[a-z]{2}$/i.test(country) ? '&cc=' + country : '';
+    return cached('dlc:' + [id, locale, currency, cc].join(':'), signal, async inner => {
+      const data = await fetchJSON(`https://store.steampowered.com/api/dlcforapp/?appid=${id}&l=${locale}${cc}`, inner, 'include');
+      if (!data?.success || !Array.isArray(data.dlc)) return null;
+      return data.dlc;
+    });
+  };
+  const carousel = (ctx, kind, title) => {
+    const { t, below, signal } = ctx;
+    const el = h('section', 'ps5-carousel ps5-' + kind, `<header><h2>${esc(title)}</h2>
+      <button type="button" aria-label="${esc(t.prev)}">${icon('back')}</button>
+      <button type="button" aria-label="${esc(t.next)}">${icon('fwd')}</button></header>
+      <div class="ps5-track"></div>`);
+    below.querySelector('.ps5-carousels').appendChild(el);
+    const track = el.lastElementChild;
+    const arrows = [...el.firstElementChild.querySelectorAll('button')];
+    const sync = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      arrows[0]['disabled'] = track.scrollLeft <= 2;
+      arrows[1]['disabled'] = track.scrollLeft >= end - 2;
+      for (const b of arrows) b.hidden = end < 2;
+    };
+    arrows.forEach((b, i) => b.addEventListener('click', () => {
+      const step = (track.children[1]?.offsetLeft || 0) - (track.children[0]?.offsetLeft || 0);
+      const by = step > 0 ? step * Math.max(1, Math.floor(track.clientWidth / step)) : track.clientWidth;
+      track.scrollBy({ left: i ? by : -by, behavior: behavior() });
+    }));
+    const observer = new ResizeObserver(sync);
+    observer.observe(track);
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    track.addEventListener('scroll', sync, { passive: true });
+    track.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b?.dataset.url) openWeb(b.dataset.url);
+      if (b?.dataset.dlc) openWeb('https://store.steampowered.com/app/' + b.dataset.dlc + '/');
+      if (b?.dataset.list) openWeb('https://store.steampowered.com/dlc/' + ctx.id + '/');
+    });
+    return { el, track, sync };
+  };
+  const mountCarousels = ctx => {
+    const { id, active, t, signal, lazy, refresh } = ctx;
+    const news = carousel(ctx, 'news', t.news), dlc = carousel(ctx, 'dlc', t.dlc);
+    lazy(news.el, async () => {
+      const events = await appEvents(id, signal, 12);
+      if (signal.aborted) return;
+      if (!events?.length) { news.el.remove(); return; }
+      news.track.innerHTML = events.map(e => newsCard(e)).join('');
+      news.sync();
+    });
+    let list = [], started = false, signature = '';
+    const render = () => {
+      if (!started || !active()) return;
+      const native = detailsOf(id)?.vecDLC || [];
+      const byId = new Map(native.map(n => [Number(n.unAppID), n]));
+      const data = new Map();
+      for (const d of list) if (d?.id && (!d.parent_appid || Number(d.parent_appid) === id)) data.set(Number(d.id), d);
+      for (const [key, n] of byId) if (!data.has(key) && n.bAvailableOnStore !== false) data.set(key, {});
+      const currency = walletCurrency(), visible = [];
+      for (const [key, d] of data) {
+        const n = byId.get(key);
+        const name = n?.strName || d.name;
+        if (!name || !Number.isSafeInteger(key) || key <= 0 || key === id) continue;
+        visible.push({ key, name, price: dlcPrice(d, n, currency), url: picture(d.header_image || n?.strStoreHeaderURL || n?.strHeaderURL) });
+        if (visible.length === 48) break;
+      }
+      const next = JSON.stringify(visible);
+      if (next === signature) return;
+      signature = next;
+      dlc.el.hidden = !visible.length;
+      dlc.track.innerHTML = visible.map(d => `<button type="button" class="ps5-addon ps5-glass" data-dlc="${d.key}" title="${esc(d.name)}">
+        <img alt="" loading="lazy" decoding="async"><strong>${esc(d.name)}</strong><span>${d.price}</span></button>`).join('') +
+        (data.size > visible.length ? `<button type="button" data-list="1" class="ps5-glass ps5-addon">${esc(t.openSteam)} ${icon('expand')}</button>` : '');
+      dlc.track.querySelectorAll('img').forEach((img, i) => {
+        const { key, url } = visible[i];
+        const headers = listFrom(store('appDetailsStore'), 'GetHeaderImages', appById(key) || { appid: key });
+        chain(img, uniq([url, ...headers, `/assets/${key}/header.jpg`, `${CDN(key)}/header.jpg`]), () => img.remove());
+      });
+      dlc.sync();
+    };
+    lazy(dlc.el, async () => {
+      started = true;
+      render();
+      list = await storeDLC(id, signal) || [];
+      render();
+    });
+    refresh.push(() => { if (started && dlc.el.getBoundingClientRect().bottom >= 0) render(); });
+  };
+
+  /* Use the client's own app feed: it requests library/appcommunityfeed with the client's
+     language and score limits, then fetches the user's report state. No unfiltered retry. */
+  const communitySource = (page, id) => {
+    const grid = page.querySelector('.rY0fjC1fzYs-, .CommunityFeed [role="grid"], .CommunityContent [role="grid"], [role="grid"][aria-rowcount="-1"]');
+    const original = appComponent(grid, (props, instance) => {
+      const loader = instance?.m_loader;
+      return loader && Number(props.appid || loader.m_unAppID) === id && typeof loader.LoadCommunityContentAndVotes === 'function' ? loader : null;
+    });
+    if (!original) return null;
+    // Separate cursor and cancellation scope. Never append items to Steam's hidden page.
+    const reader = safe(() => new original.constructor(id), null);
+    return reader && typeof reader.LoadCommunityContentAndVotes === 'function' ? reader : null;
+  };
+  const mountCommunity = ctx => {
+    const { page, id, below, hub, signal, active, refresh, t, lazy } = ctx;
+    const section = below.querySelector('.ps5-community');
+    section.innerHTML = `<header><h2>${esc(t.community)}</h2><button type="button" data-community="open">${esc(t.communityHub)} ${icon('expand')}</button></header>
+      <button type="button" class="ps5-feed-more" data-community="prev" hidden>${esc(t.prev)}</button>
+      <div class="ps5-feed"></div><button type="button" class="ps5-feed-more" data-community="more">${esc(t.showMore)}</button>`;
+    const grid = section.querySelector('.ps5-feed');
+    const more = section.querySelector('[data-community=more]'), prev = section.querySelector('[data-community=prev]');
+    const prefs = () => safe(() => store('settingsStore').communityPreferences.content_descriptor_preferences.content_descriptors_to_exclude, null);
+    const permission = () => setting('library_disable_community_content') === false && Array.isArray(prefs());
+    let reader, current = 0, chunks = [], loading = false, started = false, generation = 0, signature = '';
+    const rules = () => JSON.stringify([permission(), prefs()?.map?.(v => Number(v.content_descriptorid))]);
+    const cancel = () => {
+      generation++;
+      safe(() => reader.CancelRequests());
+      reader = null;
+      loading = false;
+      chunks = [];
+      grid.replaceChildren();
+    };
+    signal.addEventListener('abort', cancel, { once: true });
+    const filtered = s => {
+      const value = plain(s);
+      return safe(() => store('SteamUIStore').TextFilterStore.FilterText(undefined, value), value);
+    };
+    const card = item => {
+      const excluded = prefs();
+      const descriptors = item.content_descriptorids;
+      const warning = !Array.isArray(descriptors) || !Array.isArray(excluded) ||
+        excluded.some(d => descriptors.some(n => Number(n) === Number(d.content_descriptorid))) ||
+        item.bInappropriate || item.inappropriate || item.requires_warning;
+      const spoiler = !!item.spoiler_tag;
+      const file = String(item.published_file_id || '');
+      if (warning || spoiler) return `<button type="button" class="ps5-post ps5-glass ps5-warning" data-file="${file}">
+        ${icon('image')}<strong>${esc(spoiler ? t.spoiler : t.restricted)}</strong><span>${esc(t.openSteam)}</span></button>`;
+      const guide = [9, 10].includes(item.type);
+      const author = item.creator || {};
+      const src = picture(item.preview_image_url), face = picture(author.avatar);
+      const label = guide ? t.guide : item.type === 4 ? t.video : item.type === 3 ? t.artwork : '';
+      const ratio = item.image_width > 0 && item.image_height > 0 ? item.image_width / item.image_height : 1.65;
+      const title = filtered(item.title), description = guide && filtered(item.description);
+      return `<button type="button" class="ps5-post ps5-glass" data-file="${file}" aria-label="${esc(title || label || t.openSteam)}">
+        ${src ? `<span class="ps5-post-pic" style="aspect-ratio:${Math.max(.35, Math.min(ratio, 4))}">
+          <img alt="" src="${esc(src)}" loading="lazy" decoding="async">${item.type === 4 ? icon('play') : ''}</span>` : ''}
+        ${label ? `<small>${esc(label)}</small>` : ''}
+        ${title ? `<strong>${esc(title)}</strong>` : ''}
+        ${description ? `<span class="ps5-summary">${esc(description)}</span>` : ''}
+        ${author.name ? `<span class="ps5-author">${face ? `<img alt="" src="${esc(face)}" loading="lazy">` : ''}${esc(filtered(author.name))}</span>` : ''}
+      </button>`;
+    };
+    const show = () => {
+      const seen = new Set();
+      const html = [];
+      for (const chunk of chunks) {
+        if (chunk.el?.isConnected) {
+          for (const item of chunk.items) seen.add(String(item.published_file_id));
+          continue;
+        }
+        html.length = 0;
+        for (const item of chunk.items) {
+          const key = String(item.published_file_id);
+          if (!seen.has(key)) { seen.add(key); html.push(card(item)); }
+        }
+        chunk.el = h('div', 'ps5-feed-page', html.join(''));
+        grid.appendChild(chunk.el);
+      }
+      prev.hidden = !(chunks[0]?.number > 1);
+    };
+    const load = async number => {
+      if (loading || !active() || !permission() || number < 1) return;
+      reader ||= communitySource(page, id);
+      if (!reader) {
+        more.textContent = t.openSteam;
+        more.dataset.community = 'native';
+        return;
+      }
+      const gen = generation, source = reader;
+      loading = true;
+      more['disabled'] = prev['disabled'] = true;
+      more.textContent = t.loading;
+      const result = await request(signal, async inner => {
+        const stop = () => safe(() => source.CancelRequests());
+        inner.addEventListener('abort', stop, { once: true });
+        try { return await source.LoadCommunityContentAndVotes(id, number); }
+        finally { inner.removeEventListener('abort', stop); }
+      });
+      if (gen !== generation || signal.aborted) return;
+      loading = false;
+      more['disabled'] = prev['disabled'] = false;
+      more.textContent = t.showMore;
+      if (!permission() || signature !== rules()) { sync(); return; }
+      if (!result?.mapVotes?.get || !Array.isArray(result.vecContent)) return;
+      const items = result.vecContent.filter(item => {
+        const file = String(item.published_file_id || '');
+        const parent = item.consumer_appid || item.appid;
+        const vote = result.mapVotes.get(file) || result.mapVotes.get(item.published_file_id);
+        return /^\d+$/.test(file) && (!parent || Number(parent) === id) &&
+          !vote?.bReported && !item.reported && !item.banned && !item.deleted && !item.hidden &&
+          (!item.visibility || Number(item.visibility) === 0) && [3, 4, 5, 9, 10].includes(item.type);
+      }).slice(0, 32);
+      if (!result.vecContent.length) { more.hidden = true; return; }
+      const backwards = number <= current;
+      if (backwards || chunks.length >= 3) {
+        chunks = [];
+        grid.replaceChildren();
+        hub.scrollTo({ top: hub.scrollTop + section.getBoundingClientRect().top - hub.getBoundingClientRect().top - 12 });
+      }
+      chunks.push({ number, items });
+      current = number;
+      show();
+      more.hidden = false;
+      // Three pages per window. At the boundary navigation is explicit, with a way back.
+      if (chunks.length < 3 && items.length >= 6 && grid.offsetHeight > hub.clientHeight) {
+        lazy(more, () => { if (current === number) load(number + 1); });
+      }
+    };
+    const sync = () => {
+      const next = rules();
+      if (signature === next) return;
+      signature = next;
+      cancel();
+      current = 0;
+      prev.hidden = true;
+      section.hidden = setting('library_disable_community_content') === true;
+      more.hidden = section.hidden;
+      more['disabled'] = prev['disabled'] = false;
+      more.dataset.community = permission() ? 'more' : 'native';
+      more.textContent = permission() ? t.showMore : t.openSteam;
+      if (permission()) lazy(section, () => { started = true; load(1); });
+    };
+    section.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.file) openWeb('https://steamcommunity.com/sharedfiles/filedetails/?id=' + b.dataset.file);
+      else if (b.dataset.community === 'open') openWeb('https://steamcommunity.com/app/' + id + '/');
+      else if (b.dataset.community === 'native') Details.native(id);
+      else if (b === prev) load(Math.max(1, chunks[0].number - 3));
+      else load(current + 1);
+    });
+    sync();
+    refresh.push(() => {
+      sync();
+      if (started && !current && !loading && permission() && !reader && section.getBoundingClientRect().top < innerHeight) {
+        reader = communitySource(page, id);
+        if (reader) { more.dataset.community = 'more'; load(1); }
+      }
+    });
+  };
+
+  /* ───────────────────────── Steam's /library/app route ───────────────────────── */
+  const Details = (() => {
+    let node, stage, host, surface, ctl, sections, back, bound, attrWasSet;
+    let signature = '', nativeId = 0, pending = null;
+    const primary = '.MainPanel, .OnJ8dHEJeWk-';
+    const scroll = '.shMQ9aPAAXY-, .AppDetailsMain .Body.ScrollContainer, .AppDetailsOverviewPanel';
+    const launch = '.PlayBar, .Aq5NYlWgszU-';
+    const route = path => {
+      const explicit = /^\/library\/app\/(\d+)(?:[/?#]|$)/.exec(path);
+      if (!explicit && path && path !== '/' && path !== '/library' && path !== '/library/') return null;
+      const panel = doc.querySelector(primary);
+      if (!panel) return explicit ? { id: Number(explicit[1]) } : null;
+      const visible = el => el.getClientRects().length && !el.closest('.FcMG2BRXDXw-, .mbalISjHmHQ-');
+      const targets = [...panel.querySelectorAll(launch + ', ' + scroll)].filter(visible);
+      const target = explicit ? targets.reverse().find(el => {
+        const parent = el.closest('.Rt1W3uXgXFk-, .AppDetailsMain, .Ts7QPz3pNsA-');
+        const known = parent?.dataset.appid || parent?.dataset.appId || appComponent(el, p => p.overview?.appid || p.details?.unAppID);
+        return !known || String(known) === explicit[1];
+      }) : targets.pop();
+      if (!target && !explicit) return null;
+      const page = target?.closest('.Rt1W3uXgXFk-, .AppDetailsMain, .Ts7QPz3pNsA-') || target;
+      const marked = target?.closest('[data-appid], [data-app-id]') || page?.querySelector('[data-appid], [data-app-id]');
+      const id = Number(explicit?.[1] || marked?.dataset.appid || marked?.dataset.appId ||
+        appComponent(target, p => p.overview?.appid || p.details?.unAppID || p.appid));
+      return { id, panel, target, page };
+    };
+    const restoreSurface = () => {
+      if (surface) {
+        surface.classList.remove('ps5-native-surface');
+        if (!attrWasSet) surface.removeAttribute('inert');
+      }
+      surface = null;
+    };
+    const detach = () => {
+      if (ctl) ctl.abort();
+      if (stage) stage.stop();
+      if (node) node.remove();
+      if (back) back.remove();
+      if (host) host.classList.remove('ps5-hub-host');
+      if (node || back) GameMenu.close();
+      restoreSurface();
+      root.classList.remove('ps5-hub-mounted');
+      ctl = stage = node = sections = back = host = bound = null;
+      signature = '';
+    };
+    const leave = () => {
+      if (host || node || back) detach();
+      nativeId = 0;
+      if (pending && Date.now() - pending.time > 4000) pending = null;
+    };
+    const go = (id, native) => {
+      if (!id) return;
+      Library.close();
+      GameMenu.close();
+      const current = route(currentPath());
+      pending = { id: Number(id), native, time: Date.now() };
+      if (current?.id !== Number(id)) navigate('/library/app/' + id);
+      else if (!native && node) node.scrollTo({ top: 0, behavior: behavior() });
+      Shell.soon();
+    };
+    const update = view => {
+      const { id, panel, target, page } = view;
+      if (nativeId && nativeId !== id) nativeId = 0;
+      if (pending?.id === id && Date.now() - pending.time <= 4000) {
+        nativeId = pending.native ? id : 0;
+        pending = null;
+      }
+      const app = id ? appById(id) : null;
+      // Unknown routes, incomplete transitions and parental restrictions keep the native UI.
+      if (!panel || !target || !app || !isGame(app) || safe(() => app.BIsAppBlocked(), false)) {
+        if (host) detach();
+        return false;
+      }
+      let branch = target;
+      while (branch.parentElement && branch.parentElement !== panel) branch = branch.parentElement;
+      if (branch.parentElement !== panel) { detach(); return false; }
+      const sig = artVersion(app) + '|' + lang() + '|' + nativeId;
+      if (signature !== sig || host !== panel || bound !== page || !(node || back)?.isConnected) {
+        const remember = node && Number(node.dataset.app) === id ? node.scrollTop : 0;
+        detach();
+        host = panel;
+        bound = page;
+        signature = sig;
+        host.classList.add('ps5-hub-host');
+        if (nativeId === id) {
+          back = h('button', '', icon('controller') + esc(T().returnHub));
+          back.id = 'ps5-native-return';
+          back.addEventListener('click', () => go(id, false));
+          host.appendChild(back);
+          return false;
+        }
+        ctl = new AbortController();
+        node = h('section', 'ps5-stage');
+        node.id = 'ps5-hub';
+        node.setAttribute('aria-label', app.display_name);
+        node.tabIndex = 0;
+        stage = Stage(node, true);
+        stage.rail.innerHTML = coverButton(app, 0, true);
+        stage.rail.setAttribute('aria-label', app.display_name);
+        const tile = stage.rail.firstElementChild;
+        tile.addEventListener('contextmenu', e => { e.preventDefault(); GameMenu.open(app, tile); });
+        tile.addEventListener('click', () => GameMenu.open(app, tile));
+        host.appendChild(node);
+        try {
+          Cover.load(tile, app);
+          stage.select(app);
+          sections = HubSections(node, page, app, ctl.signal);
+        } catch (error) {
+          detach();
+          nativeId = id;
+          console.warn('[PS5] game hub unavailable', error);
+          return false;
+        }
+        surface = branch;
+        attrWasSet = surface.hasAttribute('inert');
+        surface.setAttribute('inert', '');
+        surface.classList.add('ps5-native-surface');
+        root.classList.add('ps5-hub-mounted');
+        if (remember) node.scrollTop = remember;
+      }
+      if (!stage) return false;
+      stage.paint();
+      sections.update();
+      return true;
+    };
+    onCleanup(detach);
+    return { route, update, leave, open: id => go(id, false), native: id => go(id, true), get selected() { return stage?.app; } };
   })();
 
   /* ───────────────────────── bottom bar: online friends on Friends & Chat ───────────────────────── */
@@ -1613,18 +2774,25 @@
   /* ───────────────────────── the shell: one observer, one tick ───────────────────────── */
 
   const Shell = (() => {
-    let queued = 0;
+    let queued = 0, pendingSince = 0;
     const tick = () => {
-      if (!doc.body) return;
+      if (!doc.body || doc.hidden) return;
       Bg.mount();
       localizeEditor();
       Topbar.mount();
       const path = currentPath();
-      const onHome = Home.update();
-      Details.update();
-      // background: home → selected game; game page → set by Details; elsewhere → ambient
-      if (!onHome && !/^\/library\/app\x2f/.test(path) && !Library.isOpen()) Bg.clear();
-      const onApp = /^\/library\/app\x2f/.test(path) || (!onHome && [...doc.querySelectorAll('.MainPanel .PlayBar, .vkanknXlxnc- .Aq5NYlWgszU-, .vkanknXlxnc- .shMQ9aPAAXY-')].some(el => el.getClientRects().length && !el.closest('.FcMG2BRXDXw-, .mbalISjHmHQ-')));
+      const route = Details.route(path);
+      const onApp = !!route;
+      const canHome = !onApp && (!path || path === '/' || /^\/library(?:\/home)?\/?$/.test(path));
+      if (!canHome) Home.unmount();
+      if (!onApp) Details.leave();
+      const onHome = canHome && Home.update();
+      const onHub = onApp && Details.update(route);
+      const changing = !onHub && !onHome && (route?.id && !route.target || canHome && path.startsWith('/library'));
+      if (!changing) pendingSince = 0;
+      else if (!pendingSince) pendingSince = Date.now();
+      root.classList.toggle('ps5-changing-game', !!changing && Date.now() - pendingSince < 1100);
+      if (!onHome && !onHub && !Library.isOpen() && !root.classList.contains('ps5-changing-game')) Bg.clear();
       root.classList.toggle('ps5-on-app', onApp);
       // «Game list»: hidden on Home and game pages (default) · Home only · always visible
       const listMode = cssVar('--ps5-home-sidebar');
@@ -1643,7 +2811,15 @@
     onCleanup(() => { if (queued) cancelAnimationFrame(queued); });
 
     // one MutationObserver, moved to .MainPanel once Steam builds it
-    const mo = new MutationObserver(soon);
+    const mo = new MutationObserver(records => {
+      if (doc.hidden) return;
+      for (const r of records) {
+        if (!r.target.closest?.('#ps5-home, #ps5-hub, #ps5-addr, #ps5-top, #ps5-cc, #ps5-library, #ps5-gamemenu')) {
+          soon();
+          return;
+        }
+      }
+    });
     let watched = null;
     const watch = () => {
       if (watched && watched.isConnected && watched !== doc.body) return;
@@ -1656,12 +2832,17 @@
     onCleanup(() => mo.disconnect());
 
     // route changes straight from Steam's router
-    let unlisten = null;
+    let unlisten = null, history = null;
     const hookHistory = () => {
-      if (unlisten) return;
-      const hist = safe(() => S().SteamUIStore.WindowStore.MainWindowInstance.m_history, null);
+      const hist = historyOf();
+      if (history === hist) return;
+      if (unlisten) { safe(unlisten); unlisten = null; }
       if (hist && typeof hist.listen === 'function') {
-        try { const u = hist.listen(() => { Library.close(); CC.close(); GameMenu.close(); soon(); }); unlisten = typeof u === 'function' ? u : null; } catch (e) { /* polling covers it */ }
+        try {
+          const u = hist.listen(() => { Library.close(); CC.close(); GameMenu.close(); closeDescription(); soon(); });
+          history = hist;
+          unlisten = typeof u === 'function' ? u : () => u?.unregister?.();
+        } catch (e) { history = null; }
       }
     };
     onCleanup(() => { if (unlisten) unlisten(); });
@@ -1681,6 +2862,7 @@
   /* ───────────────────────── keyboard ───────────────────────── */
 
   listen(window, 'keydown', e => {
+    if (doc.getElementById('ps5-about')) return;
     if (e.ctrlKey && e.shiftKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); CC.toggle(); return; }
     if (e.ctrlKey && e.shiftKey && (e.code === 'KeyL')) { e.preventDefault(); Library.toggle(); return; }
     if (e.key === 'Escape') {
@@ -1691,6 +2873,8 @@
     if (CC.key(e) || Home.key(e)) e.preventDefault();
   }, true);
   listen(doc, 'visibilitychange', () => { if (!doc.hidden) Shell.soon(); });
+  listen(window, 'popstate', Shell.soon);
+  listen(window, 'hashchange', Shell.soon);
   listen(window, 'resize', () => { if (Library.isOpen()) root.style.setProperty('--ps5-top', Math.round((doc.querySelector('.TitleBar') || { getBoundingClientRect: () => ({ bottom: 32 }) }).getBoundingClientRect().bottom) + 'px'); }, { passive: true });
 
   /* ───────────────────────── start ───────────────────────── */
@@ -1701,11 +2885,11 @@
     openLibrary: () => Library.open(),
     destroy: () => {
       while (cleanups.length) { try { cleanups.pop()(); } catch (e) { /* keep going */ } }
-      root.classList.remove('ps5-theme', 'ps5-home-mounted', 'ps5-hide-list', 'ps5-on-app', 'ps5-on-web', 'ps5-account-show', 'ps5-bb-steam');
+      root.classList.remove('ps5-theme', 'ps5-home-mounted', 'ps5-hide-list', 'ps5-on-app', 'ps5-on-web', 'ps5-account-show', 'ps5-bb-steam', 'ps5-changing-game');
       if (window.__ps5Theme === api) delete window.__ps5Theme;
     },
   };
   root.classList.add('ps5-theme');
   if (doc.body) Shell.start();
-  else doc.addEventListener('DOMContentLoaded', () => Shell.start(), { once: true });
+  else listen(doc, 'DOMContentLoaded', () => Shell.start(), { once: true });
 })();

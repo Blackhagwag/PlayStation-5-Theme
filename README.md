@@ -1,13 +1,13 @@
 # PlayStation 5 — Millennium Theme for Steam
 
-A PlayStation 5 style shell for the Steam desktop client, built for
+A PlayStation 5 style shell for Steam Desktop and Big Picture, built for
 [Millennium](https://steambrew.app/). Not just recoloured Steam: a PS5 **Home Screen** with your
 real games, a **Game Library**, a **Control Center**, PS5 **game hubs**, a PSN-style profile,
 glass panels and smooth motion — while every Steam function keeps working underneath.
 
 ![PS5 Home Screen in a real Steam client](assets/real/home.jpg)
 
-*Real capture: the PS5 Home Screen running in the Steam client.*
+*The gallery shows earlier releases. Version 1.12.0 extends the desktop layout to Big Picture game pages.*
 
 > Unofficial fan project. Not affiliated with or endorsed by Sony Interactive Entertainment or
 > Valve. "PlayStation" and "PS5" are trademarks of Sony Interactive Entertainment. No Sony logos
@@ -57,20 +57,53 @@ Rendered by the test harness (placeholder game art):
 | **Game hub** | **Steam menus** |
 | ![Game hub](assets/preview-game.jpg) | ![Menus](assets/preview-menu.jpg) |
 
+## Big Picture
+
+Select PlayStation 5 in Millennium, then open Steam Big Picture from Steam's
+View menu or from the theme's Control Center (Ctrl+Shift+Space → Settings).
+In Millennium's theme settings, **Big Picture** has three options.
+
+- **PlayStation 5** shows recent games as portrait covers, including the first
+  featured game. Select a game to see its logo, description, last play date,
+  time played, disk use, friends, achievements and latest event where available.
+  Confirm to open Steam's game hub. Play, installation and updates remain on the
+  native game page. With a mouse, click another cover to select it, click the
+  selection to open it, or right-click for options.
+  On a game page, move down from the main action to achievements, news and DLC
+  when available, then continue down to the original Steam tabs. Use left and
+  right within a row. Select the trophy panel to open Your Stuff. News and DLC
+  open Steam pages. The additional Store request for the DLC catalogue is
+  skipped in low bandwidth mode. Steam provides the game data and artwork.
+- **Compact** uses the original shelf layout with the new colours and focus styles.
+- **Steam default** turns off Big Picture styling independently of Desktop.
+
+Reopen Big Picture after changing the option. Allow theme CSS and JavaScript in
+Millennium for the full layout. With scripts disabled the native shelf stays in place.
+Steam controls actions, button hints, tabs, shortcuts and the virtual keyboard.
+Missing portrait artwork falls back to available artwork. Your controller layout determines the
+prompts. No controller remapping or extra plugin is needed.
+
+The theme targets the separate Steam Big Picture window. Some visual rules depend
+on the client's current class names. When artwork or app information is missing,
+the game name or original Steam UI remains available.
+
 ## Features
 
-- **PS5 Home Screen** — row of recently played games; the selected game's hero art fills the
-  window and crossfades as you switch; logo, last played, play time, trophies, storage,
-  description; **Play** really launches the game (`SteamClient.Apps.RunGame`), and becomes
-  Stop / Cancel / Install like Steam's own button. ← → to switch, Enter to play.
+- **PS5 Home Screen** shows full 2:3 Steam covers, artwork-based lighting, a full-window
+  hero and the latest news. Click a cover or use ← → to select a game. Press Enter for
+  the current action. Steam handles launching, installing, stopping and updating.
+  Click the short description to read the full text.
 - **Game Library** (`Ctrl+Shift+L`) — *Installed*, *Your Collection*, *Recently Played*;
   search, sort, Non-Steam / Hidden filters, covers, hover Play. Rendered in pages with lazy
   images, so thousands of games stay smooth.
 - **Control Center** (`Ctrl+Shift+Space`) — Profile with status switcher, Game Base (online
   friends), Notifications, Voice Chat, Music, live Downloads, Settings, Power. Everything uses
   real Steam functions (`steam://` URLs and `SteamClient`), nothing is faked.
-- **Game hub** — large art, PS5 white Play button, activity cards, About, screenshots
-  (yours + store) with a lightbox. Steam's achievements, news and activity stay on the page.
+- **Game hub** opens from a double-click, the grid, the sidebar or Steam navigation.
+  Scroll down to see available media, trading cards, news, DLC and community posts.
+  The media section uses your Steam library. If the client cannot supply a section,
+  use **… → Steam game page** for Steam's full set of controls and native content.
+  **Back to game hub** restores the PS5 view.
 - **PlayStation Store** — Steam's own store palette remapped to PS5 (classic and React pages),
   glass navigation bar, big banners, game cards with hover glow, pill tabs, compact arrows,
   correct discounts. **Product pages** open on a full-width PS Store hero: key art, logo,
@@ -117,7 +150,7 @@ Rendered by the test harness (placeholder game art):
 | Millennium | current releases (themes in `<Steam>/millennium/themes/`, `skin.json` Patches + Conditions) |
 | Steam | the current desktop client (new library UI). Windows and Linux |
 | Sections | Library, Home, What's New, game pages, Downloads, Store, Wishlist, Community, Profile, Workshop, Discussions, Friends & Chat, menus, notifications, dialogs, bottom bar |
-| Left untouched | Big Picture Mode and the in-game overlay (so games and the overlay can never break) |
+| Big Picture | Dedicated Home, library, game controls, main menu and Quick Access styling. The in-game overlay has no Big Picture patch. |
 
 The theme only adds CSS and one script to Steam's windows through Millennium. It does not
 modify Steam's files, does not change login, purchases or downloads, and has no installer.
@@ -155,7 +188,7 @@ way, reload Steam. **Removing:** pick another theme (or Default) and delete the 
 | `Ctrl+Shift+L` | Open / close Game Library |
 | `←` `→` | Switch games on Home (or sections in Control Center) |
 | `Enter` | Play the selected game on Home |
-| `Esc` | Close Control Center, Game Library or a screenshot |
+| `Esc` | Close the description, game menu, Control Center or Game Library |
 
 ## Development
 

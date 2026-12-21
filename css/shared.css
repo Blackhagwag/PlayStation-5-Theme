@@ -2,7 +2,7 @@
    PlayStation 5 — Millennium theme
    shared.css: tokens, font, scrollbars, buttons, inputs and dialogs.
    Loaded in every desktop window (main window, friends, menus, dialogs,
-   notifications). Big Picture and the in-game overlay are left untouched.
+   notifications). Big Picture has its own stylesheet. The game overlay is separate.
    ========================================================================== */
 
 @font-face {

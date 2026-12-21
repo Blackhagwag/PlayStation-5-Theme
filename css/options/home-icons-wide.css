@@ -1,4 +1,2 @@
-/* "Home icons: Wide art" — the Home rail's square icons are cut from the wide capsule (the
-   game's name is usually fully readable there) instead of the vertical 600×900 art */
+/* Home icons → Wide art. Preserve the full artwork inside the portrait frame. */
 :root { --ps5-home-icons: wide; }
-.ps5-tile img.ps5-wide { object-position: center; }

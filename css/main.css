@@ -528,8 +528,8 @@ html.ps5-on-app .Header .TopCapsule .HeaderBackgroundImage img {
   mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
 }
 /* behind the page: the PS5 ground, not the game art washed over everything */
-html.ps5-on-app #ps5-bg .ps5-bg-layer,
-html.ps5-on-app #ps5-bg .ps5-bg-shade { opacity: 0 !important; }
+html.ps5-on-app:not(.ps5-hub-mounted):not(.ps5-changing-game) #ps5-bg .ps5-bg-layer,
+html.ps5-on-app:not(.ps5-hub-mounted):not(.ps5-changing-game) #ps5-bg .ps5-bg-shade { opacity: 0 !important; }
 
 /* the play bar: one flat dark card under the art */
 html.ps5-on-app .AppDetailsMain .PlayBar,
@@ -897,6 +897,10 @@ html.ps5-theme :is(.v-FPNUwrkrc-, .rOIqmU9Ripo-) {
   border-radius: var(--ps5-r-l, 18px);
 }
 html.ps5-hide-list .vkanknXlxnc- :is(.uht8-6ZJUF0-, .O6-bj2KvXcU-) { display: none !important; }
+/* The Library shell may be replaced independently of its list and splitter.
+   Match the desktop tokens literally even when the selector mapping changes. */
+html.ps5-theme.ps5-hide-list :is([class~="uht8-6ZJUF0-"],[class~="O6-bj2KvXcU-"],[class~="_5MjQ6JiK-t4-"],
+    [class*="library_LeftListSizableContainer_"],[class*="library_LibraryWindowDivider_"]) { display: none !important; }
 html.ps5-on-app .Aq5NYlWgszU- .nXL8r1X8zLo- {
   background: var(--ps5-glass, rgba(12,18,36,.72)) !important;
   backdrop-filter: blur(22px);

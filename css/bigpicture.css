@@ -1,0 +1,520 @@
+@font-face {
+  font-family: "PS5 Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "PS5 Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "PS5 Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter/inter-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* PlayStation 5 • Steam Big Picture. Only injected into the BPM window.
+ * ID and ARIA selectors are shared across languages. Class tokens in brackets
+ * are from Steam's December client. Preserve native sizing, scroll and input. */
+:root { --ps5-bp-css: ready; }
+@container not style(--ps5-bp-mode: off) {
+  [class~="GamepadMode"] {
+    --pad-accent: var(--ps5-accent-preset,var(--ps5-accent-user,#0070d1));
+    --pad-ice: color-mix(in srgb, var(--pad-accent) 35%, white);
+    --pad-text: var(--ps5-text-user,#fff);
+    --pad-glass: linear-gradient(145deg, #1b2639ef, #0c111df5 68%, #0a0d16f5);
+    --pad-edge: inset 0 0 0 1px #d7edff20;
+    --pad-halo: 0 0 0 2px #0c122099, 0 0 0 4px #f8fdff, 0 0 20px color-mix(in srgb, var(--pad-accent) 55%, transparent);
+    --pad-font: "PS5 Inter","Segoe UI",sans-serif;
+    --pad-motion: var(--ps5-ease-time,220ms) cubic-bezier(.18,.73,.2,1);
+  }
+  #MainNavMenu-Rest, [class~="GamepadMode"] :where(button,input,textarea,.DialogButton) {
+    font-family: var(--pad-font);
+  }
+  #MainNavMenu-Rest [id="Header.Main.Footer"]:not([class~="_2kIBJCadB2g-"]):not([class~="qZpfPTXTrbE-"]) {
+    color: var(--pad-text);
+    background:
+      radial-gradient(ellipse 81% 75% at 4% -12%,color-mix(in srgb,var(--pad-accent) 38%,transparent),transparent 86%),
+      radial-gradient(ellipse 80% 70% at 95% 4%,#394e7140,transparent),
+      linear-gradient(158deg,#111927,#080c15 68%, var(--ps5-bg-bottom,#03060d)) !important;
+  }
+  #MainNavMenu-Rest #header::before, #Main [class~="k18sWxCDbgs-"]::before {
+    background: linear-gradient(100deg,#080f1ded,#0c1523d9) !important;
+    backdrop-filter: blur(14px) !important;
+  }
+  #MainNavMenu-Rest #header {
+    color: white;
+    text-shadow: 0 1px 6px #000b;
+  }
+  #MainNavMenu-Rest #header :is([role="button"],[role="link"],.Focusable) {
+    border-radius: 24px;
+  }
+  #MainNavMenu-Rest #header :is([role="button"],[role="link"],.Focusable):is(.gpfocus,:focus-visible) {
+    box-shadow: inset 0 0 0 2px white,0 0 12px #83cbff52 !important;
+  }
+  #MainNavMenu-Rest #Footer {
+    color: #f3f7ff;
+    background: linear-gradient(106deg,#080d17f5,#0b1422ed 72%,#0c121fe6) !important;
+    border-image: linear-gradient(90deg,#d5ecff13,#d5ecff47,#d5ecff13) 1 0 0 !important;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Steam owns the current, previous and preloaded heroes. Only change their
+     crop, brightness and scrims. Never force a hidden layer to be visible. */
+  #Main :is([data-ps5-bp-art],[class~="Ii-H-52Dzjw-"]) {
+    mask-image: linear-gradient(black 0% 84%,transparent 100%) !important;
+    pointer-events: none;
+  }
+  #Main :is([data-ps5-bp-art],[class~="Ii-H-52Dzjw-"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(0deg,#070b14 0%,#070b1466 19%,transparent 51%,#03081644 75%,#020816aa),
+                linear-gradient(90deg,#060914cc 0%,#06091450 41%,transparent 75%);
+  }
+  #Main [class~="_--wf8MurgEk-"] {
+    object-fit: cover !important;
+    object-position: 58% 42%;
+    filter: saturate(1.06) brightness(.94) !important;
+  }
+  #Main [data-ps5-bp-caption] [class~="PNqI-7IfIqw-"] {
+    top: 23%;
+    mask-image: linear-gradient(transparent,black 22%,black 100%) !important;
+  }
+  #Main [data-ps5-bp-caption] [data-ps5-bp-art] {
+    background: radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--pad-accent) 26%,#131927),#0c1220 75%);
+  }
+  #Main [data-ps5-bp-caption] [class~="_--wf8MurgEk-"] { object-position: 60% 18%; }
+  #Main [class~="y9ShD0nWsSA-"] {
+    font: 510 21px/28px var(--pad-font) !important;
+    color: white;
+    letter-spacing: -.025em;
+    text-shadow: 0 2px 10px #0009;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Home mirrors the desktop composition in Steam's scaled CSS pixels.
+     The original focus chain, controller actions and scroll region stay mounted. */
+  .ps5-bp-panel {display:none}
+  #Main [data-ps5-bp-home][data-ps5-bp-caption] {
+    padding:0 !important;display:block !important;height:var(--bp-h) !important;
+    box-sizing:border-box;position:relative;isolation:isolate;
+  }
+  #Main [data-ps5-bp-caption] [data-ps5-bp-rail] {
+    position:absolute !important;top:var(--bp-top);width:100% !important;
+    opacity:.001;pointer-events:none !important;transform:none !important;z-index:0;
+  }
+  #Main [data-ps5-bp-caption] [data-ps5-bp-rail] * {pointer-events:none !important}
+  #Main [data-ps5-bp-caption] [data-ps5-bp-art] {
+    mask-image:none !important;background:#111927;bottom:-48px !important;
+  }
+  #Main [data-ps5-bp-caption] [class~="PNqI-7IfIqw-"] {
+    mask-image:none !important;inset:-3% !important;
+    filter:blur(calc(var(--ps5-hub-u)*8)) saturate(1.15);
+  }
+  #Main [data-ps5-bp-caption] [class~="_--wf8MurgEk-"] {
+    object-position:58% center;filter:none !important;
+  }
+  #Main [data-ps5-bp-caption] [data-ps5-bp-art]::after {
+    background:linear-gradient(0deg,#040812ee 0%,#0608134a 34%,transparent 59%,#05091233 82%,#060b18a8 100%),
+      linear-gradient(90deg,#040816a6,#060b1659 46%,transparent 83%);
+  }
+  #Main [data-ps5-bp-caption] > .ps5-bp-panel {
+    --ps5-hub-gap:calc(14 * var(--ps5-hub-u));--ps5-hub-box:calc(86 * var(--ps5-hub-u));--ps5-hub-h:calc(129 * var(--ps5-hub-u));
+    --ps5-hub-r:calc(16 * var(--ps5-hub-u));--ps5-hub-stat:calc(124 * var(--ps5-hub-u));
+    position:absolute;inset:0 3.1%;z-index:2;display:block;pointer-events:none;
+    color:#fff;font:500 calc(18 * var(--ps5-hub-u))/1.35 var(--pad-font);letter-spacing:-.015em;
+    text-shadow:0 2px 9px #0006;
+  }
+  .ps5-bp-panel [hidden] {display:none !important}
+  .ps5-bp-panel * {box-sizing:border-box}
+  .ps5-bp-panel svg {display:block;width:1.24em;height:1.24em;flex:none}
+  .ps5-bp-panel img {display:block;pointer-events:none}
+  .ps5-bp-shelf {position:absolute;top:var(--bp-top);width:100%;height:calc(205 * var(--ps5-hub-u));display:flex;gap:var(--ps5-hub-gap)}
+  .ps5-bp-clip {flex:1;min-width:0;clip-path:inset(-40% -0.45% -30% -3.2%)}
+  .ps5-bp-row {display:flex;align-items:flex-start;gap:var(--ps5-hub-spacing);width:max-content;transition:transform var(--pad-motion)}
+  .ps5-bp-portrait,.ps5-bp-all {
+    cursor:pointer;pointer-events:auto;position:relative;flex:none;width:var(--ps5-hub-box);height:var(--ps5-hub-h);
+    background:#141e2bba;border-radius:calc(10 * var(--ps5-hub-u));box-shadow:0 4px 16px #0003;
+    transition:filter var(--pad-motion),box-shadow var(--pad-motion);
+  }
+  .ps5-bp-portrait img,.ps5-bp-fallback {position:absolute;inset:0;height:100%;width:100%;border-radius:inherit;object-fit:cover}
+  .ps5-bp-fallback {display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;
+    overflow-wrap:anywhere;padding:5%;font-size:calc(15 * var(--ps5-hub-u));line-height:1.1}
+  .ps5-bp-portrait:has(img):not(.ps5-bp-wide-fallback) .ps5-bp-fallback {visibility:hidden}
+  .ps5-bp-wide-fallback img {object-fit:contain;object-position:top}
+  .ps5-bp-wide-fallback .ps5-bp-fallback {top:38%;height:60%}
+  .ps5-bp-portrait:hover,.ps5-bp-all:hover {filter:brightness(1.13);outline:2px solid #fffd}
+  .ps5-bp-all {display:grid;place-items:center;background:#0f182780;box-shadow:var(--pad-edge)}
+  .ps5-bp-all svg {width:42%;height:auto}
+  .ps5-bp-chosen {
+    width:calc(129 * var(--ps5-hub-u));height:calc(193.5 * var(--ps5-hub-u));z-index:1;
+    outline:2px solid #fff;outline-offset:2px;
+    box-shadow:0 0 0 3px #090e1d88,0 5px 30px rgb(var(--ps5-hub-light,152 200 255)/.56);
+  }
+  .ps5-bp-all.ps5-bp-chosen {width:var(--ps5-hub-box);height:var(--ps5-hub-h)}
+  .ps5-bp-title {
+    position:absolute;top:calc(148 * var(--ps5-hub-u));font:600 calc(25 * var(--ps5-hub-u))/1.2 var(--pad-font);
+    letter-spacing:-.032em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+  }
+  .ps5-bp-about {
+    position:absolute;left:0;top:calc(var(--bp-top) + 211 * var(--ps5-hub-u));width:min(57%,calc(734 * var(--ps5-hub-u)));
+    bottom:calc(var(--bp-bottom) + var(--ps5-hub-stat) + 24 * var(--ps5-hub-u));
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+  }
+  .ps5-bp-mark {width:63%;height:calc(151 * var(--ps5-hub-u));min-height:0;flex:0 1 auto;margin-bottom:calc(20 * var(--ps5-hub-u))}
+  .ps5-bp-mark:empty,.ps5-bp-mark:has(img) + .ps5-bp-heading,.ps5-bp-desc:empty,.ps5-bp-last:empty {display:none}
+  .ps5-bp-mark img {width:100%;height:100%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 3px 8px #0005);animation:ps5-pad-in var(--pad-motion)}
+  .ps5-bp-heading {font-weight:620;font-size:calc(42 * var(--ps5-hub-u));line-height:1.1;letter-spacing:-.04em;margin-bottom:calc(15 * var(--ps5-hub-u));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ps5-bp-desc {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(18.5 * var(--ps5-hub-u));
+    line-height:1.42;max-width:calc(700 * var(--ps5-hub-u));font-weight:480;flex:none;color:#f6f8fe;overflow-wrap:anywhere}
+  .ps5-bp-last {margin-top:calc(12 * var(--ps5-hub-u));color:#e4e7ed;font-size:calc(16 * var(--ps5-hub-u));flex:none}
+  .ps5-bp-actions {margin-top:calc(21 * var(--ps5-hub-u));display:flex;align-items:center;gap:var(--ps5-hub-gap);flex:none}
+  .ps5-bp-open,.ps5-bp-more {
+    text-shadow:none;display:flex;align-items:center;justify-content:center;
+    height:calc(55 * var(--ps5-hub-u));border-radius:80px;pointer-events:auto;cursor:pointer;
+    font-weight:620;font-size:calc(20 * var(--ps5-hub-u));transition:transform var(--pad-motion);
+  }
+  .ps5-bp-open {background:white;color:#0b101b;padding-inline:calc(36 * var(--ps5-hub-u));gap:calc(12 * var(--ps5-hub-u))}
+  .ps5-bp-open svg {width:1em}
+  .ps5-bp-more {width:calc(55 * var(--ps5-hub-u));box-shadow:inset 0 0 0 1px #fff5;background:#191e2d91;letter-spacing:.13em;padding-left:.13em}
+  .ps5-bp-open:hover,.ps5-bp-more:hover,.ps5-bp-story:hover {outline:2px solid white;outline-offset:3px;transform:scale(1.025)}
+  .ps5-bp-cloud {font-size:calc(24 * var(--ps5-hub-u));margin-left:var(--ps5-hub-gap)}
+  .ps5-bp-stats,.ps5-bp-right {position:absolute;bottom:var(--bp-bottom);display:flex;gap:var(--ps5-hub-gap)}
+  .ps5-bp-stats {left:0;width:min(60%,calc(736 * var(--ps5-hub-u)))}
+  .ps5-bp-right {right:0;flex-direction:column;width:min(34%,calc(406 * var(--ps5-hub-u)))}
+  .ps5-bp-stat,.ps5-bp-story {
+    position:relative;min-width:0;border-radius:var(--ps5-hub-r);
+    background:linear-gradient(120deg,#0a1019bd,#1015249e);
+    box-shadow:inset 0 0 0 1px #dceaff2b,0 4px 20px #0001;
+  }
+  .ps5-bp-stat {height:var(--ps5-hub-stat);padding:calc(17 * var(--ps5-hub-u)) calc(21 * var(--ps5-hub-u));display:flex;flex-direction:column;justify-content:space-between}
+  .ps5-bp-stats .ps5-bp-stat {width:calc((100% - 2 * var(--ps5-hub-gap)) / 3)}
+  .ps5-bp-label {font-size:calc(16 * var(--ps5-hub-u));color:#f6f9ff;display:flex;align-items:center;gap:calc(10 * var(--ps5-hub-u));font-weight:540}
+  .ps5-bp-value {font-size:calc(26 * var(--ps5-hub-u));line-height:1.2;font-weight:620;letter-spacing:-.035em;display:flex;align-items:center}
+  .ps5-bp-value img {height:calc(29 * var(--ps5-hub-u));width:calc(29 * var(--ps5-hub-u));border-radius:50%;border:1px solid white}
+  .ps5-bp-value img+img {margin-left:calc(-7 * var(--ps5-hub-u))}
+  .ps5-bp-detail {font-size:calc(14.5 * var(--ps5-hub-u));color:#d8dfeb;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ps5-bp-right .ps5-bp-detail {position:absolute;right:6%;top:46%;font-size:calc(19 * var(--ps5-hub-u));color:white;font-weight:600}
+  .ps5-bp-meter {height:calc(5 * var(--ps5-hub-u));border-radius:4px;background:#ffffff29}
+  .ps5-bp-fill {height:100%;transform-origin:left;border-radius:inherit;background:linear-gradient(90deg,white,var(--pad-ice));box-shadow:0 0 10px #70bdff8c}
+  .ps5-bp-story {height:calc(202 * var(--ps5-hub-u));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+    padding:calc(20 * var(--ps5-hub-u));pointer-events:auto;cursor:pointer;transition:transform var(--pad-motion)}
+  .ps5-bp-story-art,.ps5-bp-story-art::after,.ps5-bp-story img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ps5-bp-story-art::after {content:"";background:linear-gradient(transparent 13%,#030713f2 99%)}
+  .ps5-bp-story-name,.ps5-bp-story-date {position:relative}
+  .ps5-bp-story-name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(20 * var(--ps5-hub-u));line-height:1.22;font-weight:590}
+  .ps5-bp-story-date {font-size:calc(14 * var(--ps5-hub-u));margin-top:calc(6 * var(--ps5-hub-u));color:#eff2f8}
+  .ps5-bp-library :is(.ps5-bp-about,.ps5-bp-stats,.ps5-bp-right) {visibility:hidden}
+  .ps5-bp-library .ps5-bp-title {text-align:end}
+  /* Distinguish library selection from hover, and carry the artwork colours
+     into the grid without changing virtual cell measurements. */
+  #Main [role="tabpanel"][data-ps5-bp-grid] {
+    background:radial-gradient(ellipse 90% 80% at 5% 4%,rgb(var(--ps5-bp-color,50 100 170)/.27),transparent 88%),
+      linear-gradient(132deg,#162237cc,#060b14dc 64%);
+  }
+  #Main [role="tabpanel"] [class~="_8yMpZzQWXLQ-"].gpfocus {
+    box-shadow:0 0 28px rgb(var(--ps5-bp-color,117 184 242)/.45) !important;
+  }
+  #Main [role="tabpanel"]:has(.gpfocus) [class~="_8yMpZzQWXLQ-"]:hover:not(.gpfocus,:focus-visible) {
+    outline:none !important;transform:none !important;filter:brightness(1.12) !important;
+  }
+  #Main [class~="XzQVNZx-stM-"] [class~="uTs6uvkNsJc-"] {
+    text-transform:none !important;font-family:var(--pad-font);font-weight:520;letter-spacing:0;color:#e0e9fa;
+  }
+  #Main [class~="XzQVNZx-stM-"] [class~="_2a1N51LfkC0-"] {font-family:var(--pad-font);font-weight:620}
+  #Main [class~="XzQVNZx-stM-"] [class~="pcJlQbCSw0s-"]:not([class~="zYBiAqKq8tI-"]) {
+    border-radius:9px;background:#c5dbfa10;box-shadow:0 0 0 5px #c5dbfa10;
+  }
+  #Main [class~="FxbXgQP6ze4-"] {
+    border-radius:18px 18px 0 0;box-shadow:0 -10px 34px #0004;
+    border-top:1px solid #e7f4ff3b;
+  }
+  #Main [class~="XzQVNZx-stM-"] {border-radius:18px 18px 0 0}
+  #Main [class~="FxbXgQP6ze4-"] [role="tabpanel"] .Focusable {border-radius:11px}
+  #Main [class~="FxbXgQP6ze4-"] [role="tabpanel"] [role="heading"] {
+    color:#f3f7ff;font:550 19px/1.3 var(--pad-font);letter-spacing:-.02em;
+  }
+  #Main [class~="TDMpZDgcBTU-"]:has([data-ps5-bp-caption]) [class~="tnXUD5b4-eI-"] {margin-top:-28px !important}
+
+
+  /* Preserve the native column widths, featured landscape tile and deep links. */
+  #Main :is([class~="_8yMpZzQWXLQ-"], [class*="appportrait_LibraryItemBox"], [data-ps5-bp-rail] [role="link"][aria-labelledby]) {
+    border-radius: 11px !important;
+    box-shadow: var(--pad-edge),0 6px 18px #03040c59 !important;
+    transition: transform var(--pad-motion), box-shadow var(--pad-motion), filter var(--pad-motion) !important;
+  }
+  #Main :is([class~="_8yMpZzQWXLQ-"],[data-ps5-bp-rail] [role="link"][aria-labelledby]) :is(img,[class~="u3hyiCLBqlw-"]):not([class*="avatar" i]) {
+    border-radius: 10px;
+  }
+  #Main :is([class~="_8yMpZzQWXLQ-"],[data-ps5-bp-rail] [role="link"][aria-labelledby])::after { border-radius: inherit; }
+  #Main [data-ps5-bp-rail] [class~="TO12nBtGBG0-"] {
+    filter: saturate(1.65) brightness(1.4) blur(3px);
+  }
+  #Main :is([class~="_8yMpZzQWXLQ-"],[class*="appportrait_LibraryItemBox"],[data-ps5-bp-rail] [role="link"][aria-labelledby]):is(.gpfocus,:focus-visible,:hover,[data-ps5-bp-selected]) {
+    animation: none !important;
+    outline: 2px solid white !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 8px 24px #0009,0 0 25px #97ceff62 !important;
+    transform: translateY(-2px) scale(1.025) !important;
+    z-index: 3;
+    filter: brightness(1.06) !important;
+  }
+  #Main [class~="vBiGF8lDUsk-"] {
+    border-radius: 12px;
+    background: var(--pad-glass);
+    color: white;
+    box-shadow: var(--pad-edge);
+  }
+  #Main [class~="vBiGF8lDUsk-"]:is(.gpfocus,:focus-visible) { box-shadow: var(--pad-halo); }
+
+  /* Library, news, Friends, store and game hub tab strips */
+  #Main [role="tab"] {
+    font-family: var(--pad-font) !important;
+    text-transform: none !important;
+    font-weight: 550 !important;
+    letter-spacing: 0 !important;
+    color: #d2dbe8 !important;
+    background: transparent !important;
+    border-radius: 30px !important;
+    transition: color var(--pad-motion),background-color var(--pad-motion) !important;
+  }
+  #Main [role="tab"][aria-selected="true"] {
+    color: white !important;
+    background: #d4e7ff24 !important;
+    box-shadow: inset 0 0 0 1px #c8e5ff2b;
+  }
+  #Main [role="tab"]:is(.gpfocus,:focus-visible,:hover),
+  #QuickAccess-Menu [role="tab"]:is(.gpfocus,:focus-visible) {
+    color: #07162b !important;
+    background: #f4f8ff !important;
+    animation: none !important;
+    box-shadow: 0 0 15px #b1dbff4a !important;
+  }
+  #Main [role="tab"] :is(span,[class~="V5JAbE91lds-"]) { color: inherit; }
+  #Main [role="tablist"][aria-orientation="horizontal"] [class~="V5JAbE91lds-"] {
+    font: 520 14px/20px var(--pad-font);
+  }
+  #Main [role="tabpanel"] :is([role="link"],[role="button"]):not([class~="_8yMpZzQWXLQ-"]):is(.gpfocus,:focus-visible) {
+    outline: 2px solid white !important;
+    outline-offset: 2px;
+    border-radius: 9px;
+  }
+  #Main [class~="FxbXgQP6ze4-"] {
+    background: linear-gradient(#070c169c,#080d17ed 31%,#080d17ff 74%);
+    box-shadow: 0 -20px 42px #02071038;
+  }
+  #Main [class~="XzQVNZx-stM-"] { background: linear-gradient(100deg,#111b2dbc,#0e172630); }
+  #Main [class~="XsaXvMN2zqk-"] .Focusable,
+  #Main [class~="_6zRTHazBDxM-"] { border-radius: 32px !important; }
+  #Main [class~="XsaXvMN2zqk-"] .Focusable:is(.gpfocus,:focus-visible) { box-shadow: var(--pad-halo); }
+  #Main [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"] {
+    background: #e7edf9 !important;
+    color: #0b1830 !important;
+    border-radius: 32px !important;
+    text-shadow: none;
+    outline: none !important;
+    transition: box-shadow var(--pad-motion),background-color var(--pad-motion) !important;
+  }
+  #Main [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"]::after {
+    border-radius: inherit;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  #Main [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"] svg {
+    color: inherit !important;
+  }
+  #Main [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"] [class~="YlC8r-Sh-6g-"] {
+    color: inherit !important;
+    font: 620 16px/20px var(--pad-font);
+  }
+  #Main [class~="_6zRTHazBDxM-"] > [class~="KdVXoRuMVqo-"]:is(.gpfocus,:focus-visible,:hover) {
+    box-shadow: var(--pad-halo) !important;
+    animation: none !important;
+  }
+
+  /* Steam menu, quick settings, dialogs and controls. Keep Steam's role,
+     item height, visibility, open/close transforms and controller glyphs. */
+  #MainNavMenu-Rest [role="menu"], #QuickAccess-Menu, [class~="GamepadMode"] .BasicUIContextMenu {
+    background: var(--pad-glass) !important;
+    box-shadow: var(--pad-edge),0 16px 48px #0008 !important;
+    color: #f6f9ff;
+  }
+  #MainNavMenu-Rest [role="menu"] { border-radius: 0 19px 19px 0; }
+  #MainNavMenu-Rest [role="menu"]:not([class~="_1dYGeZbWvl8-"]) [class~="K8qCeOKfwRI-"] {
+    box-sizing: border-box;
+    width: calc(100% - 16px);
+    margin-inline: 8px;
+    position: relative;
+    padding-inline: 14px 10px;
+  }
+  #MainNavMenu-Rest [role="menu"] [class~="qoFVlqx8dbI-"] {
+    background: var(--pad-accent);
+    width: 4px !important;
+    inset-inline-start: 0;
+  }
+  #QuickAccess-Menu { border-radius: 19px 0 0 19px; }
+  #QuickAccess-Menu [class~="l4IWPS38dy4-"] { background-color: #070e1b66; }
+  #QuickAccess-Menu [id^="quickaccess_content_"] :is(button,.Focusable,[role="switch"]):is(.gpfocus,:focus-visible) {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px var(--pad-ice),0 0 12px #87ceff33;
+  }
+  #QuickAccess-Menu :is([role="tab"],[role="tabpanel"]) { background-color: transparent; }
+  #QuickAccess-Menu [role="tab"] { border-radius: 12px; color: #bdcbdb; }
+  #QuickAccess-Menu [role="tab"][aria-selected="true"]:not(.gpfocus) {
+    color: white; background-color: #b8deff2b; box-shadow: inset 3px 0 var(--pad-ice);
+  }
+  #MainNavMenu-Rest [role="menuitem"] {
+    border-radius: 12px;
+    font-family: var(--pad-font);
+    transition: background-color var(--pad-motion),color var(--pad-motion),box-shadow var(--pad-motion);
+  }
+  #MainNavMenu-Rest [role="menuitem"]:not([aria-disabled="true"]):not([class~="uPR237o1g48-"]):is(.gpfocus,:focus-visible,:hover) {
+    color: #071329 !important;
+    background: #f4f8ff !important;
+    animation: none !important;
+    transform: none !important;
+    box-shadow: 0 5px 18px #0004;
+  }
+  #MainNavMenu-Rest [role="menuitem"]:is(.gpfocus,:focus-visible,:hover) :is([class~="niyvQOS3y0E-"],[class~="Ky5f7imkfko-"]) { color: inherit !important; }
+  [class~="GamepadMode"] :is(.DialogContent,.BasicUIContextMenu,.ModalPosition_Content) {
+    border-radius: 16px;
+    background: var(--pad-glass);
+    color: var(--pad-text);
+  }
+  [class~="GamepadMode"] :is(.DialogButton,.DialogDropDown,.DialogInput, .DialogTextInputBase) {
+    border-radius: 12px !important;
+    font-family: var(--pad-font);
+  }
+  [class~="GamepadMode"] :is(.DialogButton,.DialogDropDown,.DialogInput,[role="switch"],[role="checkbox"],[role="slider"]):is(.gpfocus,:focus-visible) {
+    outline: 2px solid #f6fbff !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 16px color-mix(in srgb,var(--pad-accent) 56%,transparent) !important;
+  }
+  [class~="GamepadMode"] :is(.DialogSlider_Value,.DialogToggleField_Option.Active) { background: var(--pad-accent); }
+  @keyframes ps5-pad-in {
+    from { opacity: .25; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #MainNavMenu-Rest { --pad-motion: 1ms linear; }
+    #Main .ps5-bp-mark img, #Main [data-ps5-bp-art] * { animation-duration: 1ms !important; }
+  }
+  @media (prefers-contrast: more) {
+    #MainNavMenu-Rest :is(#header,#Footer,[role="menu"],#QuickAccess-Menu), #Main .ps5-bp-panel { background: #02050c !important; }
+    #Main :is([role="tab"],[role="button"],[role="link"]).gpfocus { outline: 3px solid white !important; }
+  }
+}
+
+/* Game details. Keep Steam's action row, download state and tabs in the same
+   scroll container. The original banner returns for Steam's launch view. */
+@container not style(--ps5-bp-mode: off) {
+  #Main :not([class~="RNf0uXjyRKw-"])[class~="shMQ9aPAAXY-"]:has([data-ps5-game]) {perspective:none!important}
+  #Main :not([class~="RNf0uXjyRKw-"])[class~="shMQ9aPAAXY-"] [data-ps5-original] {
+    position:absolute!important;inset:0 0 auto;opacity:0!important;pointer-events:none!important;visibility:hidden;
+  }
+  #Main [data-ps5-game] {
+    --u:var(--ps5-hub-u);--ps5-hub-gap:calc(15 * var(--u));--ps5-hub-stat:calc(137 * var(--u));
+    --ps5-hub-r:calc(16 * var(--u));--pg-base:calc(223 * var(--u));
+    --pg-play:max(58px,calc(73 * var(--u)));
+    position:relative;isolation:isolate;transform-style:flat;box-shadow:none;background:#090e18;
+  }
+  #Main [data-ps5-game] :is(.ps5-bp-game-top,.ps5-bp-game-bottom,.ps5-bp-feed) {
+    position:relative;box-sizing:border-box;color:#fff;
+    font:500 calc(20 * var(--u))/1.36 var(--pad-font);letter-spacing:-.015em;text-shadow:0 2px 9px #0007;
+  }
+  #Main [data-ps5-game] :is(.ps5-bp-game-top,.ps5-bp-game-bottom,.ps5-bp-feed) * {box-sizing:border-box}
+  #Main [data-ps5-game] :is(.ps5-bp-game-top,.ps5-bp-game-bottom,.ps5-bp-feed) [hidden],#Main .ps5-bp-feed[hidden] {display:none!important}
+  #Main [data-ps5-game] :is(.ps5-bp-game-top,.ps5-bp-game-bottom,.ps5-bp-feed) img {display:block;pointer-events:none}
+  .ps5-bp-game-top {height:calc(var(--pg-height) - var(--pg-base) - var(--pg-play));pointer-events:none}
+  .ps5-bp-game-art {
+    z-index:-1;pointer-events:none;position:absolute;inset:0 0 auto;height:var(--pg-height);
+    background:radial-gradient(ellipse at 80% 22%,#3b5477,#132135 55%,#080f1e);overflow:hidden;
+  }
+  .ps5-bp-game-art img {width:100%;height:100%;object-fit:cover;object-position:52% center;transform:scale(1.04);filter:blur(calc(8 * var(--u))) saturate(1.08)}
+  .ps5-bp-game-art::after {content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,#050914ad,#080e1a54 44%,transparent 78%),
+      linear-gradient(180deg,#0309146b,transparent 32%,#05091511 48%,#060a13b5 89%,#090e18)}
+  .ps5-bp-game-badge {position:absolute;top:max(50px,calc(94 * var(--u)));left:3.2%;display:flex;gap:calc(19 * var(--u));align-items:flex-end;width:85%}
+  .ps5-bp-game-cover {width:calc(133 * var(--u));aspect-ratio:2/3;flex:none;overflow:hidden;border-radius:calc(13 * var(--u));
+    outline:2px solid #fff;outline-offset:2px;box-shadow:0 5px 25px #0007,0 0 calc(36 * var(--u)) rgb(var(--ps5-hub-light,119 172 238)/.52)}
+  .ps5-bp-game-cover:empty {visibility:hidden}
+  .ps5-bp-game-cover img {width:100%;height:100%;object-fit:cover}
+  .ps5-bp-game-name {font-size:calc(27 * var(--u));font-weight:620;letter-spacing:-.03em;padding-bottom:calc(11 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps5-bp-game-copy {position:absolute;left:3.2%;bottom:calc(17 * var(--u));display:flex;flex-direction:column;justify-content:flex-end;width:56%;height:49%}
+  .ps5-bp-game-copy .ps5-bp-mark {height:calc(153 * var(--u));max-width:calc(395 * var(--u))}
+  .ps5-bp-game-copy .ps5-bp-desc {font-size:calc(20 * var(--u));max-width:calc(780 * var(--u))}
+  .ps5-bp-game-copy .ps5-bp-last {font-size:calc(17 * var(--u))}
+  #Main [data-ps5-game] [class~="XzQVNZx-stM-"] {box-sizing:border-box;padding:0 3.2%;position:relative;background:none;min-height:var(--pg-play);display:flex;flex-direction:column;justify-content:center}
+  #Main [data-ps5-game] [class~="wQlggxDDlMM-"] {justify-content:flex-start;gap:calc(19 * var(--u));width:100%}
+  #Main [data-ps5-game] [class~="r-2mVh4ikSM-"] {flex:0 1 auto}
+  #Main [data-ps5-time] [class~="DX26wbzR1iU-"] > [class~="lMK7gi3by4c-"],
+  #Main [data-ps5-time] [class~="DX26wbzR1iU-"] > [class~="-VCaHeSjjEY-"]:has(+ [class~="lMK7gi3by4c-"]),
+  #Main [data-ps5-time] [class~="DX26wbzR1iU-"] > :has([class~="-VCaHeSjjEY-"]):has(+ [class~="lMK7gi3by4c-"]) {display:none!important}
+  #Main [data-ps5-time] [class~="r-2mVh4ikSM-"]:has([class~="lMK7gi3by4c-"]) {margin-inline:-6px}
+  #Main [data-ps5-game] [class~="_6zRTHazBDxM-"] {min-width:calc(232 * var(--u))}
+  #Main [data-ps5-game] [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"] {
+    background:#fff!important;color:#101219!important;box-shadow:0 4px 18px #0004!important;justify-content:center;
+  }
+  #Main [data-ps5-game] [class~="_6zRTHazBDxM-"]:not([class~="_8cNcWBbOI1g-"]) > [class~="KdVXoRuMVqo-"]:is(.gpfocus,:focus-visible,:hover) {
+    box-shadow:0 0 0 3px #10151dbb,0 0 0 5px #fff,0 0 22px #9dceff9e!important;
+  }
+  .ps5-bp-game-bottom {height:var(--pg-base);margin:0 3.2%;--bp-bottom:calc(65 * var(--u))}
+  .ps5-bp-game-bottom svg {display:block;width:1.2em;height:1.2em;flex:none}
+  .ps5-bp-game-bottom .ps5-bp-stats {width:min(63%,calc(816 * var(--u)))}
+  .ps5-bp-game-bottom .ps5-bp-right {width:min(34%,calc(431 * var(--u)))}
+  .ps5-bp-game-bottom .ps5-bp-stat {background:linear-gradient(120deg,#0a1019b8,#161820aa);backdrop-filter:blur(15px)}
+  .ps5-bp-game-bottom .ps5-bp-label {font-size:calc(17.5 * var(--u));font-weight:580}
+  .ps5-bp-game-bottom .ps5-bp-value {font-size:calc(28 * var(--u))}
+  .ps5-bp-game-bottom .ps5-bp-stats .ps5-bp-detail {font-size:calc(16 * var(--u))}
+  .ps5-bp-game-bottom .ps5-bp-right svg {color:var(--pad-ice);filter:drop-shadow(0 0 4px #41adffa1)}
+  .ps5-bp-jump {cursor:pointer;position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.8em;
+    height:calc(58 * var(--u));font-size:calc(16 * var(--u));font-weight:570;color:#e0e8f5;white-space:nowrap}
+  .ps5-bp-jump::before {content:"";width:.54em;height:.54em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-20%) rotate(45deg)}
+  .ps5-bp-jump:hover {color:white}
+  .ps5-bp-feed {padding:calc(84 * var(--u)) 3.2% calc(32 * var(--u));display:flex;flex-direction:column;gap:calc(32 * var(--u));isolation:isolate}
+  .ps5-bp-feed .ps5-bp-game-art {height:100%;opacity:.72}
+  .ps5-bp-feed .ps5-bp-game-art img {filter:blur(20px);transform:scale(1.13)}
+  .ps5-bp-feed .ps5-bp-game-art::after {background:linear-gradient(#090e18,#090e185e 24%,#090e184e 58%,#090e18)}
+  .ps5-bp-game-head {display:flex;align-items:center;gap:.7em;margin-bottom:calc(11 * var(--u))}
+  .ps5-bp-game-label {font-size:calc(28 * var(--u));letter-spacing:-.036em;font-weight:625;margin-right:auto}
+  .ps5-bp-game-arrow {border-radius:100%;width:1.36em;height:1.36em;background:#090e18a8;box-shadow:inset 0 0 0 1px #ffffff36;
+    text-align:center;line-height:1.21;font-size:calc(30 * var(--u));cursor:pointer}
+  .ps5-bp-game-arrow:hover {color:black;background:white}
+  .ps5-bp-end {opacity:.4;pointer-events:none}
+  .ps5-bp-game-track {position:relative;display:flex;overflow-x:auto;gap:calc(19 * var(--u));padding:7px;margin:-7px;scrollbar-width:none;scroll-padding:7px}
+  .ps5-bp-game-track::-webkit-scrollbar {display:none}
+  .ps5-bp-game-tile {flex:0 0 calc((100% - 57 * var(--u))/4);position:relative;min-width:0;overflow:hidden;
+    border-radius:var(--ps5-hub-r);background:linear-gradient(130deg,#233653,#0e131d 82%);text-shadow:0 2px 6px #0007;
+    display:flex;flex-direction:column;justify-content:flex-end}
+  .ps5-bp-game-tile::after {content:"";pointer-events:none;position:absolute;inset:0;border:1px solid #ffffff28;border-radius:inherit}
+  .ps5-bp-tile-art {aspect-ratio:460/215;overflow:hidden;width:100%;background:#172338}
+  .ps5-bp-tile-art img {width:100%;height:100%;object-fit:cover}
+  .ps5-bp-tile-name,.ps5-bp-tile-meta {margin:calc(14 * var(--u)) 5% 0;position:relative;letter-spacing:-.02em;font-weight:580;line-height:1.28;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ps5-bp-tile-meta {color:#d7dfed;font-size:.84em;font-weight:500;margin-block:calc(8 * var(--u)) calc(17 * var(--u))}
+  [data-kind="news"] .ps5-bp-game-tile {aspect-ratio:16/9}
+  [data-kind="news"] .ps5-bp-tile-name {white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  [data-kind="news"] .ps5-bp-tile-art {position:absolute;inset:0;aspect-ratio:auto}
+  [data-kind="news"] .ps5-bp-tile-art::after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 10%,#03060c60 38%,#03060cf7)}
+  #Main [data-ps5-game] :is(.ps5-bp-right .ps5-bp-stat,.ps5-bp-game-tile) {cursor:pointer;transition:box-shadow var(--pad-motion)}
+  #Main [data-ps5-game] :is(.ps5-bp-right .ps5-bp-stat,.ps5-bp-game-tile):is(:focus,:hover,.gpfocus) {
+    outline:2px solid white!important;outline-offset:2px;box-shadow:0 0 0 6px #91cbff52!important;
+  }
+  #Main [class~="RNf0uXjyRKw-"] :is(.ps5-bp-game-top,.ps5-bp-game-bottom,.ps5-bp-feed) {display:none!important}
+  @media (min-aspect-ratio:19/10) {
+    .ps5-bp-game-tile {flex-basis:calc((100% - 76 * var(--u))/5)}
+  }
+  @media (prefers-contrast:more) { .ps5-bp-game-art {opacity:.35} }
+  .LowPerfMode .ps5-bp-game-art img {filter:none}
+}

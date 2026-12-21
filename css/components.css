@@ -43,26 +43,34 @@
   position: absolute;
   /* bleeds past the window so the blur has no dark rim at the edges */
   inset: calc(-2 * var(--ps5-art-blur, 10px));
-  background: center 30% / cover no-repeat;
+  width: calc(100% + 4 * var(--ps5-art-blur, 10px));
+  height: calc(100% + 4 * var(--ps5-art-blur, 10px));
+  max-width: none;
+  object-fit: cover;
+  object-position: center 38%;
+  z-index: 0;
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.018);
   /* v1.3.0: a light blur by default — the art stays recognisable, the text reads better */
   filter: blur(var(--ps5-art-blur, 10px)) saturate(1.08);
-  transition: opacity 700ms var(--ps5-ease), transform 1400ms var(--ps5-ease);
-  will-change: opacity, transform;
+  transition: none;
 }
-#ps5-bg .ps5-bg-layer.on { opacity: 1; transform: scale(1); }
+#ps5-bg .ps5-bg-layer.on {
+  z-index: 2; opacity: 1; transform: scale(1);
+  transition: opacity 480ms var(--ps5-ease), transform 1050ms var(--ps5-ease);
+}
+#ps5-bg .ps5-bg-layer.base { z-index: 1; opacity: 1; transform: scale(1); transition: none; }
 #ps5-bg .ps5-bg-shade {
   position: absolute;
+  z-index: 3;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.05) 75%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 22%, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
+    linear-gradient(90deg, rgba(4, 6, 10, .69), rgba(5, 6, 10, .52) 24%, rgba(5, 6, 10, .15) 53%, transparent 78%),
+    linear-gradient(180deg, rgba(1, 3, 8, .57), rgba(0, 0, 0, .05) 28%, transparent 48%, rgba(3, 5, 9, .16) 66%, rgba(3, 5, 9, .8) 100%);
   opacity: 0;
   transition: opacity 700ms var(--ps5-ease);
 }
 #ps5-bg.has-art .ps5-bg-shade { opacity: 1; }
-/* game pages: Steam draws its own hero there, so ours sits back */
 /* web pages cover the window anyway */
 html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 
@@ -166,132 +174,6 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   min-width: 52px;
 }
 
-/* ───────────── PS5 Home Screen ───────────── */
-#ps5-home {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - 120px);
-  padding: 18px 56px 40px;
-  box-sizing: border-box;
-  color: #fff;
-  outline: none;
-}
-.ps5-home-rail {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  height: 196px;
-  padding: 12px 6px 24px;
-  margin: 0 -6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-.ps5-home-rail::-webkit-scrollbar { display: none; }
-.ps5-tile {
-  position: relative;
-  flex: none;
-  width: 104px;
-  height: 104px;
-  padding: 0;
-  border: none;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  cursor: pointer;
-  overflow: visible;
-  transition: width 320ms var(--ps5-ease), height 320ms var(--ps5-ease), box-shadow 320ms var(--ps5-ease), transform 200ms var(--ps5-ease);
-}
-.ps5-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-  display: block;
-}
-.ps5-tile:hover { transform: translateY(-2px); }
-.ps5-tile:focus-visible { outline: none; box-shadow: var(--ps5-focus); }
-.ps5-tile.selected {
-  width: 164px;
-  height: 164px;
-  box-shadow: 0 0 0 3px #fff, 0 0 34px 6px var(--ps5-accent-glow), 0 18px 40px rgba(0, 0, 0, 0.55);
-}
-.ps5-tile-name {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 10px);
-  max-width: 260px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 240ms var(--ps5-ease), transform 240ms var(--ps5-ease);
-  pointer-events: none;
-}
-.ps5-tile.selected .ps5-tile-name { opacity: 1; transform: none; }
-.ps5-tile-library {
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.10);
-  border: 1px solid var(--ps5-line-strong);
-}
-.ps5-tile-library .ps5-ico { width: 36px; height: 36px; }
-.ps5-tile-library:hover { background: rgba(255, 255, 255, 0.18); box-shadow: var(--ps5-focus); }
-.ps5-tile-library .ps5-tile-name { opacity: 0.8; transform: none; }
-
-.ps5-home-info { margin-top: auto; padding-top: 8px; max-width: 980px; }
-#ps5-home.swap .ps5-home-info { animation: ps5-info-in 420ms var(--ps5-ease); }
-@keyframes ps5-info-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.ps5-home-title { min-height: 96px; display: flex; align-items: flex-end; }
-.ps5-home-logo {
-  display: none;
-  max-width: 460px;
-  max-height: 120px;
-  object-fit: contain;
-  object-position: left bottom;
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6));
-}
-#ps5-home.has-logo .ps5-home-logo { display: block; }
-#ps5-home.has-logo .ps5-home-name { display: none; }
-.ps5-home-name {
-  margin: 0;
-  font-size: 46px;
-  line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
-}
-.ps5-home-sub { margin-top: 12px; color: var(--ps5-text-2); font-size: 15px; font-weight: 500; }
-.ps5-home-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-.ps5-btn-play {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 200px;
-  height: 52px;
-  padding: 0 34px;
-  border: none;
-  border-radius: 14px;
-  background: #fff;
-  color: #0b0b0f;
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-  transition: transform var(--ps5-t) var(--ps5-ease), box-shadow var(--ps5-t) var(--ps5-ease);
-}
-.ps5-btn-play:hover,
-.ps5-btn-play:focus-visible { outline: none; transform: scale(1.04); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4), 0 0 36px 8px var(--ps5-accent-glow); }
-.ps5-btn-play[data-state="stop"],
-.ps5-btn-play[data-state="cancel"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
-.ps5-btn-play[data-state="install"] { background: var(--ps5-accent); color: #fff; }
 .ps5-btn-round {
   display: grid;
   place-items: center;
@@ -307,49 +189,8 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 }
 .ps5-btn-round:hover,
 .ps5-btn-round:focus-visible { outline: none; background: rgba(255, 255, 255, 0.26); box-shadow: var(--ps5-focus); }
-.ps5-home-desc {
-  max-width: 640px;
-  margin: 20px 0 0;
-  color: var(--ps5-text-2);
-  font-size: 15px;
-  line-height: 1.55;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 400ms var(--ps5-ease);
-}
-.ps5-home-desc.on { opacity: 1; }
-.ps5-home-hint { margin-top: 26px; font-size: 12px; color: var(--ps5-text-3); }
-
-/* activity cards (home + game hub) */
-.ps5-cards { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
-.ps5-card {
-  position: relative;
-  width: 190px;
-  min-height: 108px;
-  padding: 16px 18px;
-  box-sizing: border-box;
-  border-radius: var(--ps5-r);
-  background: var(--ps5-glass);
-  border: 1px solid var(--ps5-line);
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  backdrop-filter: blur(24px) saturate(1.3);
-  transition: transform var(--ps5-t) var(--ps5-ease), box-shadow var(--ps5-t) var(--ps5-ease), background var(--ps5-t) var(--ps5-ease);
-  animation: ps5-card-in 460ms var(--ps5-ease) backwards;
-}
-.ps5-card:nth-child(2) { animation-delay: 50ms; }
-.ps5-card:nth-child(3) { animation-delay: 100ms; }
-.ps5-card:nth-child(4) { animation-delay: 150ms; }
-@keyframes ps5-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ps5-card:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--ps5-tint-panel) 60%, rgba(255, 255, 255, 0.12)); box-shadow: var(--ps5-shadow); }
-.ps5-card > .ps5-ico { color: var(--ps5-text-2); width: 20px; height: 20px; }
-.ps5-card-label { margin-top: 10px; font-size: 12px; color: var(--ps5-text-3); font-weight: 600; }
-.ps5-card-value { margin-top: 2px; font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
-.ps5-card-note { margin-top: 4px; font-size: 12px; color: var(--ps5-text-2); }
-
 /* ───────────── PS5 Game Library ───────────── */
+@keyframes ps5-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 #ps5-library {
   position: fixed;
   left: 0;
@@ -758,9 +599,6 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 
 /* small windows */
 @media (max-width: 900px) {
-  #ps5-home { padding: 14px 24px 30px; }
-  .ps5-home-name { font-size: 34px; }
-  .ps5-card { width: calc(50% - 7px); }
   #ps5-library { padding: 20px 20px 0; }
   .ps5-lib-search { width: 100%; }
   .ps5-cc-icon { width: 44px; height: 44px; }
@@ -772,7 +610,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 #ps5-library, #ps5-library *,
 #ps5-cc, #ps5-cc *,
 #ps5-gamemenu, #ps5-gamemenu *,
-#ps5-home, #ps5-home *,
+#ps5-home, #ps5-home *, #ps5-hub, #ps5-hub *, #ps5-native-return,
 #ps5-lightbox, #ps5-lightbox * { -webkit-app-region: no-drag; }
 
 /* Game Library covers: a subtle corner, and the picture clipped on its own as well, so the
@@ -791,29 +629,679 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 .ps5-gcard:hover .ps5-gcard-art img,
 .ps5-gcard:focus-visible .ps5-gcard-art img { filter: brightness(1.08); }
 
-/* Home rail: the game's title to the right of the selected icon, as on PS5 (the next icons
-   move over to make room) */
-.ps5-tile.selected:not(.ps5-tile-library) { margin-right: 264px; } /* fallback: js/ps5.js sets the exact width */
-.ps5-tile { transition: width 320ms var(--ps5-ease), height 320ms var(--ps5-ease), box-shadow 320ms var(--ps5-ease), transform 200ms var(--ps5-ease), margin-right 320ms var(--ps5-ease); }
-.ps5-tile:not(.ps5-tile-library) .ps5-tile-name {
-  left: calc(100% + 18px);
-  top: 50%;
+/* Home & game hub. One unit is a pixel at 2048 × 1100, capped on ultrawide displays. */
+.ps5-stage {
+  position: relative;
+  container: ps5 / inline-size;
+  min-width: 0;
+  width: 100%;
+  flex: none;
+  color: var(--ps5-text);
+  text-align: left;
+  outline: 0;
+  --ps5-screen-h: calc(100vh - 130px);
+}
+.ps5-stage *, .ps5-stage *::after, .ps5-stage *::before, #ps5-about { box-sizing: border-box; }
+.ps5-stage [hidden], #ps5-native-return[hidden] { display: none !important; }
+.ps5-stage button, #ps5-about button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+.ps5-stage button:focus-visible, #ps5-about button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.ps5-stage button:disabled { cursor: default; opacity: .65; }
+.ps5-screen, .ps5-below {
+  --u: clamp(.60px, min(.048828125cqw, .090909vh), 1.35px);
+  --outer: max(22px, calc(60 * var(--u)));
+  --slot: calc(90 * var(--u));
+  --gap: calc(15 * var(--u));
+  --round: calc(17 * var(--u));
+  --body: clamp(13px, calc(18 * var(--u)), 23px);
+  --label: clamp(11.5px, calc(15.5 * var(--u)), 21px);
+  --note: clamp(11px, calc(14 * var(--u)), 19px);
+  --stat-height: max(88px, calc(134 * var(--u)));
+  --pill: max(40px, calc(58 * var(--u)));
+  --edge: rgba(255,255,255,.135);
+  --pane: rgba(18,20,26,.54);
+  --muted: rgba(246,248,255,.77);
+  width: 100%;
+  padding-inline: var(--outer);
+}
+.ps5-screen {
+  min-height: var(--ps5-screen-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(36 * var(--u));
+  padding-bottom: calc(38 * var(--u));
+  gap: calc(20 * var(--u));
+}
+.ps5-home-rail {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  margin: calc(-36 * var(--u)) calc(-1 * var(--outer)) calc(-28 * var(--u));
+  padding: calc(36 * var(--u)) calc(var(--outer) + var(--slot) * .5) calc(28 * var(--u)) var(--outer);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+.ps5-home-rail::-webkit-scrollbar { display: none; }
+/* Reserve a separate column for the library shortcut, including at the last cover. */
+.ps5-home-strip {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+}
+.ps5-home-strip > .ps5-home-rail {
+  min-width: 0;
+  flex: 0 1 auto;
+  margin-right: 0;
+  padding-right: calc(var(--slot) * .5 + var(--gap));
+}
+.ps5-home-strip > .ps5-home-rail:empty { display: none; }
+.ps5-home-strip > .ps5-tile-library { transform: none; }
+.ps5-home-strip .ps5-tile.ps5-caption-left .ps5-tile-name {
+  left: auto;
+  right: calc(100% + var(--gap));
+  text-align: right;
+}
+.ps5-stage .ps5-tile {
+  --corner: max(6px, calc(9 * var(--u)));
+  --ps5-light: 159 181 208;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  height: calc(var(--slot) * 1.5);
+  display: flex;
+  align-items: flex-start;
+  overflow: visible;
+  outline: 0;
+  transition: transform var(--ps5-t) var(--ps5-ease);
+}
+.ps5-stage .ps5-tile.selected {
+  z-index: 1;
+  flex-basis: calc(var(--slot) * 1.5);
+  width: calc(var(--slot) * 1.5);
+  height: calc(var(--slot) * 2.25);
+  margin-right: calc(-.5 * var(--slot));
+}
+.ps5-tile.selected ~ .ps5-tile { transform: translateX(calc(var(--slot) * .5)); }
+.ps5-sleeve {
+  position: relative;
+  display: flex;
+  width: var(--slot);
+  height: calc(var(--slot) * 1.5);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15,16,22,.85);
+  border-radius: var(--corner);
+  transform-origin: left top;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: transform calc(var(--ps5-t) * 1.22) var(--ps5-ease);
+}
+.ps5-sleeve::before, .ps5-sleeve::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.ps5-sleeve::before {
+  inset: 6% 0 0;
+  z-index: -1;
+  background-color: rgb(var(--ps5-light));
+  filter: blur(calc(16 * var(--u)));
+  opacity: .36;
+  transition: opacity var(--ps5-t) var(--ps5-ease);
+}
+.ps5-reflect .ps5-sleeve::before { background: var(--ps5-reflection) center / cover no-repeat; }
+.ps5-sleeve::after { inset: -2px; border: 1.4px solid white; opacity: 0; transition: opacity var(--ps5-t); }
+.ps5-tile:hover .ps5-sleeve::before, .ps5-tile:focus-visible .ps5-sleeve::before { opacity: .58; }
+.ps5-tile.selected .ps5-sleeve { transform: scale(1.5); }
+.ps5-tile.selected .ps5-sleeve::before { opacity: .72; }
+.ps5-tile.selected .ps5-sleeve::after, .ps5-tile:focus-visible .ps5-sleeve::after { opacity: .95; }
+.ps5-stage .ps5-tile:focus-visible { outline: 0; }
+.ps5-sleeve img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  background: #11141b;
+}
+.ps5-no-cover {
+  display: none;
+  font-size: max(10px, calc(13 * var(--u)));
+  line-height: 1.25;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ps5-tile.noart .ps5-no-cover { display: block; }
+.ps5-tile-name {
+  display: none;
+  position: absolute;
+  left: calc(var(--slot) * 1.5 + var(--gap) + 3px);
+  bottom: 0;
   width: max-content;
-  max-width: 240px;
-  font-size: 18px;
-  font-weight: 700;
+  max-width: min(55cqw, calc(770 * var(--u)));
+  padding-right: 3px;
+  height: calc(var(--slot) * .75);
+  line-height: calc(var(--slot) * .82);
+  font-size: clamp(16px, calc(25 * var(--u)), 34px);
+  font-weight: 550;
+  letter-spacing: -.02em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ps5-tile.selected .ps5-tile-name { display: block; animation: ps5-caption-in var(--ps5-t) var(--ps5-ease); }
+@keyframes ps5-caption-in { from { opacity: 0; transform: translateX(-7px); } }
+.ps5-tile-library .ps5-sleeve {
+  background: rgba(28,30,37,.55);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.23);
+}
+.ps5-tile-library .ps5-sleeve::before { display: none; }
+.ps5-tile-library .ps5-ico { width: 46%; height: auto; }
+.ps5-tile-library:hover .ps5-sleeve { transform: scale(1.045); background: rgba(85,88,99,.6); }
+
+.ps5-overview {
+  display: flex;
+  flex: none;
+  width: 100%;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 3%;
+  text-shadow: 0 2px 9px rgba(0,0,0,.45);
+}
+.ps5-home-info { width: min(63%, calc(770 * var(--u))); min-width: 0; }
+.ps5-home-title {
+  display: flex;
+  align-items: end;
+  justify-content: flex-start;
+  height: calc(166 * var(--u));
+  margin-bottom: calc(23 * var(--u));
+  max-width: 94%;
+}
+.ps5-home-name {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  font-size: clamp(25px, calc(55 * var(--u)), 74px);
+  line-height: 1.06;
+  font-weight: 670;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ps5-home-logo { display: none; max-width: 83%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: left bottom; }
+.has-logo .ps5-home-logo { display: block; filter: drop-shadow(0 2px 14px rgba(0,0,0,.34)); }
+.has-logo .ps5-home-name { display: none; }
+.ps5-stage .ps5-home-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-width: min(100%, calc(684 * var(--u)));
+  font-size: var(--body);
+  line-height: 1.44;
+  font-weight: 420;
+  text-shadow: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: rgba(255,255,255,.93);
+}
+.ps5-home-desc:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.ps5-home-sub {
+  font-size: var(--label);
+  font-weight: 470;
+  color: var(--muted);
+  margin-top: calc(15 * var(--u));
+  line-height: 1.35;
+}
+.ps5-home-actions { display: flex; align-items: center; gap: var(--gap); margin: calc(23 * var(--u)) 0 calc(29 * var(--u)); }
+.ps5-stage .ps5-btn-play, .ps5-stage .ps5-btn-round, .ps5-stage .ps5-cloud, #ps5-about .ps5-btn-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: var(--pill);
+  width: var(--pill);
+  border-radius: 100px;
+  transition: transform var(--ps5-t) var(--ps5-ease), background-color var(--ps5-t), box-shadow var(--ps5-t);
+}
+.ps5-stage .ps5-btn-play {
+  width: auto;
+  min-width: calc(235 * var(--u));
+  max-width: calc(100% - 2 * (var(--pill) + var(--gap)));
+  padding-inline: calc(31 * var(--u));
+  background: #fff;
+  color: #0c0d11;
+  gap: calc(10 * var(--u));
+  font-size: clamp(14px, calc(21 * var(--u)), 27px);
+  font-weight: 660;
+  box-shadow: 0 3px 18px rgba(0,0,0,.23);
+}
+.ps5-btn-play .ps5-ico { width: 1.18em; height: 1.18em; }
+.ps5-stage .ps5-btn-play:is([data-state=install],[data-state=preload],[data-state=download],[data-state=update],[data-state=resume]) {
+  background: var(--ps5-accent); color: white;
+}
+.ps5-stage .ps5-btn-round, .ps5-stage .ps5-btn-play:is([data-state=stop],[data-state=cancel],[data-state=pause]), #ps5-about .ps5-btn-round {
+  background: rgba(54,57,68,.62);
+  border: 1px solid rgba(255,255,255,.2);
+  color: white;
+  backdrop-filter: blur(14px);
+}
+.ps5-stage .ps5-cloud { color: rgba(255,255,255,.86); }
+.ps5-cloud .ps5-ico, .ps5-home-actions .ps5-btn-round .ps5-ico { width: 54%; height: 54%; }
+.ps5-cloud:is([data-cloud="5"],[data-cloud="8"],[data-cloud="9"],[data-cloud="10"]) .ps5-ico { color: #ffbc78; }
+.ps5-stage .ps5-home-actions button:not(:disabled):hover, #ps5-about .ps5-btn-round:hover {
+  transform: scale(1.04); box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 6px 22px rgba(0,0,0,.28);
+}
+.ps5-stage .ps5-glass {
+  isolation: isolate;
+  position: relative;
+  border-radius: var(--round);
+  background: var(--pane);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow: inset 0 1px 0 #ffffff04, 0 8px 32px #00000017;
+  transition: transform var(--ps5-t) var(--ps5-ease), background-color var(--ps5-t), border-color var(--ps5-t);
+}
+.ps5-stage button.ps5-glass:hover { transform: translateY(-3px); border-color: #ffffff60; background-color: rgba(40,42,50,.65); }
+.ps5-home-cards { display: grid; grid-template-columns: 1fr 1fr 1.12fr; gap: var(--gap); }
+.ps5-stage .ps5-card, .ps5-stage .ps5-achievements {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(19 * var(--u)) calc(21 * var(--u));
+  min-width: 0;
+  min-height: var(--stat-height);
+  text-align: left;
+  line-height: 1.23;
+}
+.ps5-stat-heading {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-size: var(--label);
+  font-weight: 520;
+  color: rgba(255,255,255,.9);
+}
+.ps5-stat-heading .ps5-ico { width: 1.36em; height: 1.36em; }
+.ps5-stat-heading > span:last-child, .ps5-card-value, .ps5-card-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps5-card-value {
+  display: flex;
+  align-items: center;
+  font-size: clamp(18px, calc(27 * var(--u)), 35px);
+  font-weight: 570;
+  letter-spacing: -.025em;
+}
+.ps5-card[data-stat="friends"] .ps5-card-value { font-size: var(--label); }
+.ps5-card-value img {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: 50%;
+  border: 1.5px solid #ffffffcd;
+  object-fit: cover;
+}
+.ps5-card-value img + img { margin-left: calc(-7 * var(--u)); }
+.ps5-card-note { color: var(--muted); font-size: var(--note); min-height: 1.22em; }
+.ps5-featured {
+  flex: none;
+  width: min(32%, calc(430 * var(--u)));
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+}
+.ps5-stage .ps5-story {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: end;
+  aspect-ratio: 16/9;
+  color: white;
+  text-align: left;
   white-space: normal;
+  background: linear-gradient(135deg, var(--ps5-tint-mid), var(--ps5-tint-panel));
+}
+.ps5-story img, .ps5-story::before { position: absolute; inset: 0; height: 100%; width: 100%; }
+.ps5-story img { object-fit: cover; z-index: -2; transition: transform 420ms var(--ps5-ease); }
+.ps5-story:hover img { transform: scale(1.045); }
+.ps5-story::before { content: ""; background: linear-gradient(transparent 12%, rgba(0,0,0,.29) 43%, rgba(0,0,0,.91)); z-index: -1; }
+.ps5-story-text { padding: calc(21 * var(--u)); }
+.ps5-story-text strong {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  line-height: 1.2;
-  transform: translate(-6px, -50%);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  font-size: clamp(14px, calc(21 * var(--u)), 29px);
+  line-height: 1.23;
+  font-weight: 620;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
 }
-.ps5-tile.selected:not(.ps5-tile-library) .ps5-tile-name { transform: translate(0, -50%); }
-.ps5-tile img { object-position: center top; }  /* vertical art: the title is almost always in its top third */
+.ps5-story-text time { display: block; margin-top: calc(7 * var(--u)); font-size: var(--note); color: #efeff2dd; }
+.ps5-stage .ps5-achievements { min-height: var(--stat-height); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
+.ps5-achievements .ps5-stat-heading { font-size: var(--body); font-weight: 560; }
+.ps5-earned { display: flex; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.ps5-earned strong { font-size: clamp(18px, calc(27 * var(--u)), 36px); font-weight: 600; }
+.ps5-earned small { font-size: .77em; font-weight: 470; color: var(--muted); }
+.ps5-earned b { font-size: var(--body); font-weight: 560; }
+.ps5-meter { display: block; width: 100%; height: max(4px, calc(6 * var(--u))); background: #ffffff29; border-radius: 10px; }
+.ps5-meter i { display: block; height: 100%; border-radius: inherit; background: var(--ps5-accent); transform-origin: left; }
+.ps5-complete .ps5-meter i { background: linear-gradient(90deg, #e3f1ff, #88caff); box-shadow: 0 0 11px #5fbaff73; }
+.ps5-complete .ps5-ico { color: #a7dcff; filter: drop-shadow(0 0 6px #60b2ff80); }
+#ps5-about {
+  --pill: 38px;
+  max-width: min(690px, 80vw);
+  max-height: 75vh;
+  background: rgba(15,17,24,.94);
+  color: white;
+  border: 1px solid #ffffff24;
+  border-radius: 20px;
+  box-shadow: var(--ps5-shadow);
+  padding: 0;
+  -webkit-app-region: no-drag;
+}
+#ps5-about::backdrop { background: #0008; backdrop-filter: blur(12px); }
+#ps5-about header { position: sticky; top: 0; display: flex; gap: 22px; justify-content: space-between; align-items: center; background: #161821; padding: 20px 28px; }
+#ps5-about h2 { font-size: 23px; font-weight: 600; margin: 0; }
+#ps5-about article { padding: 23px 28px 32px; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
+@media (max-height: 800px) {
+  .ps5-screen { padding-top: 21px; padding-bottom: 17px; gap: 10px; }
+  .ps5-home-title { height: min(13vh, 100px); margin-bottom: 11px; }
+  .ps5-home-actions { margin: 12px 0 15px; }
+  .ps5-home-sub { margin-top: 8px; }
+}
+@container ps5 (max-width: 860px) {
+  .ps5-screen, .ps5-below { --outer: 20px; --gap: 8px; }
+  .ps5-stage .ps5-card { padding-inline: 10px; }
+  .ps5-stat-heading { gap: 5px; }
+}
+@container ps5 (max-width: 705px) {
+  .ps5-overview { flex-direction: column; align-items: stretch; gap: 14px; }
+  .ps5-home-info { width: 100%; }
+  .ps5-featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); width: 100%; }
+  .ps5-stage .ps5-achievements { gap: 8px; min-height: 96px; }
+  .ps5-home-cards { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+  .ps5-home-actions .ps5-btn-play { min-width: 120px; padding-inline: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps5-stage *, .ps5-stage *::before, .ps5-stage *::after, #ps5-bg * { transition: none !important; animation: none !important; }
+}
 
-/* light hero art: the white Play button and the text keep their edge */
-#ps5-home .ps5-home-play,
-#ps5-home .ps5-btn-play { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.45); }
-#ps5-home .ps5-home-info { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
+/* Steam's original page stays mounted and can be restored instantly from More. */
+.ps5-hub-host { position: relative !important; min-height: 0; }
+.ps5-hub-host > .ps5-native-surface { visibility: hidden !important; pointer-events: none !important; opacity: 0 !important; }
+#ps5-hub {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  overflow-anchor: none;
+}
+#ps5-hub::-webkit-scrollbar { display: none; }
+#ps5-hub .ps5-screen { min-height: 100%; }
+#ps5-hub .ps5-home-rail { overflow: visible; }
+#ps5-hub .ps5-tile-name { max-width: min(70cqw, calc(1200 * var(--u))); }
+#ps5-native-return {
+  position: absolute;
+  display: inline-flex;
+  z-index: 5;
+  top: 12px;
+  right: 22px;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid #ffffff38;
+  border-radius: 30px;
+  background: #141924cf;
+  color: white;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+}
+#ps5-native-return:hover { background: #2d3340; }
+.ps5-below { display: flex; flex-direction: column; gap: calc(38 * var(--u)); padding-block: calc(26 * var(--u)) calc(70 * var(--u)); }
+.ps5-below:has(.ps5-extras:empty):has(.ps5-carousels:empty):has(.ps5-community:empty) { display: none; }
+.ps5-stage .ps5-up {
+  --up-size: clamp(29px, min(2.25cqw, 4.2vh), 48px);
+  position: sticky;
+  z-index: 4;
+  left: calc(100% - var(--up-size) - 4px);
+  bottom: 22px;
+  margin: -54px 0 0;
+  width: var(--up-size);
+  height: var(--up-size);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff3d;
+  background: rgba(18,20,27,.73);
+  box-shadow: 0 4px 20px #0003;
+  backdrop-filter: blur(16px);
+}
+.ps5-up:hover { background: #393c48; }
+.ps5-up .ps5-ico { width: 55%; height: 55%; }
+@container ps5 (max-width: 860px) {
+  #ps5-hub .ps5-below { padding-right: 38px; }
+}
+
+/* Below the fold. The scrollport belongs to the game, the art stays on the window. */
+.ps5-extras, .ps5-carousels, .ps5-carousel, .ps5-community { min-width: 0; }
+.ps5-extras { display: flex; gap: calc(24 * var(--u)); min-height: calc(218 * var(--u)); }
+.ps5-stage .ps5-media, .ps5-stage .ps5-badge {
+  display: flex;
+  flex-direction: column;
+  gap: calc(22 * var(--u));
+  min-width: 0;
+  padding: calc(24 * var(--u));
+  text-align: left;
+  background-color: rgba(15,18,25,.62);
+}
+.ps5-media { flex: 1; }
+.ps5-stage .ps5-badge { flex: 0 0 37%; }
+.ps5-below h2, .ps5-stage .ps5-extra-heading {
+  font-size: clamp(16px, calc(25 * var(--u)), 34px);
+  font-weight: 580;
+  color: white;
+  line-height: 1.24;
+  letter-spacing: -.018em;
+  margin: 0;
+}
+.ps5-below header, .ps5-stage .ps5-extra-heading { display: flex; align-items: center; gap: calc(14 * var(--u)); width: 100%; }
+.ps5-extra-heading .ps5-ico { width: 1.12em; height: 1.12em; }
+.ps5-extra-heading .ps5-ico:last-child { margin-left: auto; width: .9em; color: var(--muted); }
+.ps5-media-count { color: var(--muted); font-size: var(--label); font-weight: 450; }
+.ps5-previews { display: flex; gap: var(--gap); align-items: center; flex: 1; }
+.ps5-stage .ps5-preview {
+  position: relative;
+  display: block;
+  width: calc((100% - 4 * var(--gap)) / 5);
+  flex: 0 1 auto;
+  aspect-ratio: 16/9;
+  border-radius: calc(10 * var(--u));
+  overflow: hidden;
+  background: #090b10;
+  transition: transform var(--ps5-t);
+}
+.ps5-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ps5-previews:has(> :nth-child(4):last-child) .ps5-preview { width: calc((100% - 3 * var(--gap)) / 4); }
+.ps5-preview:hover { transform: scale(1.035); }
+.ps5-preview > span { display: flex; align-items: center; position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; font-size: var(--note); background: #000b; }
+.ps5-stage .ps5-open-media { display: flex; align-items: center; gap: 10px; font-size: var(--body); color: var(--muted); }
+.ps5-open-media:hover { color: white; }
+.ps5-badge-body { display: flex; align-items: center; gap: calc(16 * var(--u)); flex: 1; width: 100%; }
+.ps5-badge-icon { width: min(14%, 80px); border-radius: 14%; aspect-ratio: 1; object-fit: contain; }
+.ps5-badge-data { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; font-size: var(--note); color: var(--muted); }
+.ps5-badge-data strong { font-size: var(--body); font-weight: 600; color: white; }
+.ps5-badge-data > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps5-card-stack { width: 38%; display: flex; align-items: center; justify-content: flex-end; }
+.ps5-card-stack:empty { display: none; }
+.ps5-card-stack img {
+  border-radius: 6px;
+  width: 32%;
+  aspect-ratio: .76;
+  object-fit: cover;
+  border: 1px solid #fff4;
+  box-shadow: -3px 2px 10px #0006;
+}
+.ps5-card-stack img + img { margin-left: -15%; }
+.ps5-card-stack img:first-child { transform: rotate(-7deg); }
+.ps5-card-stack img:last-child { transform: rotate(7deg); }
+.ps5-carousels { display: flex; flex-direction: column; gap: calc(26 * var(--u)); }
+.ps5-carousel { min-height: calc(235 * var(--u)); }
+.ps5-below header h2 { margin-right: auto; text-shadow: 0 1px 8px #0009; }
+.ps5-below header button, .ps5-stage .ps5-feed-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  gap: 8px;
+  min-height: max(32px, calc(40 * var(--u)));
+  border: 1px solid #ffffff36;
+  border-radius: 32px;
+  background: rgba(20,21,27,.58);
+  font-size: var(--label);
+  backdrop-filter: blur(16px);
+}
+.ps5-below .ps5-carousel header button { width: max(32px, calc(40 * var(--u))); padding: 0; }
+.ps5-below header button .ps5-ico { width: 1.2em; height: 1.2em; }
+.ps5-below header button:not(:disabled):hover, .ps5-stage .ps5-feed-more:hover { color: black; background: white; }
+.ps5-below header button:disabled { opacity: .4; }
+.ps5-track {
+  --per-row: 5;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: calc(20 * var(--u));
+  padding: calc(17 * var(--u)) 4px 7px;
+  margin-inline: -4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  overscroll-behavior-x: contain;
+}
+.ps5-track::-webkit-scrollbar { display: none; }
+.ps5-track > button {
+  flex: 0 0 calc((100% + 20 * var(--u)) / var(--per-row) - 20 * var(--u));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.ps5-track .ps5-story-text { padding: calc(17 * var(--u)); }
+.ps5-track .ps5-story-text strong { font-size: var(--body); }
+.ps5-stage .ps5-addon { display: flex; flex-direction: column; align-items: stretch; overflow: hidden; background: rgba(15,17,24,.73); }
+.ps5-addon img { display: block; width: 100%; height: auto; aspect-ratio: 460/215; object-fit: contain; background: #090a0d; }
+.ps5-addon strong { display: block; margin: calc(14 * var(--u)) calc(17 * var(--u)) 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--body); font-weight: 530; }
+.ps5-addon > span { display: flex; align-items: center; gap: 9px; min-height: 1.7em; margin: calc(10 * var(--u)) calc(17 * var(--u)) calc(14 * var(--u)); color: #f4f7ff; font-size: var(--label); }
+.ps5-addon > span b { border-radius: 5px; color: #d4ffad; background: #507724; padding: 3px 6px; }
+.ps5-addon > span s { color: #b2b5be; font-size: var(--note); }
+.ps5-addon[data-list] { align-items: center; justify-content: center; }
+.ps5-community { min-height: 108px; }
+.ps5-community header { margin-bottom: calc(20 * var(--u)); }
+.ps5-feed-page { columns: 6; column-gap: calc(20 * var(--u)); }
+.ps5-stage .ps5-post {
+  display: inline-flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  break-inside: avoid;
+  gap: calc(11 * var(--u));
+  padding-bottom: calc(15 * var(--u));
+  margin-bottom: calc(20 * var(--u));
+  color: #f3f4f6;
+  overflow: hidden;
+  background-color: rgba(13,15,21,.76);
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ps5-post-pic { display: grid; place-items: center; position: relative; width: 100%; background: #0b0b0e; }
+.ps5-post-pic img { position: absolute; width: 100%; height: 100%; object-fit: contain; inset: 0; }
+.ps5-post-pic .ps5-ico { position: relative; padding: 9px; width: 42px; height: 42px; background: #0009; border-radius: 50%; }
+.ps5-post > :not(.ps5-post-pic) { margin-inline: calc(16 * var(--u)); }
+.ps5-post > :not(.ps5-post-pic):first-child { margin-top: calc(15 * var(--u)); }
+.ps5-post small, .ps5-summary, .ps5-author { font-size: var(--note); color: var(--muted); }
+.ps5-post strong, .ps5-summary { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.42; }
+.ps5-post strong { font-size: var(--label); font-weight: 570; -webkit-line-clamp: 2; }
+.ps5-summary { -webkit-line-clamp: 4; }
+.ps5-author { display: flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden; }
+.ps5-author img { width: max(20px, calc(26 * var(--u))); border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
+.ps5-stage .ps5-warning { align-items: center; justify-content: center; min-height: 180px; background: #20232de8; font-size: var(--note); }
+.ps5-stage .ps5-feed-more { margin: 8px auto 22px; display: flex; padding-inline: 24px; }
+@container ps5 (min-width: 2600px) {
+  .ps5-feed-page { column-count: 8; }
+  .ps5-track { --per-row: 7; }
+}
+@container ps5 (max-width: 1750px) { .ps5-feed-page { column-count: 5; } }
+@container ps5 (max-width: 1450px) {
+  .ps5-feed-page { column-count: 4; }
+  .ps5-track { --per-row: 5; }
+}
+@media (max-height: 800px) {
+  .ps5-below { gap: 16px; }
+  .ps5-extras { min-height: 126px; }
+  .ps5-stage .ps5-media, .ps5-stage .ps5-badge { padding: 12px 14px; gap: 10px; }
+  .ps5-previews:has(> :nth-child(4):last-child) .ps5-preview { aspect-ratio: 1.94; }
+  .ps5-track { padding-block: 9px 5px; }
+  .ps5-carousels { gap: 10px; }
+  .ps5-carousel { min-height: 0; }
+  .ps5-addon > span { margin-block: 4px 8px; }
+  .ps5-addon strong { margin-top: 7px; }
+  .ps5-track .ps5-story-text strong { font-size: 13px; }
+}
+@container ps5 (max-width: 1100px) {
+  .ps5-feed-page { column-count: 3; }
+  .ps5-track { --per-row: 3; }
+  .ps5-extras { flex-direction: column; }
+  .ps5-badge-icon { max-width: 76px; }
+  .ps5-card-stack { max-width: 200px; }
+}
+@container ps5 (max-width: 790px) {
+  .ps5-feed-page { column-count: 2; }
+  .ps5-track { --per-row: 2; }
+  .ps5-community header { flex-wrap: wrap; }
+}
+@container ps5 (max-width: 490px) {
+  .ps5-feed-page { column-count: 1; }
+  .ps5-track { --per-row: 1; }
+}

@@ -4,6 +4,52 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.12.1] — Desktop Library compatibility (#6)
+
+- Keep the library shortcut outside the scrolling list of games and place long titles to the left near the end of the row.
+- Honor the selected sidebar mode even when Steam changes the outer Library container.
+- Handle both string and object hero responses. Fall back to the selected game's header or cover when its hero is unavailable.
+
+## [1.12.0] — Big Picture game pages
+
+- Added a full-screen game page with a portrait cover, game logo, short description, play time, storage and achievement progress.
+- Kept Steam's primary action, streaming controls, settings and original tabs in place.
+- Added horizontal news and DLC rows with Steam links and localized dates. Empty rows disappear.
+- Shared game statistics and event filtering between Home and game pages. Compact and Steam default retain their original layouts.
+
+## [1.11.0] — Big Picture Home
+
+- Replace the wide featured tile with a row of vertical covers, a larger selected game and artwork-based light. The original Steam carousel continues to handle controller navigation.
+- Extend game artwork behind the entire Home view. Trim transparent logo padding and show the title once in the row.
+- Show game descriptions, last-played dates, activity, storage, friends, achievements and the latest Steam event as available.
+- Keep the native game page for launching, installing and managing games. Compact and Steam default remain available.
+
+## [1.10.0] — 2026-12-21 — Steam Big Picture
+
+- Add a dedicated Millennium patch for SP BPM and localized Big Picture window titles.
+- Follow the selected game with full-width art, logo, localized status and position in the recent carousel. Fall back to the title when the logo is missing.
+- Style library covers, tab strips, game actions, the Steam menu, Quick Access, dialogs and controller focus. Keep Steam Input, the controller glyphs and all game commands native.
+- Add PlayStation 5, Compact and Steam default layouts for Big Picture. Support accent presets, reduced motion, interface scaling and short windows.
+- Keep the desktop library, game hubs, friends and store runtimes from 1.9.0.
+
+## [1.9.0] — 2026-12-21 — Library Home and game hubs
+
+### Library
+- Home shows up to 17 recent games as full 2:3 covers. The selected cover grows from its top edge. Its title sits under the adjacent row. Click a cover to select it, double-click for the hub or right-click for game actions.
+- Cover lighting comes from a small sample of each image. The cache follows artwork changes. If the browser blocks pixel access, a blurred copy supplies the glow.
+- Home and the game hub share a full-window Library Hero, transparent logo trimming, a three-line description with a full reader, last play time, Steam Cloud status and a contextual launch button.
+- Separate panels show play time, disk use, friends and achievements when Steam provides them. Home can also show the latest event for the selected game.
+
+### Game hub
+- Steam's library routes, navigation history, sidebar and full-screen grid open the same game hub. Returning to Home restores the selection and horizontal position.
+- Scroll for personal recordings and screenshots, trading cards, news, additional content and community posts. Availability depends on the client, account and game. Purchases stay in Steam.
+- The community feed uses Steam's own loader and report checks, limits the number of retained pages and keeps warnings and spoilers covered. Missing permissions or unsupported client builds fall back to Steam.
+- Choose **More → Steam game page** for the original client view. Use **Back to game hub** to switch back.
+
+### Compatibility
+- Support the December client’s singular hero accessor and alternate navigation history. Retain the previous selector handling, language and appearance options, store pricing fixes and shortcut support.
+- Cancel pending work on game changes, defer lower sections until visible and limit concurrent data requests. Respect reduced motion and pause optional work while hidden.
+
 ## [1.8.6] — 2026-12-21 — December Steam Library compatibility and Store prices
 
 ### Fixed
