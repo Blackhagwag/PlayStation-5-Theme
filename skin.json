@@ -203,6 +203,40 @@
         }
       }
     },
+    "Home folders": {
+      "description": "Your Steam collections as PS5 folders after the recent games: a 2×2 grid of covers, the game count, Open folder and quick launch of the first four games.",
+      "tab": "Home Screen",
+      "section": "Layout",
+      "default": "On",
+      "values": {
+        "On": {},
+        "Off": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/folders-off.css"
+          }
+        }
+      }
+    },
+    "Collections page": {
+      "description": "Steam's Collections page and an opened collection: the PS5 folders and game grid, or Steam's own view.",
+      "tab": "Home Screen",
+      "section": "Layout",
+      "default": "PS5",
+      "values": {
+        "PS5": {},
+        "Steam default": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/collections-steam.css"
+          }
+        }
+      }
+    },
     "Game list on Home": {
       "description": "Steam's game list on the left. PS5 mode hides it on the Home Screen and on game pages, so a game opens as one full page; the Game Library (grid button or Ctrl+Shift+L) lists every game.",
       "tab": "Home Screen",
@@ -438,6 +472,65 @@
               "^(SP BPM|Big Picture|Steam Big Picture|Big-Picture-Modus|Chế độ Big Picture trên Steam|Mod Gambar Besar Steam|Modalità Big Picture di Steam|Mode Big Picture Steam|Modo Big Picture de Steam|Modo Big Picture de Steam|Steam Big Picture Mode|Steam Big Picture 模式|Steam Big Picture 모드|Steam Big Picture-tilstand|Steam Big Pictureモード |Steam Geniş Ekran Modu|Steam Nagy Kép mód|Steam режим „Голям екран“|Steam у режимі Big Picture|Steam – Big Picture-modus|Steam – modul Big Picture|Steam – režim Big Picture|Steam – Λειτουργία Big Picture|Steam — Modo Big Picture|Steam 大屏幕模式|Steam: Big Picture|Steam: Big Picture-modus|Steamin televisiotila|Steams Big Picture-läge|Steam : mode Big Picture|Tryb Big Picture Steam|Режим Big Picture|وضع الصورة الكبيرة لـSteam|โหมด Steam Big Picture|蒸汽平台大屏幕模式)(_uid[0-9]+)?$"
             ],
             "src": "css/options/motion-reduced.css"
+          }
+        }
+      }
+    },
+    "Background particles": {
+      "description": "Soft particles drifting over the Home background. Paused while Steam is hidden or unfocused, off with reduced motion.",
+      "tab": "Look",
+      "section": "Motion",
+      "default": "On",
+      "values": {
+        "On": {},
+        "Off": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/particles-off.css"
+          }
+        }
+      }
+    },
+    "UI sounds": {
+      "description": "Short console-style sounds when you move, select, open and go back (Home, folders, Collections, Game Library). Only in answer to your own input.",
+      "tab": "Look",
+      "section": "Motion",
+      "default": "Off",
+      "values": {
+        "Off": {},
+        "On": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/sfx-on.css"
+          }
+        }
+      }
+    },
+    "UI sound volume": {
+      "description": "Volume of the UI sounds.",
+      "tab": "Look",
+      "section": "Motion",
+      "default": "Medium",
+      "values": {
+        "Low": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/sfx-low.css"
+          }
+        },
+        "Medium": {},
+        "High": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$"
+            ],
+            "src": "css/options/sfx-high.css"
           }
         }
       }

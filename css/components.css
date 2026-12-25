@@ -191,7 +191,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 .ps5-btn-round:focus-visible { outline: none; background: rgba(255, 255, 255, 0.26); box-shadow: var(--ps5-focus); }
 /* ───────────── PS5 Game Library ───────────── */
 @keyframes ps5-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-#ps5-library {
+#ps5-library, #ps5-col-hub {
   position: fixed;
   left: 0;
   right: 0;
@@ -214,7 +214,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   transition: opacity 280ms var(--ps5-ease), transform 320ms var(--ps5-ease), visibility 0s linear 320ms;
   outline: none;
 }
-#ps5-library.open { opacity: 1; visibility: visible; transform: none; transition: opacity 280ms var(--ps5-ease), transform 320ms var(--ps5-ease), visibility 0s; }
+#ps5-library.open, #ps5-col-hub.open { opacity: 1; visibility: visible; transform: none; transition: opacity 280ms var(--ps5-ease), transform 320ms var(--ps5-ease), visibility 0s; }
 .ps5-lib-head { display: flex; align-items: center; gap: 28px; }
 .ps5-lib-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
 .ps5-lib-tabs { display: flex; gap: 6px; }
@@ -599,7 +599,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 
 /* small windows */
 @media (max-width: 900px) {
-  #ps5-library { padding: 20px 20px 0; }
+  #ps5-library, #ps5-col-hub { padding: 20px 20px 0; }
   .ps5-lib-search { width: 100%; }
   .ps5-cc-icon { width: 44px; height: 44px; }
 }
@@ -607,7 +607,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 /* ═══════════════ v1.8.2 fixes ═══════════════ */
 /* Steam's title-bar drag area lies under the top of our panels and swallowed clicks on the
    Library tabs ("Installed", "Your Collection", "Recent") and its close button */
-#ps5-library, #ps5-library *,
+#ps5-library, #ps5-library *, #ps5-col-hub, #ps5-col-hub *,
 #ps5-cc, #ps5-cc *,
 #ps5-gamemenu, #ps5-gamemenu *,
 #ps5-home, #ps5-home *, #ps5-hub, #ps5-hub *, #ps5-native-return,
@@ -1310,3 +1310,131 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   .ps5-feed-page { column-count: 1; }
   .ps5-track { --per-row: 1; }
 }
+
+/* ═══════════════ v1.13.0 — collection folders (Home rail, Collections page) ═══════════════
+   Glass square folders with the first four games as a 2×2 grid and the game count; on Home a
+   selected folder swaps the game overview for its own panel (name, count, Open folder, previews).
+   Ideas from FieraHord's mod (issue #7). */
+.ps5-stage .ps5-tile.ps5-folder .ps5-sleeve,
+.ps5-col-grid .ps5-folder .ps5-sleeve { height: var(--slot, 150px); }
+.ps5-folder-art {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 10px 24px -14px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+.ps5-folder-grid {
+  position: absolute;
+  inset: 9%;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 6%;
+}
+.ps5-folder-grid i {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ps5-folder-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.ps5-folder-count {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  font-style: normal;
+}
+.ps5-tile.ps5-folder.selected .ps5-folder-art { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 2px #fff, 0 0 26px 4px var(--ps5-accent-glow); }
+.ps5-folder-empty .ps5-folder-grid i { background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+
+/* the selected folder's panel on Home */
+.ps5-folder-view { display: none; flex-direction: column; gap: calc(16 * var(--u, 1px)); width: min(70%, 820px); margin-top: auto; text-shadow: 0 2px 9px rgba(0, 0, 0, 0.45); }
+.ps5-stage.ps5-folder-mode .ps5-overview { display: none; }
+.ps5-stage.ps5-folder-mode .ps5-folder-view { display: flex; }
+.ps5-folder-kicker { display: block; color: var(--ps5-text-2); font-size: 13px; font-weight: 600; }
+.ps5-folder-title { margin: 2px 0 0; color: #fff; font-size: clamp(26px, calc(44 * var(--u, 1px)), 56px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.ps5-folder-sub { margin-top: 6px; color: var(--ps5-text-2); font-size: 15px; }
+.ps5-folder-games { display: flex; gap: 14px; flex-wrap: wrap; }
+.ps5-folder-mini {
+  position: relative;
+  width: clamp(92px, calc(120 * var(--u, 1px)), 140px);
+  border-radius: 12px;
+  outline: none;
+  cursor: pointer;
+}
+.ps5-folder-mini-art { display: block; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.08); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9); }
+.ps5-folder-mini-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ps5-folder-mini-name { display: block; margin-top: 6px; color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps5-folder-mini-play {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b0b0f;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity var(--ps5-t) var(--ps5-ease), transform var(--ps5-t) var(--ps5-ease);
+}
+.ps5-folder-mini-play .ps5-ico { width: 15px; height: 15px; }
+.ps5-folder-mini:hover .ps5-folder-mini-play,
+.ps5-folder-mini.ps5-subfocus .ps5-folder-mini-play { opacity: 1; transform: none; }
+.ps5-folder-mini:hover .ps5-folder-mini-art,
+.ps5-folder-mini.ps5-subfocus .ps5-folder-mini-art { box-shadow: 0 0 0 2px #fff, 0 0 20px 3px var(--ps5-accent-glow); }
+
+/* vertical navigation: the element reached with ↓ gets the PS5 focus ring */
+.ps5-stage .ps5-subfocus:is(button, [role="button"]) { box-shadow: 0 0 0 3px #fff, 0 0 22px 4px var(--ps5-accent-glow) !important; outline: none; }
+
+/* the Collections page */
+.ps5-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 26px 18px;
+  padding: 22px 2px 40px;
+  --slot: 170px;
+}
+.ps5-col-grid .ps5-folder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.ps5-col-grid .ps5-folder .ps5-sleeve { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; }
+.ps5-col-grid .ps5-folder .ps5-tile-name { position: static; opacity: 1; transform: none; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps5-col-grid .ps5-folder:hover .ps5-sleeve,
+.ps5-col-grid .ps5-folder:focus-visible .ps5-sleeve,
+.ps5-col-grid .ps5-folder:focus .ps5-sleeve { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 2px #fff, 0 0 26px 4px var(--ps5-accent-glow); }
+#ps5-library .ps5-lib-colback, #ps5-library .ps5-lib-steamview { margin-left: 0; }
+#ps5-library.ps5-lib-collection .ps5-lib-tabs,
+#ps5-library.ps5-lib-collection [data-filter] { display: none; }
+#ps5-library .ps5-lib-close, #ps5-col-hub .ps5-lib-close { margin-left: auto; }
+#ps5-col-hub [data-act="steam-view"] { margin-left: auto; }
+#ps5-col-hub [data-act="steam-view"] + .ps5-lib-close { margin-left: 0; }
+
+/* ambient particles: above the art, under the UI */
+#ps5-bg .ps5-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.8; mix-blend-mode: screen; }
+#ps5-bg .ps5-particles[hidden] { display: none; }

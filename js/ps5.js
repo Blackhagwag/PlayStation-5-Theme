@@ -133,6 +133,7 @@
       profile: 'Profile', friends: 'Game Base', notifications: 'Notifications', voice: 'Voice Chat', music: 'Music',
       downloads: 'Downloads', settings: 'Settings', power: 'Power',
       online: 'Online', away: 'Away', busy: 'Busy', invisible: 'Appear offline', offline: 'Offline',
+      openFolder: 'Open folder', collection: 'Collection', dynamicCollection: 'Dynamic collection', emptyCollection: 'This collection is empty', collections: 'Collections', steamView: 'Steam view', colAll: 'All', colNonEmpty: 'Non-empty', col10: '10+ games', quickPlay: 'Play',
       viewProfile: 'View profile', myGames: 'Games', myAchievements: 'Achievements', myFriends: 'Friends', badges: 'Badges',
       openFriends: 'Open Friends & Chat', noFriendsOnline: 'No friends online', inGame: 'In game', friendsOnline: n => `${n} online`,
       openNotifications: 'Open notifications', notifHint: 'Gifts, comments, trades and invites from Steam.', communityNotifs: 'Community notifications',
@@ -169,6 +170,7 @@
       profile: 'Профиль', friends: 'Друзья', notifications: 'Уведомления', voice: 'Голосовой чат', music: 'Музыка',
       downloads: 'Загрузки', settings: 'Настройки', power: 'Питание',
       online: 'В сети', away: 'Нет на месте', busy: 'Не беспокоить', invisible: 'Невидимка', offline: 'Не в сети',
+      openFolder: 'Открыть папку', collection: 'Коллекция', dynamicCollection: 'Динамическая коллекция', emptyCollection: 'В этой коллекции пока пусто', collections: 'Коллекции', steamView: 'Вид Steam', colAll: 'Все', colNonEmpty: 'Непустые', col10: '10+ игр', quickPlay: 'Играть',
       viewProfile: 'Открыть профиль', myGames: 'Игры', myAchievements: 'Достижения', myFriends: 'Друзья', badges: 'Значки',
       openFriends: 'Открыть друзей и чат', noFriendsOnline: 'Никого нет в сети', inGame: 'В игре', friendsOnline: n => `В сети: ${n}`,
       openNotifications: 'Открыть уведомления', notifHint: 'Подарки, комментарии, обмены и приглашения Steam.', communityNotifs: 'Уведомления сообщества',
@@ -941,6 +943,14 @@
         pending = null;
         node.classList.add('has-art');
         next.classList.add('on');
+        // v1.13.0: once the crossfade is over, the old layer goes — it stayed on (blurred, full
+        // window) under the new one, so the GPU kept drawing two blurred backgrounds
+        const prev = layers.find(l => l !== next);
+        setTimeout(() => {
+          if (serial !== token || current !== next || !prev) return;
+          prev.classList.remove('on', 'base');
+          prev.removeAttribute('src');
+        }, 900);
       };
       load();
     };
@@ -1374,9 +1384,160 @@
     return { screen, rail, select, paint, stop, get app() { return app; } };
   };
 
+  /* ───────────────────────── v1.13.0: collections, UI sounds, ambient particles ─────────────────────────
+     Collection folders, the collections page, controller navigation, UI sounds and the particle layer
+     follow the ideas of FieraHord's mod (issue #7); written for this architecture. */
+
+  // the user's real Steam collections (regular and dynamic), games only, hidden games left out
+  const collectionsList = () => {
+    const o = S();
+    const cs = safe(() => o.collectionStore, null) || safe(() => window.collectionStore, null);
+    let raw = safe(() => cs.userCollections, null);
+    if (!raw) raw = safe(() => [...cs.collectionsFromStorage.values()], null) || [];
+    const out = [];
+    for (const c of raw || []) {
+      const id = String(safe(() => c.id ?? c.m_strId, '') || '');
+      if (!id || id === 'hidden') continue;
+      const name = String(safe(() => c.displayName ?? c.m_strName ?? c.strName, '') || id);
+      let list = safe(() => c.allApps, null) || safe(() => c.visibleApps, null) || safe(() => [...c.apps.values()], null) || [];
+      if (!Array.isArray(list)) list = safe(() => [...list], []) || [];
+      const apps = [];
+      for (const it of list) {
+        const a = typeof it === 'number' ? appById(it) : (it && (appById(it.appid) || it));
+        if (a && isGame(a) && a.visible_in_game_list !== false && !isHidden(o, a.appid)) apps.push(a);
+      }
+      const dynamic = !!safe(() => c.bIsDynamic ?? c.m_bIsDynamic ?? c.filterSpec ?? c.m_filterSpec, false);
+      out.push({ id, name, apps, dynamic });
+    }
+    return out;
+  };
+  const collectionSig = list => list.map(c => c.id + ':' + c.name + ':' + c.apps.length + ':' + c.apps.slice(0, 4).map(a => a.appid).join('.')).join('|');
+  const folderTile = (c, i) => `
+    <button type="button" class="ps5-tile ps5-folder${c.apps.length ? '' : ' ps5-folder-empty'}" role="option" data-i="${i}"
+      data-folder="${esc(c.id)}" title="${esc(c.name)}" aria-label="${esc(c.name + ' · ' + T().games(c.apps.length))}" aria-selected="false">
+      <span class="ps5-sleeve ps5-folder-art"><span class="ps5-folder-grid">${[0, 1, 2, 3].map(k => `<i>${c.apps[k] ? '<img alt="" decoding="async">' : ''}</i>`).join('')}</span>
+        <b class="ps5-folder-count">${c.apps.length}</b></span>
+      <span class="ps5-tile-name">${esc(c.name)}</span>
+    </button>`;
+  const paintFolderTile = (tile, c) => {
+    tile.querySelectorAll('.ps5-folder-grid img').forEach((img, k) => {
+      const a = c.apps[k];
+      if (a) chain(img, artFor(a, true).portrait, () => img.remove());
+    });
+  };
+
+  // UI sounds: tiny Web Audio synthesis, only in answer to the user's own input, never stacked
+  const Sfx = (() => {
+    let ctx = null, master = null;
+    const last = {};
+    const enabled = () => cssVar('--ps5-sfx') === 'on' && cssVar('--ps5-motion') !== 'reduced';
+    const volume = () => ({ low: 0.05, high: 0.16 }[cssVar('--ps5-sfx-volume')] || 0.09);
+    const ensure = () => {
+      if (ctx) return ctx;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+      return ctx;
+    };
+    const tone = (t0, f0, f1, dur, type = 'sine', peak = 1) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);           // no click on the attack
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);           // nor on the release
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    };
+    const SOUNDS = {
+      move: t => tone(t, 1480, 1480, 0.035, 'sine', 0.55),
+      select: t => tone(t, 900, 1180, 0.07, 'triangle', 0.6),
+      confirm: t => { tone(t, 660, 660, 0.08, 'sine', 0.7); tone(t + 0.05, 990, 990, 0.1, 'sine', 0.6); },
+      open: t => tone(t, 520, 900, 0.13, 'triangle', 0.6),
+      back: t => tone(t, 720, 430, 0.1, 'triangle', 0.55),
+    };
+    const play = name => {
+      if (!enabled() || doc.hidden || !SOUNDS[name]) return;
+      const now = performance.now();
+      if (now - (last[name] || 0) < 45) return;          // held keys: no overlapping clicks
+      last[name] = now;
+      if (!ensure()) return;
+      if (ctx.state === 'suspended') safe(() => ctx.resume());
+      master.gain.value = volume();
+      safe(() => SOUNDS[name](ctx.currentTime + 0.005));
+    };
+    onCleanup(() => { if (ctx) safe(() => ctx.close()); ctx = null; });
+    return { play };
+  })();
+
+  // ambient particles over the background: one canvas, one loop, ~30 fps, paused whenever unseen
+  const Particles = (() => {
+    let canvas = null, cx = null, dots = [], raf = 0, lastT = 0, w = 0, hgt = 0;
+    const COUNT = 34;
+    const wanted = () => cssVar('--ps5-particles') !== 'off' && cssVar('--ps5-motion') !== 'reduced' && !doc.hidden &&
+      root.classList.contains('ps5-home-mounted') && !root.classList.contains('ps5-on-web');
+    const seed = () => {
+      dots = Array.from({ length: COUNT }, () => ({ x: Math.random() * w, y: Math.random() * hgt, r: 0.6 + Math.random() * 1.6,
+        vy: 4 + Math.random() * 10, vx: -3 + Math.random() * 6, a: 0.12 + Math.random() * 0.35, p: Math.random() * 6.28 }));
+    };
+    const fit = () => {
+      const nw = innerWidth, nh = innerHeight;
+      if (nw === w && nh === hgt) return;
+      w = canvas.width = nw; hgt = canvas.height = nh;   // device pixel ratio 1: soft and cheap
+      seed();
+    };
+    const frame = t => {
+      raf = 0;
+      if (!canvas || !canvas.isConnected || !wanted()) { stop(); return; }
+      raf = requestAnimationFrame(frame);
+      if (t - lastT < 33) return;
+      const dt = Math.min(0.1, (t - lastT) / 1000);
+      lastT = t;
+      fit();
+      cx.clearRect(0, 0, w, hgt);
+      for (const d of dots) {
+        d.y -= d.vy * dt; d.x += d.vx * dt; d.p += dt;
+        if (d.y < -4) { d.y = hgt + 4; d.x = Math.random() * w; }
+        if (d.x < -4) d.x = w + 4; else if (d.x > w + 4) d.x = -4;
+        cx.globalAlpha = d.a * (0.65 + 0.35 * Math.sin(d.p));
+        cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 6.2832); cx.fill();
+      }
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (canvas) canvas.hidden = true;
+    };
+    const update = () => {
+      const bg = doc.getElementById('ps5-bg');
+      if (!bg || !wanted()) { stop(); return; }
+      if (!canvas || !canvas.isConnected) {
+        canvas = canvas || h('canvas', 'ps5-particles');
+        canvas.setAttribute('aria-hidden', 'true');
+        bg.appendChild(canvas);
+        cx = canvas.getContext('2d');
+        w = hgt = 0;
+      }
+      cx.fillStyle = '#fff';
+      canvas.hidden = false;
+      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+    };
+    listen(doc, 'visibilitychange', () => (doc.hidden ? stop() : update()));
+    listen(window, 'blur', stop);
+    listen(window, 'focus', update);
+    onCleanup(() => { stop(); if (canvas) canvas.remove(); canvas = null; });
+    return { update };
+  })();
+
   const Home = (() => {
     let node, stage, games = [], sel = 0, signature = '', checked = 0, active = false;
     let savedLeft = 0, frame = 0, resize, panel, anchor, size = '';
+    let folders = [], folderView = null, level = 0;   // v1.13.0: collection folders, vertical levels
+    const total = () => games.length + folders.length;
+    const folderAt = i => (i >= games.length ? folders[i - games.length] : null);
     const pick = () => {
       const whole = cssVar('--ps5-home-games') === 'all';
       const o = S();
@@ -1393,7 +1554,7 @@
       frame = requestAnimationFrame(() => {
         if (!active || !node.isConnected) return;
         const rail = stage.rail, tile = rail.children[sel];
-        if (!tile || !games[sel]) return;
+        if (!tile || sel >= total()) return;
         const edge = parseFloat(getComputedStyle(rail).paddingLeft);
         const title = tile.querySelector('.ps5-tile-name');
         const gap = parseFloat(getComputedStyle(rail).columnGap);
@@ -1421,9 +1582,34 @@
       node.style.setProperty('--ps5-screen-h', height + 'px');
       position(true);
     };
+    // a folder selected: its own panel replaces the game overview; the background comes from its games
+    const showFolder = c => {
+      node.classList.add('ps5-folder-mode');
+      const t = T();
+      folderView.dataset.folder = c.id;
+      folderView.querySelector('.ps5-folder-kicker').textContent = c.dynamic ? t.dynamicCollection : t.collection;
+      folderView.querySelector('.ps5-folder-title').textContent = c.name;
+      folderView.querySelector('.ps5-folder-sub').textContent = c.apps.length ? t.games(c.apps.length) : t.emptyCollection;
+      const open = folderView.querySelector('.ps5-folder-open');
+      open.textContent = t.openFolder;
+      const minis = folderView.querySelector('.ps5-folder-games');
+      minis.innerHTML = c.apps.slice(0, 4).map(a => `
+        <div class="ps5-folder-mini" data-app="${a.appid}" tabindex="-1" role="button" title="${esc(a.display_name)}">
+          <span class="ps5-folder-mini-art"><img alt="" decoding="async"></span>
+          <span class="ps5-folder-mini-name">${esc(a.display_name)}</span>
+          <button type="button" class="ps5-folder-mini-play" data-play="${a.appid}" tabindex="-1" title="${esc(t[playState(a)] || t.quickPlay)}">${icon(playIcon(playState(a)))}</button>
+        </div>`).join('');
+      minis.querySelectorAll('.ps5-folder-mini').forEach((m, k) => chain(m.querySelector('img'), artFor(c.apps[k], true).portrait, () => m.querySelector('img')?.remove()));
+      const first = c.apps.find(a => a);
+      if (first && !Library.isOpen()) {
+        const art = artFor(first);
+        Bg.set('folder:' + c.id + ':' + first.appid, uniq([...art.hero, ...art.landscape, ...art.portrait].filter(u => typeof u === 'string')));
+      }
+    };
+    const openFolder = c => { if (c) { Sfx.play('open'); Collections.openFolder(c); } };
     const select = (index, rebuild = false, restore = false) => {
-      const next = Math.max(0, Math.min(index, games.length - 1));
-      if (!rebuild && sel === next && stage.app) return;
+      const next = Math.max(0, Math.min(index, total() - 1));
+      if (!rebuild && sel === next && (stage.app || folderAt(next))) return;
       const previous = stage.rail.children[sel];
       if (previous) {
         previous.classList.remove('selected');
@@ -1432,13 +1618,15 @@
       }
       sel = next;
       const tile = stage.rail.children[sel];
-      if (tile && games[sel]) {
+      if (tile && sel < total()) {
         tile.classList.add('selected');
         tile.setAttribute('aria-selected', 'true');
         tile.tabIndex = 0;
         if (doc.activeElement === previous) tile.focus({ preventScroll: true });
       } else if (tile) tile.tabIndex = 0;
-      stage.select(games[sel]);
+      const folder = folderAt(sel);
+      if (folder) showFolder(folder);
+      else { node.classList.remove('ps5-folder-mode'); stage.select(games[sel]); }
       position(rebuild, restore);
     };
     const build = () => {
@@ -1454,15 +1642,33 @@
       library.addEventListener('click', () => Library.open());
       rail.before(strip);
       strip.append(rail, library);
+      folderView = h('div', 'ps5-folder-view', `
+        <div class="ps5-folder-head"><span class="ps5-folder-kicker"></span><h1 class="ps5-folder-title"></h1><div class="ps5-folder-sub"></div></div>
+        <div class="ps5-home-actions"><button class="ps5-btn-play ps5-folder-open" type="button" data-act="open-folder"></button></div>
+        <div class="ps5-folder-games"></div>`);
+      (node.querySelector('.ps5-overview') || rail).after(folderView);
+      folderView.addEventListener('click', e => {
+        const c = folders.find(f => f.id === folderView.dataset.folder);
+        if (!c) return;
+        const play = e.target.closest('[data-play]');
+        if (play) { const a = appById(play.dataset.play) || c.apps.find(x => String(x.appid) === play.dataset.play); if (a) { Sfx.play('confirm'); runAction(a, playState(a)); } return; }
+        const mini = e.target.closest('.ps5-folder-mini');
+        if (mini) { Sfx.play('confirm'); Details.open(Number(mini.dataset.app)); return; }
+        if (e.target.closest('.ps5-folder-open')) openFolder(c);
+      });
       resize = new ResizeObserver(sizeScreen);
       rail.addEventListener('click', e => {
         const tile = e.target.closest('.ps5-tile');
         if (!tile) return;
+        level = 0;
+        if (Number(tile.dataset.i) !== sel) Sfx.play('select');
         select(Number(tile.dataset.i));
       });
       rail.addEventListener('dblclick', e => {
         const tile = e.target.closest('.ps5-tile[data-app]');
         if (tile) Details.open(Number(tile.dataset.app));
+        const f = e.target.closest('.ps5-tile[data-folder]');
+        if (f) openFolder(folders.find(c => c.id === f.dataset.folder));
       });
       rail.addEventListener('contextmenu', e => {
         const tile = e.target.closest('.ps5-tile[data-app]');
@@ -1486,11 +1692,16 @@
       const library = rail.nextElementSibling;
       library.title = T().library;
       library.setAttribute('aria-label', library.title);
-      rail.innerHTML = games.map((a, i) => coverButton(a, i)).join('');
+      rail.innerHTML = games.map((a, i) => coverButton(a, i)).join('') + folders.map((c, k) => folderTile(c, games.length + k)).join('');
       games.forEach((a, i) => {
         const tile = rail.children[i];
         tile.tabIndex = -1;
         Cover.load(tile, a, wide);
+      });
+      folders.forEach((c, k) => {
+        const tile = rail.children[games.length + k];
+        tile.tabIndex = -1;
+        paintFolderTile(tile, c);
       });
     };
     const unmount = () => {
@@ -1528,14 +1739,17 @@
         checked = Date.now();
         const picked = pick();
         const wide = cssVar('--ps5-home-icons') === 'wide';
-        const sig = picked.map(a => artVersion(a) + a.display_name).join('|') + '|' + currentLang + '|' + wide;
+        const pickedFolders = cssVar('--ps5-home-folders') === 'off' ? [] : collectionsList();
+        const sig = picked.map(a => artVersion(a) + a.display_name).join('|') + '|' + currentLang + '|' + wide + '|' + collectionSig(pickedFolders);
         if (sig !== signature) {
-          const keep = games[sel]?.appid;
+          const keepGame = games[sel]?.appid, keepFolder = folderAt(sel)?.id;
           signature = sig;
           node.lang = currentLang;
           games = picked;
+          folders = pickedFolders;
           renderRail(wide);
-          const i = games.findIndex(a => a.appid === keep);
+          let i = keepFolder ? games.length + folders.findIndex(c => c.id === keepFolder) : games.findIndex(a => a.appid === keepGame);
+          if (keepFolder && i < games.length) i = -1;
           select(i < 0 ? 0 : i, true, attach && restore && i === sel);
           return true;
         }
@@ -1546,15 +1760,58 @@
     };
     const key = e => {
       if (!active || !node.isConnected || e.altKey || e.ctrlKey || e.metaKey || inTextField() || CC.isOpen() ||
-          GameMenu.isOpen() || Library.isOpen() || doc.getElementById('ps5-about')) return false;
+          GameMenu.isOpen() || Library.isOpen() || Collections.isOpen() || doc.getElementById('ps5-about')) return false;
       const focus = doc.activeElement;
       if (focus?.closest('.LeftListSizableContainer, .uht8-6ZJUF0-, [role="menu"], [role="dialog"], select')) return false;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        select(sel + (e.key === 'ArrowRight' ? 1 : -1));
+      // v1.13.0: vertical levels — 0 the rail, 1 the main actions (Play / Open folder…), 2 the cards
+      // below (stats, achievements, or a folder's game previews). ↓ goes down, ↑ / Esc come back up.
+      const view = node.classList.contains('ps5-folder-mode') ? folderView : node.querySelector('.ps5-overview');
+      const visible = el => el && !el.hidden && el.getClientRects().length;
+      const rows = [
+        [...view.querySelectorAll('.ps5-home-actions > button')].filter(visible),
+        [...view.querySelectorAll(node.classList.contains('ps5-folder-mode') ? '.ps5-folder-mini' : '.ps5-home-cards > *, .ps5-featured > .ps5-achievements')].filter(visible),
+      ];
+      const mark = el => {
+        node.querySelectorAll('.ps5-subfocus').forEach(n => n.classList.remove('ps5-subfocus'));
+        if (el) { el.classList.add('ps5-subfocus'); el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest', behavior: behavior() }); }
+      };
+      const toLevel = (l, idx = 0) => {
+        level = l;
+        if (!l) { mark(null); stage.rail.children[sel]?.focus({ preventScroll: true }); return; }
+        const row = rows[l - 1];
+        mark(row[Math.max(0, Math.min(idx, row.length - 1))]);
+      };
+      if (level && !focus?.closest?.('.ps5-subfocus')) level = 0;   // the mouse moved focus elsewhere
+      if (e.key === 'ArrowDown') {
+        const next = level === 0 ? (rows[0].length ? 1 : rows[1].length ? 2 : 0) : level === 1 && rows[1].length ? 2 : level;
+        if (next !== level) { Sfx.play('move'); toLevel(next); }
         return true;
       }
-      if (e.key === 'Enter' && games[sel] && (focus === doc.body || focus === node || focus.closest('.ps5-tile[data-app]'))) {
+      if (e.key === 'ArrowUp' || (e.key === 'Escape' && level)) {
+        if (!level) return false;
+        Sfx.play(e.key === 'Escape' ? 'back' : 'move');
+        toLevel(level === 2 && rows[0].length ? 1 : 0);
+        return true;
+      }
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && level) {
+        const row = rows[level - 1], i = row.indexOf(focus.closest('.ps5-subfocus'));
+        const j = Math.max(0, Math.min(row.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+        if (j !== i) { Sfx.play('move'); mark(row[j]); }
+        return true;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const to = sel + (e.key === 'ArrowRight' ? 1 : -1);
+        if (to >= 0 && to < total()) Sfx.play('select');
+        select(to);
+        return true;
+      }
+      if (e.key === 'Enter' && level === 2 && focus?.classList?.contains('ps5-folder-mini')) { focus.click(); return true; }
+      if (e.key === 'Enter' && (focus === doc.body || focus === node || focus.closest('.ps5-tile[data-app], .ps5-tile[data-folder]'))) {
+        const folder = folderAt(sel);
+        if (folder) { openFolder(folder); return true; }
+        if (!games[sel]) return false;
         const a = appById(games[sel].appid) || games[sel];
+        Sfx.play('confirm');
         runAction(a, playState(a));
         return true;
       }
@@ -1568,6 +1825,7 @@
 
   const Library = (() => {
     let node = null, open = false, tab = 'installed', sort = 'recent', query = '', showShortcuts = true, showHidden = false;
+    let collection = null;   // v1.13.0: { id, name, apps, dynamic } — the grid shows one collection
     let list = [], shown = 0, io = null;
     const PAGE = 60;
     try {
@@ -1587,6 +1845,8 @@
             <button data-tab="all" role="tab"></button>
             <button data-tab="recent" role="tab"></button>
           </div>
+          <button class="ps5-chip ps5-lib-colback" data-act="collections" type="button" hidden></button>
+          <button class="ps5-chip ps5-lib-steamview" data-act="steam-view" type="button" hidden></button>
           <button class="ps5-btn-round ps5-lib-close" data-act="close">${icon('cross')}</button>
         </div>
         <div class="ps5-lib-tools">
@@ -1610,7 +1870,9 @@
           else showHidden = !showHidden;
           save(); refresh(); return;
         }
-        if (e.target.closest('[data-act="close"]')) { close(); return; }
+        if (e.target.closest('[data-act="close"]')) { Sfx.play('back'); close(); return; }
+        if (e.target.closest('[data-act="collections"]')) { Sfx.play('back'); close(); Collections.open(true); return; }
+        if (e.target.closest('[data-act="steam-view"]')) { const id = collection?.id; Sfx.play('back'); close(); Collections.steamView(id); return; }
         const play = e.target.closest('.ps5-gcard-play');
         if (play) {
           const app = appById(play.dataset.app);
@@ -1641,7 +1903,11 @@
 
     const labels = () => {
       const t = T();
-      node.querySelector('.ps5-lib-title').textContent = t.library;
+      node.querySelector('.ps5-lib-title').textContent = collection ? collection.name : t.library;
+      node.classList.toggle('ps5-lib-collection', !!collection);
+      const back = node.querySelector('[data-act="collections"]'), steam = node.querySelector('[data-act="steam-view"]');
+      if (back) { back.textContent = t.collections; back.hidden = !collection; }
+      if (steam) { steam.textContent = t.steamView; steam.hidden = !collection; }
       const tabs = { installed: t.tabInstalled, all: t.tabAll, recent: t.tabRecent };
       node.querySelectorAll('[data-tab]').forEach(b => {
         b.textContent = tabs[b.dataset.tab];
@@ -1661,6 +1927,16 @@
 
     const compute = () => {
       const o = S();
+      if (collection) {
+        const ids = new Set(collection.apps.map(a => a.appid));
+        const fresh = collectionsList().find(c => c.id === collection.id);
+        if (fresh) { collection = fresh; ids.clear(); fresh.apps.forEach(a => ids.add(a.appid)); }
+        let l = allGames().filter(a => ids.has(a.appid) && (!query || String(a.display_name || '').toLowerCase().includes(query)));
+        const by = { name: (a, b) => String(a.sort_as || a.display_name).localeCompare(String(b.sort_as || b.display_name)),
+          playtime: (a, b) => (b.minutes_playtime_forever || 0) - (a.minutes_playtime_forever || 0),
+          size: (a, b) => sizeOnDisk(b) - sizeOnDisk(a) }[sort] || ((a, b) => (b.rt_last_time_played || 0) - (a.rt_last_time_played || 0));
+        return l.slice().sort(by);
+      }
       let l = allGames().filter(a => {
         const hidden = isHidden(o, a.appid);
         if (showHidden ? !hidden : hidden) return false;
@@ -1726,6 +2002,7 @@
     const openFn = (opts = {}) => {
       if (!S()) return;
       CC.close();
+      collection = opts.collection || null;
       if (!node) build();
       placeBelowTitleBar();
       if (!open) WebView.hold();
@@ -1741,6 +2018,7 @@
     const close = () => {
       if (!open) return;
       open = false;
+      collection = null;
       node.classList.remove('open');
       root.classList.remove('ps5-library-open');
       WebView.release();
@@ -1749,7 +2027,103 @@
       Shell.soon();
     };
     onCleanup(() => { if (io) io.disconnect(); if (open) WebView.release(); if (node) node.remove(); root.classList.remove('ps5-library-open'); });
-    return { open: openFn, close, toggle: () => (open ? close() : openFn()), isOpen: () => open };
+    return { open: openFn, close, toggle: () => (open ? close() : openFn()), isOpen: () => open, get collection() { return collection; } };
+  })();
+
+  /* ───────────────────────── v1.13.0: Collections page (folders 2×2) ─────────────────────────
+     Opens over Steam's own /library/collections page (and /library/collection/<id>), which stays
+     underneath with all its tools: "Steam view" closes ours for that visit; the "Collections page"
+     option turns the takeover off for good. Folders open in the PS5 Game Library grid. */
+  const Collections = (() => {
+    let node = null, open = false, filter = 'all', dismissed = '', autoFor = '';
+    const build = () => {
+      node = h('div', '', `
+        <div class="ps5-lib-head">
+          <h2 class="ps5-lib-title"></h2>
+          <div class="ps5-lib-tabs" role="tablist">
+            <button data-cfilter="all" role="tab"></button><button data-cfilter="nonempty" role="tab"></button><button data-cfilter="10" role="tab"></button>
+          </div>
+          <button class="ps5-chip" data-act="steam-view" type="button"></button>
+          <button class="ps5-btn-round ps5-lib-close" data-act="close" type="button">${icon('cross')}</button>
+        </div>
+        <div class="ps5-lib-scroll"><div class="ps5-col-grid" role="list"></div></div>`);
+      node.id = 'ps5-col-hub';
+      node.setAttribute('role', 'dialog');
+      node.tabIndex = -1;
+      node.addEventListener('click', e => {
+        const f = e.target.closest('[data-cfilter]');
+        if (f) { filter = f.dataset.cfilter; Sfx.play('move'); render(); return; }
+        if (e.target.closest('[data-act="close"]')) { Sfx.play('back'); close(); return; }
+        if (e.target.closest('[data-act="steam-view"]')) { Sfx.play('back'); steamView(); return; }
+        const tile = e.target.closest('[data-folder]');
+        if (tile) openFolder(collectionsList().find(c => c.id === tile.dataset.folder));
+      });
+      node.addEventListener('keydown', e => {
+        const tiles = [...node.querySelectorAll('.ps5-col-grid [data-folder]')];
+        const i = tiles.indexOf(doc.activeElement);
+        const cols = Math.max(1, Math.round(node.querySelector('.ps5-col-grid').clientWidth / ((tiles[0]?.offsetWidth || 200) + 18)));
+        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+        if (step && tiles.length) {
+          e.preventDefault(); e.stopPropagation();
+          const j = i < 0 ? 0 : Math.max(0, Math.min(tiles.length - 1, i + step));
+          if (j !== i) Sfx.play('move');
+          tiles[j].focus();
+        } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); Sfx.play('back'); close(); }
+      });
+      doc.body.appendChild(node);
+    };
+    const render = () => {
+      const t = T();
+      node.querySelector('.ps5-lib-title').textContent = t.collections;
+      node.querySelector('[data-act="steam-view"]').textContent = t.steamView;
+      const labels = { all: t.colAll, nonempty: t.colNonEmpty, 10: t.col10 };
+      node.querySelectorAll('[data-cfilter]').forEach(b => { b.textContent = labels[b.dataset.cfilter]; b.classList.toggle('on', b.dataset.cfilter === filter); });
+      const list = collectionsList().filter(c => filter === 'all' || (filter === 'nonempty' ? c.apps.length > 0 : c.apps.length >= 10));
+      const grid = node.querySelector('.ps5-col-grid');
+      grid.innerHTML = list.length ? list.map((c, i) => folderTile(c, i)).join('') : `<div class="ps5-lib-empty">${esc(t.empty)}</div>`;
+      grid.querySelectorAll('[data-folder]').forEach((tile, i) => { tile.tabIndex = 0; tile.setAttribute('role', 'listitem'); paintFolderTile(tile, list[i]); });
+      const first = list.find(c => c.apps.length)?.apps[0];
+      if (first) { const art = artFor(first); Bg.set('collections:' + first.appid, uniq([...art.hero, ...art.landscape].filter(u => typeof u === 'string'))); }
+    };
+    const openFn = (byUser = false) => {
+      if (!S()) return;
+      CC.close(); Library.close();
+      if (!node) build();
+      if (!open) WebView.hold();
+      open = true;
+      root.style.setProperty('--ps5-top', Math.round((doc.querySelector('.TitleBar') || { getBoundingClientRect: () => ({ bottom: 32 }) }).getBoundingClientRect().bottom) + 'px');
+      node.classList.add('open');
+      root.classList.add('ps5-library-open');
+      if (byUser) Sfx.play('open');
+      render();
+      setTimeout(() => (node.querySelector('.ps5-col-grid [data-folder]') || node).focus({ preventScroll: true }), 60);
+    };
+    const close = () => {
+      if (!open) return;
+      open = false;
+      node.classList.remove('open');
+      root.classList.remove('ps5-library-open');
+      WebView.release();
+      setTimeout(() => { if (!open && node) node.querySelector('.ps5-col-grid').innerHTML = ''; }, 400);
+      Shell.soon();
+    };
+    const openFolder = c => { if (!c) return; Sfx.play('open'); close(); Library.open({ collection: c }); };
+    // back to Steam's own collections UI for this visit (it is underneath, untouched)
+    const steamView = id => { dismissed = currentPath(); close(); if (id) dismissed = '/library/collection/' + id; };
+    // called on every Shell tick: take over Steam's collections pages unless dismissed / turned off
+    const route = path => {
+      if (cssVar('--ps5-collections') === 'steam') return;
+      const m = /^\/library\/collection\/([^/?#]+)/.exec(path || '');
+      const onHub = /^\/library\/collections\/?$/.test(path || '');
+      if (!m && !onHub) { dismissed = ''; autoFor = ''; return; }
+      if (path === dismissed || autoFor === path) return;
+      autoFor = path;
+      if (onHub) { if (!open) openFn(); return; }
+      const c = collectionsList().find(x => x.id === decodeURIComponent(m[1]));
+      if (c && Library.collection?.id !== c.id) { close(); Library.open({ collection: c }); }
+    };
+    onCleanup(() => { if (open) WebView.release(); if (node) node.remove(); });
+    return { open: openFn, close, isOpen: () => open, openFolder, steamView, route };
   })();
 
   /* ───────────────────────── Control Center ───────────────────────── */
@@ -2841,6 +3215,9 @@
       const listMode = cssVar('--ps5-home-sidebar');
       root.classList.toggle('ps5-hide-list', listMode !== 'show' && (onHome || (onApp && listMode !== 'home')));
       root.classList.toggle('ps5-on-web', WebView.onWebPage());
+      safe(() => Collections.route(path));
+      Particles.update();
+      safe(() => Pad.wake());
       root.classList.toggle('ps5-account-show', cssVar('--ps5-account') === 'show');
       root.classList.toggle('ps5-bb-steam', cssVar('--ps5-bottombar') === 'steam');
       BottomBar.update();
@@ -2948,7 +3325,48 @@
     },
   };
   root.classList.add('ps5-theme');
-  WebView.watchPanels(() => CC.isOpen() || GameMenu.isOpen() || Library.isOpen());
+  // v1.13.0: controller navigation (D-pad / left stick, A = confirm, B = back) through the same paths
+  // as the keyboard. Polls only while a pad is connected, Steam's window has focus and a PS5 screen
+  // that takes it is showing; a real key of the same direction within 150 ms wins (Steam Input
+  // already mapping the pad to keys), so nothing is pressed twice.
+  const Pad = (() => {
+    let timer = 0, held = {}, lastKey = {};
+    const KEYS = { 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight', 0: 'Enter', 1: 'Escape' };
+    const screens = () => Home.mounted || Collections.isOpen() || Library.isOpen();
+    const pads = () => safe(() => [...navigator.getGamepads()].filter(Boolean), []);
+    const send = key => {
+      if (performance.now() - (lastKey[key] || 0) < 150) return;
+      const target = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : window;
+      if (key === 'Enter' && doc.activeElement?.matches?.('button, [role="button"], [data-folder], .ps5-gcard')) { doc.activeElement.click(); return; }
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    };
+    const poll = () => {
+      timer = 0;
+      if (doc.hidden || !doc.hasFocus() || !screens()) return;
+      const now = performance.now();
+      for (const pad of pads()) {
+        const ax = pad.axes || [], b = pad.buttons || [];
+        const dirs = { ArrowLeft: b[14]?.pressed || ax[0] < -0.6, ArrowRight: b[15]?.pressed || ax[0] > 0.6,
+          ArrowUp: b[12]?.pressed || ax[1] < -0.6, ArrowDown: b[13]?.pressed || ax[1] > 0.6, Enter: b[0]?.pressed, Escape: b[1]?.pressed };
+        for (const [key, on] of Object.entries(dirs)) {
+          const h0 = held[key];
+          if (!on) { delete held[key]; continue; }
+          if (!h0) { held[key] = { t: now, n: 0 }; send(key); continue; }
+          const repeat = key.startsWith('Arrow') && now - h0.t > (h0.n ? 120 : 380);
+          if (repeat) { h0.t = now; h0.n++; send(key); }
+        }
+        break;   // the first connected pad drives the UI
+      }
+      timer = setTimeout(poll, 50);
+    };
+    const wake = () => { if (!timer && pads().length) timer = setTimeout(poll, 50); };
+    listen(window, 'gamepadconnected', wake);
+    listen(window, 'focus', wake);
+    listen(window, 'keydown', e => { if (e.isTrusted && KEYS[Object.keys(KEYS).find(k => KEYS[k] === e.key)]) lastKey[e.key] = performance.now(); }, true);
+    onCleanup(() => { clearTimeout(timer); timer = 0; });
+    return { wake };
+  })();
+  WebView.watchPanels(() => CC.isOpen() || GameMenu.isOpen() || Library.isOpen() || Collections.isOpen());
   // v1.13.0: a second click on the Library tab while already in the Library brings the page back
   // to the top, smoothly. Steam's own handling of the click is untouched (no preventDefault), the
   // selected game stays selected; from Store / Community the tab behaves as before.

@@ -42,7 +42,19 @@
     GetCachedLandscapeImageURL: a => `/assets/${a.appid}/header.jpg`,
     GetCachedVerticalCapsuleURL: a => `/assets/${a.appid}/library_600x900.jpg`,
   };
-  window.collectionStore = { BIsHidden: id => id === 110 };
+  window.collectionStore = {
+    BIsHidden: id => id === 110,
+    // user collections as Steam's collectionStore exposes them (allApps = app overviews)
+    get userCollections() {
+      const ov = ids => ids.map(id => byId.get(id)).filter(Boolean);
+      return [
+        { id: 'favorite', displayName: 'Favorites', allApps: ov([101, 102, 103, 105, 106]) },
+        { id: 'uc-shooters', displayName: 'Big Shooters', bIsDynamic: true, allApps: ov([102, 202, 302, 402, 502, 104, 204, 304, 404, 504, 106, 206]) },
+        { id: 'uc-empty', displayName: 'Someday', allApps: [] },
+        { id: 'hidden', displayName: 'Hidden', allApps: ov([110]) },
+      ];
+    },
+  };
   window.appDetailsStore = { GetAppDetails: () => ({}), RequestAppDetails: () => Promise.resolve() };
   window.appAchievementProgressCache = { m_achievementProgress: { mapCache: new Map([[101, { unlocked: 34, total: 50, percentage: 68 }], [103, { unlocked: 12, total: 40 }]]) } };
   window.MainWindowBrowserManager = { m_URL: 'https://store.steampowered.com/app/101/Starfall_Odyssey/', m_browser: { SetVisible: v => calls.push(['SetVisible', v]), Reload: () => calls.push(['Reload']) } };
