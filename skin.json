@@ -535,6 +535,34 @@
         }
       }
     },
+    "Window buttons": {
+      "description": "Style of the minimize, maximize and close buttons. MacTahoe: the coloured round buttons from the MacTahoe GTK theme.",
+      "tab": "Bars",
+      "section": "Top bar",
+      "default": "PS5 default",
+      "values": {
+        "PS5 default": {},
+        "MacTahoe": {
+          "TargetCss": {
+            "affects": [
+              "^(Steam|SP Desktop)(_uid[0-9]+)?$",
+              ".DesktopUI",
+              "ModalDialogBody",
+              ".friendsui-container",
+              "ContextMenuPopupBody",
+              "Menu$",
+              "Supernav$",
+              "DesktopToastContainer",
+              "^notificationtoasts_",
+              ".ModalDialogPopup",
+              ".FullModalOverlay",
+              "^(تسجيل الدخول إلى Steam|Iniciar a sessão no Steam|Вписване в Steam|Přihlášení do služby Steam|Log på Steam|Aanmelden bij Steam|Sign in to Steam|Kirjaudu Steamiin|Se connecter à Steam|Bei Steam anmelden|Σύνδεση στο Steam|Bejelentkezés a Steambe|Login ke Steam|Accedi a Steam|Steamにサインイン|Steam 로그인|Iniciar sesión en Steam|Daftar masuk ke Steam|Logg inn på Steam|Zaloguj się do Steam|Iniciar sessão no Steam|Conectează-te la Steam|Войти в Steam|登录 Steam|登录蒸汽平台|Logga in på Steam|登入 Steam|เข้าสู่ระบบ Steam|Steam'e Giriş Yap|Вхід до Steam|Đăng nhập vào Steam)$"
+            ],
+            "src": "css/options/buttons-mactahoe.css"
+          }
+        }
+      }
+    },
     "Bottom bar": {
       "description": "Add a Game, Downloads (with live progress) and Friends & Chat as compact PS5 capsules, or Steam's own look.",
       "tab": "Bars",

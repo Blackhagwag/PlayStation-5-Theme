@@ -1,0 +1,96 @@
+/* MacTahoe GTK window buttons (dark variant)
+   Artwork from vinceliuice/MacTahoe-gtk-theme, src/assets/gtk/windows-assets/windows-assets.svg
+   MIT License, Copyright (c) 2021 WhiteSur Developers */
+:root {
+    --mt-close: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22293 -242.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28294,-241.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23e9524a;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-close-hover: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22293 -216.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28294,-215.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23e9524a;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new%22 d=%22m 9.1715729,1037.5338 c -0.3917372,0.3917 -0.3917372,1.0224 0,1.4142 l 1.4142131,1.4142 -1.4142131,1.4142 c -0.3917372,0.3918 -0.3917372,1.0225 0,1.4142 0.3917371,0.3918 1.0224761,0.3918 1.4142131,0 L 12,1041.7764 l 1.414214,1.4142 c 0.391737,0.3918 1.022476,0.3918 1.414213,0 0.391737,-0.3917 0.391737,-1.0224 0,-1.4142 l -1.414213,-1.4142 1.414213,-1.4142 c 0.391737,-0.3918 0.391737,-1.0225 0,-1.4142 -0.391737,-0.3918 -1.022476,-0.3918 -1.414213,0 L 12,1038.948 l -1.414214,-1.4142 c -0.391737,-0.3918 -1.022476,-0.3918 -1.4142131,0 z%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-close-active: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22293 -190.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28294,-189.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23e9524a;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new%22 d=%22m 9.1715729,1037.5338 c -0.3917372,0.3917 -0.3917372,1.0224 0,1.4142 l 1.4142131,1.4142 -1.4142131,1.4142 c -0.3917372,0.3918 -0.3917372,1.0225 0,1.4142 0.3917371,0.3918 1.0224761,0.3918 1.4142131,0 L 12,1041.7764 l 1.414214,1.4142 c 0.391737,0.3918 1.022476,0.3918 1.414213,0 0.391737,-0.3917 0.391737,-1.0224 0,-1.4142 l -1.414213,-1.4142 1.414213,-1.4142 c 0.391737,-0.3918 0.391737,-1.0225 0,-1.4142 -0.391737,-0.3918 -1.022476,-0.3918 -1.414213,0 L 12,1038.948 l -1.414214,-1.4142 c -0.391737,-0.3918 -1.022476,-0.3918 -1.4142131,0 z%22/%3E%0A          %3Cpath d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22 style=%22opacity:0.2;fill:%23000000;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-minimize: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22253 -242.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28254,-241.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23f1ae1b;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-minimize-hover: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22253 -216.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28254,-215.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23f1ae1b;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Crect style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 width=%228%22 height=%222%22 x=%228%22 y=%221039.36%22 ry=%221%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-minimize-active: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22253 -190.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28254,-189.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%23f1ae1b;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Crect style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 width=%228%22 height=%222%22 x=%228%22 y=%221039.36%22 ry=%221%22/%3E%0A          %3Cpath d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22 style=%22opacity:0.2;fill:%23000000;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-maximize: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22273 -242.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28274,-241.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-maximize-hover: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22273 -216.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28274,-215.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 d=%22M 10.414063,1037.3622 15,1041.9481 v -3.5859 c 0,-0.4155 -0.5845,-1 -1,-1 z M 9,1038.7763 v 3.5859 c 0,0.4155 0.5845,1 1,1 h 3.585938 z%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-maximize-active: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22273 -190.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28274,-189.63782%29%22 style=%22enable-background:new%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 d=%22M 10.414063,1037.3622 15,1041.9481 v -3.5859 c 0,-0.4155 -0.5845,-1 -1,-1 z M 9,1038.7763 v 3.5859 c 0,0.4155 0.5845,1 1,1 h 3.585938 z%22/%3E%0A          %3Cpath d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22 style=%22opacity:0.2;fill:%23000000;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-restore: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22313 -242.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg style=%22enable-background:new%22 transform=%22translate%28314,-241.63782%29%22%3E%0A        %3Cg transform=%22translate%28-4.9999997,-1033.3622%29%22%3E%0A          %3Cpath d=%22m 12.000061,1047.3622 c 3.865929,0 6.999939,-3.134 6.999939,-7 0,-3.866 -3.13401,-7 -6.999939,-7 -3.8660427,0 -7.0000616,3.134 -7.0000616,7 0,3.866 3.1340189,7 7.0000616,7%22 style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-restore-hover: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22313 -216.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28-5.22207,8.7802826%29%22%3E%0A        %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 326.22213,-210.4181 c 3.86593,0 6.99994,-3.134 6.99994,-7 0,-3.866 -3.13401,-7 -6.99994,-7 -3.86604,0 -7.00006,3.134 -7.00006,7 0,3.866 3.13402,7 7.00006,7%22/%3E%0A        %3Cg transform=%22translate%280.00779,0.077375%29%22%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 d=%22m 326.21372,-222.08576 v 3.5859 c 0,0.4155 0.5845,1 1,1 h 3.58594 z%22/%3E%0A          %3Cpath d=%22m 326.21484,-212.90509 v -3.5859 c 0,-0.4155 -0.5845,-1 -1,-1 h -3.58594 z%22 style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22/%3E%0A        %3C/g%3E%0A      %3C/g%3E%3C/svg%3E");
+    --mt-restore-active: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22313 -190.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28-5.22207,8.7802826%29%22%3E%0A        %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 326.22213,-184.4181 c 3.86593,0 6.99994,-3.134 6.99994,-7 0,-3.866 -3.13401,-7 -6.99994,-7 -3.86604,0 -7.00006,3.134 -7.00006,7 0,3.866 3.13402,7 7.00006,7%22/%3E%0A        %3Cg transform=%22translate%280.00779,26.077325%29%22%3E%0A          %3Cpath d=%22m 326.21372,-222.08576 v 3.5859 c 0,0.4155 0.5845,1 1,1 h 3.58594 z%22 style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 d=%22m 326.21484,-212.90509 v -3.5859 c 0,-0.4155 -0.5845,-1 -1,-1 h -3.58594 z%22/%3E%0A        %3C/g%3E%0A        %3Cpath d=%22m 326.22213,-184.4181 c 3.86593,0 6.99994,-3.134 6.99994,-7 0,-3.866 -3.13401,-7 -6.99994,-7 -3.86604,0 -7.00006,3.134 -7.00006,7 0,3.866 3.13402,7 7.00006,7%22 style=%22opacity:0.2;fill:%23000000;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A      %3C/g%3E%3C/svg%3E");
+}
+
+html:root .title-bar-actions .title-area-icon:is(.closeButton, .minimizeButton, .maximizeButton, .restoreButton) {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  margin: 0 4px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background-color: transparent !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 16px 16px !important;
+  opacity: 1 !important;
+  -webkit-app-region: no-drag;
+}
+/* hide Steam's own glyphs and the PS5 hover square */
+html:root .title-bar-actions .title-area-icon:is(.closeButton, .minimizeButton, .maximizeButton, .restoreButton) > * {
+  visibility: hidden !important;
+}
+
+html:root .title-bar-actions .title-area-icon.closeButton
+{
+    background-image: var(--mt-close) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.closeButton:hover
+{
+    background-image: var(--mt-close-hover) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.closeButton:active
+{
+    background-image: var(--mt-close-active) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.minimizeButton
+{
+    background-image: var(--mt-minimize) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.minimizeButton:hover
+{
+    background-image: var(--mt-minimize-hover) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.minimizeButton:active
+{
+    background-image: var(--mt-minimize-active) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.maximizeButton
+{
+    background-image: var(--mt-maximize) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.maximizeButton:hover
+{
+    background-image: var(--mt-maximize-hover) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.maximizeButton:active
+{
+    background-image: var(--mt-maximize-active) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.restoreButton
+{
+    background-image: var(--mt-restore) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.restoreButton:hover
+{
+    background-image: var(--mt-restore-hover) !important;
+}
+
+html:root .title-bar-actions .title-area-icon.restoreButton:active
+{
+    background-image: var(--mt-restore-active) !important;
+}
