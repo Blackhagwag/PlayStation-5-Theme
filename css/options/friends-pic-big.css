@@ -1,0 +1,7 @@
+/* "Friend picture size: Big" — avatars in the friends list window (pinned friends and list rows) */
+:is(.MillenniumWindow_FriendsList, .ps5-fl) { --ps5-fl-pin: 58px; }
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .friendlistListContainer .friend .avatarHolder,
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .friendlistListContainer .friend .avatarHolder img.avatar {
+  width: 44px !important; height: 44px !important; min-width: 44px !important;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .friendlistListContainer .friend:not(.ingame[data-ps5-art]) { min-height: 58px !important; }

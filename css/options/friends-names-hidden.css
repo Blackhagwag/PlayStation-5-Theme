@@ -1,0 +1,7 @@
+/* "Friend names: Hidden" — names go in the friends list window (pinned friends and list rows);
+   avatars, status dots, what they play, game cards and Steam's hover card with the name stay.
+   js/friends.js copies each name into the row's title for a plain tooltip as well. */
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .labelHolder,
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .friendlistListContainer .friend .statusAndName .playerName,
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .friendlistListContainer .friend .playerNicknameBracket { display: none !important; }
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .currentUserContainer .playerName { display: block !important; }

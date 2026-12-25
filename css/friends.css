@@ -515,7 +515,52 @@ body.fullheight #popup_target.popup_chat_frame {
 
 /* --- favourites strip (quick access) --- */
 :is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends { padding: 6px 10px !important; }
-:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend { min-height: 0 !important; padding: 4px !important; }
+/* v1.13.0: pinned friends (the drag-and-drop strip at the top). The list's row rule (a
+   horizontal avatar + name row with 10 px sides and a 48 px minimum height) also reached these
+   narrow vertical cells and squeezed the avatars to a fraction of their size. A pin is a column:
+   the avatar (size from the "Friend picture size" option), the name under it. */
+:is(.MillenniumWindow_FriendsList, .ps5-fl) {
+  --ps5-fl-pin: 44px;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  gap: 4px !important;
+  width: auto !important;
+  min-width: calc(var(--ps5-fl-pin) + 12px) !important;
+  max-width: calc(var(--ps5-fl-pin) + 28px) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 6px 4px !important;
+  border-radius: 14px !important;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend:hover { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important; }
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .avatarHolder,
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .avatarHolder img.avatar,
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .avatarHolder .avatar {
+  width: var(--ps5-fl-pin) !important;
+  height: var(--ps5-fl-pin) !important;
+  min-width: var(--ps5-fl-pin) !important;
+  flex: none !important;
+  margin: 0 !important;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .labelHolder {
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  text-align: center !important;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .playerName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend .richPresenceContainer { display: none !important; }
 :is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends.emptyQuickAccess,
 :is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriendsMessage {
   border-radius: var(--ps5-r) !important;

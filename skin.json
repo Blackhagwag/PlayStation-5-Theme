@@ -597,6 +597,48 @@
         }
       }
     },
+    "Friend picture size": {
+      "description": "Avatars in the friends list window: pinned friends at the top and the list rows.",
+      "tab": "Friends",
+      "section": "Friends & Chat",
+      "default": "Normal",
+      "values": {
+        "Small": {
+          "TargetCss": {
+            "affects": [
+              ".friendsui-container"
+            ],
+            "src": "css/options/friends-pic-small.css"
+          }
+        },
+        "Normal": {},
+        "Big": {
+          "TargetCss": {
+            "affects": [
+              ".friendsui-container"
+            ],
+            "src": "css/options/friends-pic-big.css"
+          }
+        }
+      }
+    },
+    "Friend names": {
+      "description": "Friends' names in the friends list window. Hidden keeps the avatars, status, what they play and Steam's hover card with the name.",
+      "tab": "Friends",
+      "section": "Friends & Chat",
+      "default": "Show",
+      "values": {
+        "Show": {},
+        "Hidden": {
+          "TargetCss": {
+            "affects": [
+              ".friendsui-container"
+            ],
+            "src": "css/options/friends-names-hidden.css"
+          }
+        }
+      }
+    },
     "Store and Community": {
       "description": "PS5 design for the Store (home, game pages with the PS Store header, search, wishlist grid), Workshop, discussions and the rest of the Community. User profiles always stay as Steam draws them. Steam default leaves every web page untouched.",
       "tab": "Store & Web",

@@ -420,6 +420,17 @@ try {
   await fp.waitForTimeout(50);
   const wb = await fp.locator('#wclose').evaluate(n => [getComputedStyle(n).width, getComputedStyle(n).height, getComputedStyle(n).backgroundImage.slice(0, 30), getComputedStyle(n.firstElementChild).visibility]);
   check('option «Window buttons → MacTahoe» (PR #8): round artwork, Steam\'s glyph hidden, click area unchanged', /svg/.test(wb[2]) && wb[3] === 'hidden' && wb[0] === wb0[0] && wb[1] === wb0[1], `${wb0.join('x')} → ${wb.slice(0, 2).join('x')}`);
+  const pin = await fp.locator('#pin1').evaluate(n => { const a = n.querySelector('.avatarHolder').getBoundingClientRect(), l = n.querySelector('.playerName').getBoundingClientRect(); return [Math.round(a.width), Math.round(a.height), l.top >= a.bottom - 1, getComputedStyle(n.querySelector('.playerName')).display]; });
+  check('friends (MarS): pinned friends — full-size avatar (44 px), name under it', pin[0] === 44 && pin[1] === 44 && pin[2] && pin[3] !== 'none', pin.join(' '));
+  await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-pic-big.css') });
+  await fp.waitForTimeout(50);
+  const big = await fp.evaluate(() => [Math.round(document.querySelector('#pin1 .avatarHolder').getBoundingClientRect().width), Math.round(document.querySelector('#fr-on .avatarHolder').getBoundingClientRect().width)]);
+  check('option «Friend picture size → Big»: pinned 58 px, list rows 44 px', big[0] === 58 && big[1] === 44, big.join(' '));
+  await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-names-hidden.css') });
+  await fp.waitForTimeout(50);
+  const hid = await fp.evaluate(() => [getComputedStyle(document.querySelector('#fr-on .playerName')).display, getComputedStyle(document.querySelector('#fr-on .richPresenceLabel')).display, document.querySelector('#fr-on').title, getComputedStyle(document.querySelector('#pin1 .labelHolder')).display, getComputedStyle(document.querySelector('.currentUserContainer .playerName')).display, getComputedStyle(document.querySelector('#fr-on .avatarHolder'), '::after').backgroundColor]);
+  check('option «Friend names → Hidden»: names gone, status / game line, tooltip, own name and status dot kept', hid[0] === 'none' && hid[1] !== 'none' && hid[2] === 'Nova' && hid[3] === 'none' && hid[4] !== 'none' && hid[5] === 'rgb(45, 155, 255)', hid.join(' | '));
+  await fp.evaluate(() => [...document.querySelectorAll('style')].filter(st => /friends-pic-big|Friend names|Friend picture/.test(st.textContent)).forEach(st => st.remove()));
   await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-faces.css') });
   await fp.waitForTimeout(100);
   const face = await fp.locator('.offlineFriends .friend').evaluate(n => [getComputedStyle(n).width, getComputedStyle(n).borderTopLeftRadius, getComputedStyle(n.querySelector('.labelHolder')).display, n.dataset.ps5Name]);
