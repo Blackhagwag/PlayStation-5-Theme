@@ -1424,7 +1424,7 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
   outline: none;
 }
 .ps5-col-grid .ps5-folder .ps5-sleeve { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; }
-.ps5-col-grid .ps5-folder .ps5-tile-name { position: static; opacity: 1; transform: none; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps5-col-grid .ps5-folder .ps5-tile-name { display: block; position: static; width: auto; max-width: 100%; height: auto; padding: 0; line-height: 1.3; opacity: 1; transform: none; animation: none; font-size: 14px; font-weight: 600; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ps5-col-grid .ps5-folder:hover .ps5-sleeve,
 .ps5-col-grid .ps5-folder:focus-visible .ps5-sleeve,
 .ps5-col-grid .ps5-folder:focus .ps5-sleeve { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 2px #fff, 0 0 26px 4px var(--ps5-accent-glow); }

@@ -124,6 +124,7 @@ try {
   const hub = async () => page.evaluate(() => document.querySelectorAll('#ps5-col-hub .ps5-col-grid [data-folder]').length);
   const h3 = await hub(); await page.click('[data-cfilter="nonempty"]'); const h2 = await hub(); await page.click('[data-cfilter="10"]'); const h1 = await hub();
   check('Collections page: folders, filters All / Non-empty / 10+', h3 === 3 && h2 === 2 && h1 === 1, [h3, h2, h1].join(' '));
+  check('Collections page: folder names shown under the folders', await page.evaluate(() => { const n = document.querySelector('#ps5-col-hub .ps5-folder .ps5-tile-name'); return !!n && getComputedStyle(n).display !== 'none' && n.getBoundingClientRect().height > 8; }));
   if (SHOTS) await shot('preview-collections.jpg');
   await page.click('[data-cfilter="all"]');
   await page.locator('#ps5-col-hub [data-folder="favorite"]').focus();
