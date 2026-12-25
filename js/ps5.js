@@ -2949,6 +2949,18 @@
   };
   root.classList.add('ps5-theme');
   WebView.watchPanels(() => CC.isOpen() || GameMenu.isOpen() || Library.isOpen());
+  // v1.13.0: a second click on the Library tab while already in the Library brings the page back
+  // to the top, smoothly. Steam's own handling of the click is untouched (no preventDefault), the
+  // selected game stays selected; from Store / Community the tab behaves as before.
+  listen(doc, 'click', e => {
+    const tab = e.target.closest?.('.SuperNav .SuperNavMenu');
+    if (!tab || !tab.classList.contains('Selected') || !/^\/library/.test(currentPath()) || WebView.onWebPage()) return;
+    const menus = [...tab.parentElement.querySelectorAll(':scope > .SuperNavMenu')];
+    if (menus.indexOf(tab) !== 1 && !/library|библиот/i.test(tab.textContent || '')) return;
+    const scrollers = [...doc.querySelectorAll('.MainPanel *, #ps5-home, #ps5-hub')].filter(n => n.scrollTop > 0 && n.scrollHeight > n.clientHeight + 4 && getComputedStyle(n).overflowY !== 'visible');
+    const smooth = cssVar('--ps5-motion') === 'reduced' ? 'auto' : 'smooth';
+    scrollers.forEach(n => n.scrollTo({ top: 0, behavior: smooth }));
+  }, true);
   if (doc.body) Shell.start();
   else listen(doc, 'DOMContentLoaded', () => Shell.start(), { once: true });
 })();

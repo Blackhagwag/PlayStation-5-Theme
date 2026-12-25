@@ -76,6 +76,17 @@ try {
     return document.querySelectorAll('#ps5-home').length;
   });
   check('v1.13.0: back with a mouse side button — duplicated Home removed, one live copy kept', dup === 1, String(dup));
+  const top = await page.evaluate(async () => {
+    const host = document.querySelector('.MainPanel') || document.body;
+    const box = document.createElement('div'); box.id = 'ps5-test-scroll'; box.style.cssText = 'height:120px;overflow-y:auto';
+    box.innerHTML = '<div style="height:2000px"></div>'; host.appendChild(box); box.scrollTop = 600;
+    const sel = document.querySelector('#ps5-home .ps5-tile.selected')?.title;
+    document.querySelector('.SuperNav .SuperNavMenu.Selected .MenuButton').click();
+    await new Promise(r => setTimeout(r, 900));
+    const res = [box.scrollTop, document.querySelector('#ps5-home .ps5-tile.selected')?.title === sel];
+    box.remove(); return res;
+  });
+  check('v1.13.0: second click on Library scrolls back to the top, selection kept', top[0] === 0 && top[1], top.join(' '));
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 
