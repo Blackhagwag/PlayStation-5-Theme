@@ -290,7 +290,11 @@
   /* ───────────────────────── library data ───────────────────────── */
 
   const SHORTCUT = 1073741824;
-  const isGame = a => a && (a.app_type === 1 || a.app_type === SHORTCUT);
+  // v1.13.0: demos (app type 8) are games too — they got Steam's own page instead of the PS5 hub
+  const DEMO = 8;
+  const isGame = a => a && (a.app_type === 1 || a.app_type === DEMO || a.app_type === SHORTCUT);
+  // a demo without its own artwork borrows the full game's (actions still use the demo's AppID)
+  const parentOf = a => a && a.app_type === DEMO ? Number(a.optional_parent_app_id || a.parent_appid || a.m_unParentAppID || 0) || 0 : 0;
   const isInstalled = a => {
     try {
       if (a.per_client_data && [...a.per_client_data].some(c => c && c.installed)) return true;
@@ -491,7 +495,12 @@
     const custom = fn => listFrom(o, fn, app);
     const details = store('appDetailsStore');
     const hero = !coverOnly && safe(() => details.GetHeroImage(app));
-    return {
+    const parent = parentOf(app);
+    const fromParent = kind => parent ? (kind === 'portrait' ? [`/assets/${parent}/library_600x900.jpg`, `${CDN(parent)}/library_600x900.jpg`]
+      : kind === 'landscape' ? [`/assets/${parent}/header.jpg`, `${CDN(parent)}/header.jpg`]
+      : kind === 'hero' ? [`/assets/${parent}/library_hero.jpg`, `${CDN(parent)}/library_hero.jpg`]
+      : [`/assets/${parent}/logo.png`, `${CDN(parent)}/logo.png`]) : [];
+    const art = {
       portrait: uniq([...custom('GetCustomVerticalCapsuleURLs'), ...listFrom(o, 'GetCachedVerticalCapsuleURL', app),
         ...listFrom(o, 'GetVerticalCapsuleURLForApp', app), `/assets/${id}/library_600x900.jpg`,
         ...listFrom(o, 'GetPregeneratedVerticalCapsuleForApp', app), isStoreApp(app) && `${CDN(id)}/library_600x900.jpg`]),
@@ -507,6 +516,8 @@
         safe(() => app.icon_hash ? `/assets/${id}/${app.icon_hash}.jpg` : '', ''),
         safe(() => app.icon_hash ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${id}/${app.icon_hash}.jpg` : '', '')]),
     };
+    if (parent) for (const k of ['portrait', 'landscape', 'hero', 'logo']) if (!(coverOnly && (k === 'hero' || k === 'logo'))) art[k] = uniq([...art[k], ...fromParent(k)]);
+    return art;
   };
 
   // point an <img> at the first candidate that decodes; `none` runs when none does

@@ -349,7 +349,7 @@
         const apps=store('appStore').allApps,collections=store('collectionStore');
         let total=0,installed=0;
         for(const a of apps){
-          if(!a || (a.app_type!==1 && a.app_type!==1073741824) || a.visible_in_game_list===false ||
+          if(!a || (a.app_type!==1 && a.app_type!==8 && a.app_type!==1073741824) || a.visible_in_game_list===false ||
               collections?.BIsHidden?.(a.appid))continue;
           total++;
           if(isInstalled(a))installed++;

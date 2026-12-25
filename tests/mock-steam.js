@@ -26,6 +26,7 @@
       });
     }
   }
+  apps.push({ appid: 999001, display_name: 'Neon Drift Racing Demo', sort_as: 'neon drift racing demo', app_type: 8, optional_parent_app_id: 101, visible_in_game_list: true, rt_last_time_played: 0, minutes_playtime_forever: 0, per_client_data: [{ installed: false }], size_on_disk: '0' });
   apps.push({ appid: 3000000001, display_name: 'My Emulator (non-Steam)', app_type: 1073741824, visible_in_game_list: true, rt_last_time_played: now - 90000, minutes_playtime_forever: 0, per_client_data: [{ installed: true }], size_on_disk: '0' });
   const byId = new Map(apps.map(a => [a.appid, a]));
   const listeners = new Set();

@@ -15,6 +15,8 @@ const art = (id, kind) => {
 http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   let m;
+  // a demo (999001) without artwork of its own: the theme must fall back to its full game's
+  if (/^\/assets\/999001\//.test(u)) { res.writeHead(404); return res.end(); }
   if ((m = /^\/assets\/(\d+)\/(library_hero|library_600x900|header|logo)\./.exec(u))) {
     const kind = { library_hero: 'hero', library_600x900: 'portrait', header: 'header', logo: 'logo' }[m[2]];
     res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end(art(Number(m[1]), kind));
