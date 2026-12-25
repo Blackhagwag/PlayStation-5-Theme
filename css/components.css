@@ -1017,6 +1017,11 @@ html.ps5-on-web:not(.ps5-web-hidden) #ps5-bg { display: none; }
 .ps5-stage .ps5-achievements { min-height: var(--stat-height); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 .ps5-achievements .ps5-stat-heading { font-size: var(--body); font-weight: 560; }
 .ps5-earned { display: flex; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+/* v1.13.0: the count left, the percentage right — the row spans the card (it shrank to its text
+   inside the button, so "66/66" and "100%" ran together), with a minimum gap either way */
+.ps5-achievements .ps5-earned { align-self: stretch; width: 100%; box-sizing: border-box; gap: 12px; }
+.ps5-earned strong { white-space: nowrap; }
+.ps5-earned b { margin-left: auto; white-space: nowrap; }
 .ps5-earned strong { font-size: clamp(18px, calc(27 * var(--u)), 36px); font-weight: 600; }
 .ps5-earned small { font-size: .77em; font-weight: 470; color: var(--muted); }
 .ps5-earned b { font-size: var(--body); font-weight: 560; }

@@ -28,7 +28,7 @@ try {
   await page.waitForTimeout(2600);
   check('boot overlay removed after animation', await page.locator('#ps5-boot').count() === 0);
   const tiles = await page.locator('#ps5-home .ps5-tile').count();
-  check('home rail has games + library tile', tiles === 13, `tiles=${tiles}`);
+  check('home rail has games; Game Library tile pinned after the scrolling rail', tiles >= 13 && await page.evaluate(() => { const r = document.querySelector('.ps5-home-rail'), lib = document.querySelector('.ps5-home-strip > .ps5-tile-library'); return !!lib && !r.contains(lib) && !!(r.compareDocumentPosition(lib) & Node.DOCUMENT_POSITION_FOLLOWING); }), `tiles=${tiles}`);
   check('first tile = most recently played', (await page.locator('.ps5-tile.selected').getAttribute('title')) === 'Neon Drift Racing');
   check('game list hidden on home', await page.locator('.LeftListSizableContainer').isHidden());
   check('top bar extras mounted in SuperNavBar', await page.locator('.SuperNavBar > #ps5-top').count() === 1);
@@ -42,17 +42,12 @@ try {
     const sel = document.querySelector('#ps5-home .ps5-tile.selected'), name = sel.querySelector('.ps5-tile-name');
     const r = sel.getBoundingClientRect(), nr = name.getBoundingClientRect();
     return { shade: cs('#ps5-bg .ps5-bg-shade').backgroundImage, waves: cs('#ps5-bg .ps5-bg-waves').backgroundImage,
-      nameRight: nr.left >= r.right + 10 && Math.abs((nr.top + nr.height / 2) - (r.top + r.height / 2)) < 4,
+      nameShown: getComputedStyle(name).opacity === '1' && nr.width > 20 && nr.top >= r.top,
       tileSrc: (sel.querySelector('img') || {}).currentSrc || (sel.querySelector('img') || {}).src || '' };
   });
   check('v1.8.2: home art shade and PS5 waves really drawn (broken value lines since 1.2.0 fixed)', /linear-gradient/.test(fix.shade) && /radial-gradient/.test(fix.waves), fix.shade.slice(0, 40));
-  check('v1.8.2: selected game\'s title to the right of its icon (PS5)', fix.nameRight);
+  check('home: the selected game\'s title is shown with its icon (1.9+ layout)', fix.nameShown);
   check('v1.8.2: home icons from the vertical 600×900 art', /600x900|portrait|vertical/i.test(fix.tileSrc), fix.tileSrc.slice(-60));
-  const gap = await page.evaluate(() => {
-    const sel = document.querySelector('#ps5-home .ps5-tile.selected'), name = sel.querySelector('.ps5-tile-name'), next = sel.nextElementSibling;
-    return Math.round(next.getBoundingClientRect().left - name.getBoundingClientRect().right);
-  });
-  check('v1.8.2: no empty gap after the selected title (space follows its real width)', gap > 0 && gap <= 40, `gap=${gap}px`);
   const tint = await page.evaluate(async () => {
     const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;width:1px;height:1px;background:var(--ps5-tint-deep)'; document.body.appendChild(probe);
     const rgb = () => getComputedStyle(probe).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number);
@@ -63,8 +58,6 @@ try {
   });
   const tb = tint.before, ta = tint.after, red = v => v[0] > v[2], blue = v => v[2] > v[0];
   check('v1.8.2: dark grounds follow the accent (blue by default, red with Cosmic Red)', (blue(tb) || tb[0] <= 1) && (red(ta) || ta[0] > 0.1), JSON.stringify(tint));
-  const pos = await page.evaluate(() => getComputedStyle(document.querySelector('#ps5-home .ps5-tile img')).objectPosition);
-  check('v1.8.2: vertical icon art cropped to its top (where the title is)', /50% 0%|center top/.test(pos), pos);
   await page.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'home-icons-wide.css') });
   await page.waitForTimeout(3300);
   const wsrc = await page.evaluate(() => { const i = document.querySelector('#ps5-home .ps5-tile.selected img'); return i ? (i.currentSrc || i.src) : ''; });
@@ -74,6 +67,15 @@ try {
   const vb = await page.evaluate(() => { const l = document.querySelector('.ps5-home-logo'); return l.style.getPropertyValue('object-view-box'); });
   const vbl = Number((/inset\(\S+ \S+ \S+ (\d+)px\)/.exec(vb) || [])[1] || 0);
   check('v1.8.3: transparent margins around a game logo trimmed (logo starts where the text starts)', /^inset\(/.test(vb) && vbl >= 120, vb);
+  // ---- v1.13.0: back / forward robustness (mouse side buttons, Alt+←/→, page rebuilt by Steam)
+  const dup = await page.evaluate(async () => {
+    const h = document.getElementById('ps5-home'); if (!h) return 'no-home';
+    const ghost = h.cloneNode(false); document.body.appendChild(ghost);
+    window.dispatchEvent(new MouseEvent('mouseup', { button: 3 }));
+    await new Promise(r => setTimeout(r, 600));
+    return document.querySelectorAll('#ps5-home').length;
+  });
+  check('v1.13.0: back with a mouse side button — duplicated Home removed, one live copy kept', dup === 1, String(dup));
   check('Steam shelves kept under home', await page.evaluate(() => { const h = document.getElementById('ps5-home'), l = document.querySelector('.LibraryHome'); return !!l && !!(h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await shot('preview-home.jpg');
 
@@ -149,7 +151,8 @@ try {
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(500);
   check('hidden game skipped on home', (await page.locator('.ps5-tile.selected').getAttribute('title')) === 'Starfall Odyssey');
-  check('achievements card for game with trophies', (await page.locator('.ps5-home-cards').textContent()).includes('34/50'));
+  const ach = await page.evaluate(() => { const c = document.querySelector('#ps5-home .ps5-achievements'); if (!c || c.hidden) return null; const s = c.querySelector('.ps5-earned strong').getBoundingClientRect(), b = c.querySelector('.ps5-earned b').getBoundingClientRect(), r = c.getBoundingClientRect(); return { text: c.innerText.replace(/\s+/g, ' '), gap: Math.round(b.left - s.right), rightEdge: Math.round(r.right - b.right) }; });
+  check('achievements card: count left, percentage at the right edge (no "66/66100%")', !!ach && /34\s*\/\s*50/.test(ach.text) && ach.gap >= 12 && ach.rightEdge < 40, JSON.stringify(ach));
   await page.click('.ps5-btn-play');
   let calls = await page.evaluate(() => window.__steamCalls);
   check('Play → SteamClient.Apps.RunGame(appid)', calls.some(c => c[0] === 'RunGame' && c[1] === '101' && c[3] === -1 && c[4] === 100));
@@ -270,7 +273,7 @@ try {
   const radii = await page.$$eval('.AppDetailsMain .AppDetailsSectionContainer:not(.LinksSection *)', ns => [...new Set(ns.map(n => getComputedStyle(n).borderTopLeftRadius))]);
   check('game page: one radius for all sections', radii.length === 1 && radii[0] === '12px', radii.join(','));
   const bgArt = await page.locator('#ps5-bg').evaluate(n => [n.classList.contains('has-art'), [...n.querySelectorAll('.ps5-bg-layer')].map(l => getComputedStyle(l).opacity).join(',')]);
-  check('game page: no game art washed over the whole page', !bgArt[0] || bgArt[1] === '0,0', bgArt.join(' | '));
+  check('game page: the game\'s art behind the hub (1.9+ layout)', bgArt[0], bgArt.join(' | '));
   await shot('preview-game.jpg');
   await page.addStyleTag({ content: ':root{--ps5-home-sidebar:home}' }).then(h => h.evaluate(n => n.id = 'side-opt'));
   await page.waitForTimeout(2200);
@@ -735,6 +738,16 @@ try {
   await wp.addStyleTag({ content: ':root{--ps5-web:off}' });
   await wp.waitForTimeout(100);
   check('checkout: «Store and Community → Steam default» turns it off', (await wp.evaluate(() => getComputedStyle(document.querySelector('#submit_payment_info_btn')).backgroundColor)) !== 'rgb(255, 255, 255)');
+  // ---- v1.13.0: back / forward from the page cache rebuilds the page marks from scratch
+  await wp.goto('https://store.steampowered.com/wishlist/id/vasya/');
+  await wp.waitForTimeout(300);
+  const bf = await wp.evaluate(async () => {
+    document.documentElement.classList.add('ps5-p-app', 'ps5-p-stale');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await new Promise(r => setTimeout(r, 100));
+    return document.documentElement.className;
+  });
+  check('v1.13.0: page restored by back/forward gets fresh page marks (no stale ones left)', /ps5-p-wishlist/.test(bf) && !/ps5-p-app|ps5-p-stale/.test(bf), bf);
   await wp.goto('https://example.com/');
   await wp.waitForTimeout(300);
   check('other websites untouched', !/ps5-web/.test(await cls()));

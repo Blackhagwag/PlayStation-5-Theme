@@ -828,10 +828,22 @@
       root.classList.remove('ps5-web-hidden');
       if (onWebPage()) setVisible(true);
     };
-    // Steam re-shows the view on resizes and page loads; while a panel is open it stays hidden
-    const enforce = () => { if (hidden && holders) setVisible(false); };
+    // Steam re-shows the view on resizes and page loads; while a panel is open it stays hidden.
+    // v1.13.0: self-healing — a back / forward step (mouse side buttons, Alt+←/→) can close a
+    // panel without its release(), which left the native page hidden (or shown over the
+    // Library). With no theme panel open, nothing may keep the view hidden.
+    let anyPanelOpen = () => false;
+    const enforce = () => {
+      if (hidden && !anyPanelOpen()) {
+        holders = 0; hidden = false;
+        root.classList.remove('ps5-web-hidden');
+        if (onWebPage()) setVisible(true);
+        return;
+      }
+      if (hidden && holders) setVisible(false);
+    };
     onCleanup(() => { if (hidden) { hidden = false; root.classList.remove('ps5-web-hidden'); setVisible(true); } });
-    return { hold, release, enforce, onWebPage };
+    return { hold, release, enforce, onWebPage, watchPanels: fn => { anyPanelOpen = fn; } };
   })();
 
   /* ───────────────────────── downloads: one listener for the bottom bar and Control Center ───────────────────────── */
@@ -2775,8 +2787,19 @@
 
   const Shell = (() => {
     let queued = 0, pendingSince = 0;
+    // v1.13.0: after a back / forward step Steam can rebuild a page around a node the theme had
+    // already mounted, leaving two copies; keep only the one in the live tree
+    const dedupe = () => {
+      for (const id of ['ps5-home', 'ps5-hub', 'ps5-addr', 'ps5-top', 'ps5-bg']) {
+        const all = doc.querySelectorAll('#' + id);
+        if (all.length < 2) continue;
+        const keep = [...all].find(n => n.getClientRects().length) || all[0];
+        all.forEach(n => { if (n !== keep) n.remove(); });
+      }
+    };
     const tick = () => {
       if (!doc.body || doc.hidden) return;
+      dedupe();
       if(root!==doc.documentElement)root=doc.documentElement;
       if(!root.classList.contains('ps5-theme'))root.classList.add('ps5-theme');
       Bg.mount();
@@ -2893,6 +2916,11 @@
     if (CC.key(e) || Home.key(e)) e.preventDefault();
   }, true);
   listen(window, 'popstate', Shell.soon);
+  // mouse side buttons (XButton1/2 = buttons 3/4) and Alt+←/→: Steam updates its history a moment
+  // later, so the page is checked again after it settles
+  const settle = () => { Shell.soon(); setTimeout(Shell.soon, 120); setTimeout(Shell.soon, 450); setTimeout(Shell.soon, 1000); };
+  listen(window, 'mouseup', e => { if (e.button === 3 || e.button === 4) settle(); }, { passive: true });
+  listen(window, 'keydown', e => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) settle(); });
   listen(window, 'hashchange', Shell.soon);
   listen(window, 'resize', () => { if (Library.isOpen()) root.style.setProperty('--ps5-top', Math.round((doc.querySelector('.TitleBar') || { getBoundingClientRect: () => ({ bottom: 32 }) }).getBoundingClientRect().bottom) + 'px'); }, { passive: true });
 
@@ -2909,6 +2937,7 @@
     },
   };
   root.classList.add('ps5-theme');
+  WebView.watchPanels(() => CC.isOpen() || GameMenu.isOpen() || Library.isOpen());
   if (doc.body) Shell.start();
   else listen(doc, 'DOMContentLoaded', () => Shell.start(), { once: true });
 })();

@@ -791,10 +791,20 @@
     wrapped.__ps5 = true;
     history[fn] = wrapped;
   }
-  addEventListener('popstate', soon);
+  addEventListener('popstate', () => { soon(); setTimeout(soon, 300); });
   addEventListener('load', soon);   // the option stylesheet (web-off.css) may only be applied now
   addEventListener('pagehide', stop);
-  addEventListener('pageshow', e => { if (e.persisted && state.on) { start(); soon(); } });
+  // back / forward from the page cache (mouse side buttons, Alt+←/→): rebuild from scratch — drop
+  // every page mark of the page we left, then run a full pass
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    for (const c of [...root.classList]) if (c.startsWith('ps5-p-')) root.classList.remove(c);
+    state.kind = '';
+    state.on = false;
+    root.classList.remove('ps5-web', 'ps5-store', 'ps5-community');
+    pass();
+    if (state.on) start();
+  });
 
   pass();
   if (state.on) start();

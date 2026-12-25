@@ -2591,6 +2591,22 @@ a.ps5-wcard-name { color: #fff !important; font-size: 14px; font-weight: 700; li
 &.ps5-p-cart .hAT7-qU1HuU- { border-radius: 12px !important; overflow: hidden; }
 &.ps5-p-cart footer._36eiL2GCxdc- { background: transparent !important; border-top: 1px solid var(--ps5-line) !important; }
 
+/* ═══════════════ v1.13.0 — store media player ═══════════════
+   Horizontal streaks over a playing trailer (user report, Steam on Windows): the gallery's
+   arrow discs and the fullscreen button sat over the <video> with backdrop-filter: blur.
+   A backdrop filter over a hardware-decoded video makes Chromium read the video layer back
+   every frame, which is what tears. Inside the gallery no element blurs what is behind it;
+   the discs get a denser fill instead. Nothing else on the page changes. */
+&.ps5-p-app :is(#game_highlights, .gamehighlight_desktopcarousel, .highlight_player_area, .ps5-split-media) :is(*, *::before, *::after) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+&.ps5-p-app :is(#game_highlights, .gamehighlight_desktopcarousel) [data-ps5-arrow]::before,
+&.ps5-p-app :is(#game_highlights, .gamehighlight_desktopcarousel) .ps5-gal-full {
+  background: color-mix(in srgb, var(--ps5-tint-panel) 90%, transparent) !important;
+}
+&.ps5-p-app :is(#game_highlights, .gamehighlight_desktopcarousel) video { filter: none !important; transform: none !important; }
+
 }
 
 /* ═══════════════ v1.8.0 — CHECKOUT (checkout.steampowered.com, body.v6.checkout) ═══════════════
