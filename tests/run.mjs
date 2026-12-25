@@ -415,6 +415,11 @@ try {
   await fp.waitForTimeout(300);
   check('friends: hover = PS5 white focus ring', /rgba\(255, 255, 255, 0\.9\) 0px 0px 0px 2px/.test(await fp.locator('#fr-on').evaluate(n => getComputedStyle(n).boxShadow)));
   if (SHOTS) { await fp.mouse.move(0, 0); await fp.waitForTimeout(300); await fp.screenshot({ path: path.join(DIR, '..', 'assets', 'preview-friends-list.jpg'), type: 'jpeg', quality: 85 }); }
+  const wb0 = await fp.locator('#wclose').evaluate(n => [getComputedStyle(n).width, getComputedStyle(n).height]);
+  await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'buttons-mactahoe.css') });
+  await fp.waitForTimeout(50);
+  const wb = await fp.locator('#wclose').evaluate(n => [getComputedStyle(n).width, getComputedStyle(n).height, getComputedStyle(n).backgroundImage.slice(0, 30), getComputedStyle(n.firstElementChild).visibility]);
+  check('option «Window buttons → MacTahoe» (PR #8): round artwork, Steam\'s glyph hidden, click area unchanged', /svg/.test(wb[2]) && wb[3] === 'hidden' && wb[0] === wb0[0] && wb[1] === wb0[1], `${wb0.join('x')} → ${wb.slice(0, 2).join('x')}`);
   await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-faces.css') });
   await fp.waitForTimeout(100);
   const face = await fp.locator('.offlineFriends .friend').evaluate(n => [getComputedStyle(n).width, getComputedStyle(n).borderTopLeftRadius, getComputedStyle(n.querySelector('.labelHolder')).display, n.dataset.ps5Name]);

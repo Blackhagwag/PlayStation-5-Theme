@@ -16,19 +16,20 @@
     --mt-restore-active: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22313 -190.63782 16 16%22 width=%2216%22 height=%2216%22%3E%3Cg transform=%22translate%28-5.22207,8.7802826%29%22%3E%0A        %3Cpath style=%22fill:%2359c837;fill-opacity:1;fill-rule:evenodd;stroke:none%22 d=%22m 326.22213,-184.4181 c 3.86593,0 6.99994,-3.134 6.99994,-7 0,-3.866 -3.13401,-7 -6.99994,-7 -3.86604,0 -7.00006,3.134 -7.00006,7 0,3.866 3.13402,7 7.00006,7%22/%3E%0A        %3Cg transform=%22translate%280.00779,26.077325%29%22%3E%0A          %3Cpath d=%22m 326.21372,-222.08576 v 3.5859 c 0,0.4155 0.5845,1 1,1 h 3.58594 z%22 style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22/%3E%0A          %3Cpath style=%22opacity:0.5;fill:%23000000;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1%22 d=%22m 326.21484,-212.90509 v -3.5859 c 0,-0.4155 -0.5845,-1 -1,-1 h -3.58594 z%22/%3E%0A        %3C/g%3E%0A        %3Cpath d=%22m 326.22213,-184.4181 c 3.86593,0 6.99994,-3.134 6.99994,-7 0,-3.866 -3.13401,-7 -6.99994,-7 -3.86604,0 -7.00006,3.134 -7.00006,7 0,3.866 3.13402,7 7.00006,7%22 style=%22opacity:0.2;fill:%23000000;fill-opacity:1;fill-rule:evenodd;stroke:none%22/%3E%0A      %3C/g%3E%3C/svg%3E");
 }
 
+/* v1.13.0 integration: the buttons keep Steam's / the theme's own size, so the clickable area
+   is unchanged — only the round MacTahoe artwork is drawn, centred, inside it */
 html:root .title-bar-actions .title-area-icon:is(.closeButton, .minimizeButton, .maximizeButton, .restoreButton) {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  margin: 0 4px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
+  border-radius: 8px !important;
   background-color: transparent !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
   background-size: 16px 16px !important;
+  box-shadow: none !important;
   opacity: 1 !important;
   -webkit-app-region: no-drag;
+}
+html:root .title-bar-actions .title-area-icon:is(.closeButton, .minimizeButton, .maximizeButton, .restoreButton):hover {
+  background-color: transparent !important;
 }
 /* hide Steam's own glyphs and the PS5 hover square */
 html:root .title-bar-actions .title-area-icon:is(.closeButton, .minimizeButton, .maximizeButton, .restoreButton) > * {
