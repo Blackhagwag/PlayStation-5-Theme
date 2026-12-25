@@ -4,6 +4,83 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.13.0] — 2026-12-25 — Collections & Customization Update
+
+### Added
+- **Collection folders on the Home Screen** — your real Steam collections (regular and dynamic)
+  as glass PS5 folders after the recent games: a 2×2 grid of the first covers and the game
+  count. Selecting a folder shows its name and count, an **Open folder** button, a background
+  from its games and previews of the first four games with quick launch. Empty collections are
+  handled; folders refresh when a collection changes. The Game Library tile stays pinned after
+  the rail. Option *Home folders* (On / Off).
+- **Collections page** — Steam's Collections page opens as a PS5 screen of 2×2 folders with
+  *All / Non-empty / 10+ games* filters; a folder (or a collection opened in Steam) opens in the
+  PS5 game grid (vertical covers, search, sort, hover Play). *Steam view* returns to Steam's own
+  collections UI for that visit; option *Collections page* (PS5 / Steam default). Steam's tools
+  for managing collections stay underneath, untouched.
+- **Vertical navigation on Home** — ↓ from the rail to the main action (Play / Open folder), ↓
+  again to the cards below (stats, achievements or a folder's previews), ← → inside a level,
+  ↑ / Esc back up.
+- **Controller navigation** — D-pad / left stick, A to confirm, B to go back, on Home, the
+  Collections page and the Game Library. Polls only while a controller is connected, Steam has
+  focus and such a screen is showing; when Steam Input already turns the pad into keys, the key
+  wins (no double input). Big Picture keeps its own navigation.
+- **UI sounds** (option, off by default) — short synthesised console-style sounds for move,
+  select, confirm, open and back; only in answer to your input, never stacked, volume option.
+- **Background particles** (option, on by default) — a soft particle layer over the Home
+  background: one canvas, one loop at ~30 fps, paused when Steam is hidden, unfocused or on a
+  web page, off with reduced motion.
+- **In-game overlay as PS5 Trophies** — overlay panels (achievements, About this game, guides,
+  clock) as rounded glass panels, a trophy banner on the achievements summary, card rows, accent
+  progress bars, white selected tabs. Pinned widgets stay see-through; the overlay window itself
+  is not touched.
+- **Window buttons: MacTahoe** (option *Bars → Window buttons*, from PR #8 by LuminousCrystal) —
+  macOS-style round close / minimise / maximise / restore buttons with hover and pressed states.
+  The click areas keep their original size.
+- **Friends & Chat options** — *Friend picture size* (Small / Normal / Big) and *Friend names*
+  (Show / Hidden), independent of each other. Hidden names keep avatars, status dots, what
+  friends play, game cards, Steam's hover card and a tooltip with the name.
+- **Demos** get the PS5 game hub and Game Library cards; a demo without its own artwork uses the
+  full game's. Install / play / uninstall act on the demo's own AppID.
+- A second click on **Library** while already in the Library scrolls back to the top smoothly
+  (the selected game stays selected).
+- PS Store polish: an accent light behind the store, cards that lift with the white focus ring,
+  the price block as one capsule — colours, corners and shadows only (no price-box layout
+  changes, so the cut-off price fix stays).
+- `docs/game-background-music.md`: why per-game background music needs a Millennium plugin
+  rather than the theme, and how such a plugin would plug into the theme.
+
+### Fixed
+- **Back / forward (mouse side buttons, Alt+← / →) from a game hub's community pages broke the
+  page**: the native web view could stay hidden or shown over the Library when a panel closed
+  during the step, and a page rebuilt by Steam could end up with a second copy of the theme's
+  Home or hub. The web view now heals itself whenever no theme panel is open, duplicates are
+  removed, the page is re-checked as Steam's history settles, and store / community pages
+  restored from the page cache rebuild their marks from scratch.
+- **Horizontal streaks over store trailers**: the gallery's arrow discs and fullscreen button
+  used a backdrop blur over the playing video, which makes Chromium read the video layer back
+  every frame. No blur inside the gallery any more (denser fills instead).
+- **"66/66100%" on the achievements card** — the count left, the percentage right, with a
+  minimum gap, at every width.
+- **Pinned friends were tiny** in the friends list: the list-row layout also reached the narrow
+  pinned cells. Pins are a column again (full-size avatar, name under it).
+- **Two blurred background layers drawn at once**: after a crossfade the old layer stayed on
+  under the new one. It is now released when the fade ends (less GPU work on Home).
+- One frame per notification and per nested menu (inner parts drew a frame inside the frame).
+
+### Tests
+- Mock Steam updated to the 1.12 Home layout (6 outdated checks rewritten), plus collections,
+  demos, controller, sounds, particles, overlay, friends options, MacTahoe and back-navigation
+  checks — 259 checks.
+
+### Credits
+- **FieraHord** — collection folders, the Collections page, two-level and controller navigation,
+  UI sounds, ambient particles and the overlay / toast polish come from the ideas of the
+  "PS5 Custom Mod" (issue #7). Implemented for the current architecture.
+- **LuminousCrystal** — MacTahoe window buttons (PR #8). Artwork from
+  vinceliuice/MacTahoe-gtk-theme, MIT, © 2021 WhiteSur Developers.
+- Discord testers: MarS, MG, Ksyoz, raiz.
+
 ## [1.12.2] — Big Picture Library and window recovery
 
 - Show a dedicated Library preview with recent covers, game counts when available and an Open Library action.

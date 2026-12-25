@@ -28,7 +28,7 @@
     try { window.__ps5Theme.destroy(); } catch (e) { /* old instance already gone */ }
   }
 
-  const VERSION = '1.12.2';
+  const VERSION = '1.13.0';
   const doc = document;
   let root = doc.documentElement;
 
@@ -3234,7 +3234,7 @@
     const mo = new MutationObserver(records => {
       if (doc.hidden) return;
       for (const r of records) {
-        if (!r.target.closest?.('#ps5-home, #ps5-hub, #ps5-addr, #ps5-top, #ps5-cc, #ps5-library, #ps5-gamemenu')) {
+        if (!r.target.closest?.('#ps5-home, #ps5-hub, #ps5-addr, #ps5-top, #ps5-cc, #ps5-library, #ps5-col-hub, #ps5-gamemenu, #ps5-bg')) {
           soon();
           return;
         }

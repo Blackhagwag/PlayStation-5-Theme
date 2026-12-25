@@ -21,6 +21,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---------------------------------------------------------------------------
+MacTahoe window button artwork (css/options/buttons-mactahoe.css), from
+vinceliuice/MacTahoe-gtk-theme, src/assets/gtk/windows-assets/windows-assets.svg:
+MIT License, Copyright (c) 2021 WhiteSur Developers. The MIT terms above apply to it.
+
+---------------------------------------------------------------------------
 Bundled font: Inter (fonts/inter/) — SIL Open Font License 1.1, see
 fonts/inter/OFL.txt. Copyright 2016 The Inter Project Authors.
 

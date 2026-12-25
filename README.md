@@ -93,6 +93,10 @@ the game name or original Steam UI remains available.
   hero and the latest news. Click a cover or use ← → to select a game. Press Enter for
   the current action. Steam handles launching, installing, stopping and updating.
   Click the short description to read the full text.
+- **Collection folders** — your Steam collections as PS5 folders on Home (2×2 covers, game
+  count, Open folder, quick launch) and a PS5 **Collections page** with filters; ↓ / ↑
+  navigation between the rail, the actions and the cards; controller support (D-pad / stick,
+  A / B); optional UI sounds and ambient particles.
 - **Game Library** (`Ctrl+Shift+L`) — *Installed*, *Your Collection*, *Recently Played*;
   search, sort, Non-Steam / Hidden filters, covers, hover Play. Rendered in pages with lazy
   images, so thousands of games stay smooth.
@@ -229,7 +233,7 @@ Checks (developer only, needs Node 18+ and Playwright):
 
 ```
 node scripts/validate.mjs     # manifest, referenced files, CSS urls, JS syntax
-node tests/run.mjs            # 237 checks: mock Steam window, menus, store/community pages
+node tests/run.mjs            # 259 checks: mock Steam window, menus, store/community pages
 scripts/package.sh            # builds + verifies dist/PlayStation-5-Millennium-Theme-vX.Y.Z.zip
 ```
 
@@ -250,6 +254,17 @@ the test harness is updated to the new markup and every fix is checked against i
 Found something broken? [Open an issue](https://github.com/Blackhagwag/PlayStation-5-Theme/issues/new/choose)
 with a screenshot, the theme and Millennium versions and whether you use the Steam beta.
 
+## Credits
+
+- **FieraHord** — ideas and prototype for collection folders, the Collections page, two-level
+  and controller navigation, UI sounds, ambient particles and the overlay / notification polish
+  ([issue #7](https://github.com/Blackhagwag/PlayStation-5-Theme/issues/7)).
+- **LuminousCrystal** — MacTahoe window buttons
+  ([PR #8](https://github.com/Blackhagwag/PlayStation-5-Theme/pull/8)); artwork from
+  [vinceliuice/MacTahoe-gtk-theme](https://github.com/vinceliuice/MacTahoe-gtk-theme) (MIT,
+  © 2021 WhiteSur Developers).
+- Testers from the Millennium Discord: MarS, MG, Ksyoz, raiz and everyone who reports issues.
+
 ## License
 
-MIT (code) · Inter font under SIL OFL 1.1. See [LICENSE](LICENSE).
+MIT (code) · Inter font under SIL OFL 1.1 · MacTahoe button artwork under MIT (WhiteSur Developers). See [LICENSE](LICENSE).
