@@ -584,6 +584,15 @@ try {
   if (SHOTS) await lp.screenshot({ path: path.join(DIR, '..', 'assets', 'preview-settings.jpg'), type: 'jpeg', quality: 85 });
   await lp.close();
 
+  // ---- v1.13.0: in-game overlay panels (achievements → PS5 Trophies)
+  const op = await ctx.newPage();
+  await op.goto(`http://localhost:${PORT}/tests/overlay.html`);
+  await op.waitForTimeout(150);
+  const ov = await op.evaluate(() => { const c = (s, p) => getComputedStyle(document.querySelector(s), p); return [c('#op').borderTopLeftRadius, c('#sb', '::before').content, c('.ProgressBar > .Percent').backgroundColor, c('#al').borderTopLeftRadius, c('.Tab.Selected').backgroundColor, c('#pin').backgroundColor]; });
+  check('overlay: panels rounded glass, trophy banner on the summary, accent bars, card rows, white selected tab', ov[0] === '18px' && ov[1] === '""' && ov[2] === 'rgb(0, 112, 209)' && ov[3] === '14px' && ov[4] === 'rgb(255, 255, 255)', ov.join(' | '));
+  check('overlay: pinned widgets stay see-through over the game', ov[5] === 'rgba(0, 0, 0, 0)', ov[5]);
+  await op.close();
+
   // ---- web pages on the real hostnames, injected the way Millennium does
   const wp = await ctx.newPage();
   const werr = [];

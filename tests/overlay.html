@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Test harness only: an in-game overlay panel (achievements) and a desktop notification (structure only). -->
+<html class="ModalDialogPopup"><head><meta charset="utf-8"><title>Achievements</title>
+<link rel="stylesheet" href="../css/root.css"><link rel="stylesheet" href="../css/shared.css"><link rel="stylesheet" href="../css/overlay.css"><link rel="stylesheet" href="../css/toasts.css">
+<style>html,body{margin:0;font:13px Arial}.OverlayPopup{width:520px;margin:20px;background:radial-gradient(#3d4450,#23262e)}.AchievementListItemBase{display:flex;gap:10px;padding:8px;background:#23262e}</style></head>
+<body class="OverlayPopupBody">
+<div class="OverlayPopup" id="op"><div class="WindowControls"><button class="PinWindowButton">pin</button></div>
+<div class="StatsBlock" id="sb"><div class="Label">34 of 50 unlocked</div><div class="ProgressBar"><div class="Percent" style="width:68%;height:6px;background:#1a9fff"></div></div></div>
+<div class="Tab Selected"><span class="TabTitle">Unlocked</span></div>
+<div class="AchievementList"><div class="AchievementListItemBase" id="al"><div class="AchievementIconWrapper"><img src="" width="48" height="48"></div><div>First Steps<div class="UnlockDate">Dec 1</div></div></div></div>
+</div>
+<div class="OverlayPopup PinnedView" id="pin">Pinned note</div>
+</body></html>

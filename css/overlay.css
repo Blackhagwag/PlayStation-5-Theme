@@ -1,0 +1,107 @@
+/* ==========================================================================
+   PlayStation 5 — Millennium theme
+   overlay.css (v1.13.0): the in-game overlay's panels and widgets (Shift+Tab →
+   achievements, "About this game", guides, the clock…) and the achievement details.
+   They are dialog windows (html.ModalDialogPopup > body.OverlayPopupBody > .OverlayPopup),
+   so the theme reaches them through its dialog patch. The overlay's own window (the
+   dimming over the game and its toolbar) is NOT touched, pinned widgets stay bare over
+   the game, and every control keeps Steam's behaviour.
+   Achievements read as PS5 Trophies: a trophy banner on the summary, glass cards for the
+   list, the accent on the progress bars. Markup: .StatsBlock (.Label), .ProgressBar >
+   .Percent, .Tab(.Selected) > .TabTitle, .AchievementList > .AchievementListItemBase
+   (.AchievementIconWrapper, .UnlockDate, .AchievementGlobalPercentage),
+   .GameOverviewSection(.HasBackground) > .GameOverviewSectionHeader + …Children.
+   Ideas from FieraHord's mod (issue #7).
+   ========================================================================== */
+
+html body.OverlayPopupBody { background: transparent !important; }
+html .OverlayPopup:not(.PinnedView) {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--ps5-accent) 24%, transparent), transparent 60%),
+    color-mix(in srgb, var(--ps5-tint-panel) 88%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85) !important;
+  color: #fff !important;
+}
+/* one frame only: inner wrappers lose Steam's borders (the "double frame") */
+html .OverlayPopup:not(.PinnedView) :is(.DialogContent, .ModalPosition_Content, .OverlayPopupContent) {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html .OverlayPopup .WindowControls .PinWindowButton,
+html .OverlayPopup .WindowControls button { border-radius: 10px !important; }
+html .OverlayPopup .WindowControls :is(.PinWindowButton, button):hover { background: rgba(255, 255, 255, 0.14) !important; }
+
+/* sections ("About this game", news, guides) as glass cards */
+html .OverlayPopup:not(.PinnedView) .GameOverviewSection {
+  border-radius: 16px !important;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+html .OverlayPopup:not(.PinnedView) .GameOverviewSectionHeader { background: transparent !important; color: #fff !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html .OverlayPopup:not(.PinnedView) .GameOverviewSectionChildren { background: transparent !important; }
+html .OverlayPopup:not(.PinnedView) :is(.GuideListItem, .RecentNewsItem) { border-radius: 12px !important; background: rgba(255, 255, 255, 0.04) !important; }
+html .OverlayPopup:not(.PinnedView) :is(.GuideListItem, .RecentNewsItem):hover { background: rgba(255, 255, 255, 0.1) !important; }
+
+/* achievements → PS5 Trophies */
+html .OverlayPopup:not(.PinnedView) .StatsBlock {
+  position: relative;
+  padding-top: 46px !important;
+  border-radius: 16px !important;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--ps5-accent) 55%, transparent), transparent 70%),
+    rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden;
+}
+/* the trophy banner: a trophy drawn with a mask, in the trophy-gold tone */
+html .OverlayPopup:not(.PinnedView) .StatsBlock::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(180deg, #ffe3a1, #d3a24a);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10v2h3v2.5A4.5 4.5 0 0 1 16.2 12 5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 7.8 12 4.5 4.5 0 0 1 4 7.5V5h3zm0 4H6v.5c0 1 .6 1.9 1.4 2.3A5 5 0 0 1 7 8zm10 0v1a5 5 0 0 1-.4 1.8A2.5 2.5 0 0 0 18 7.5V7z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10v2h3v2.5A4.5 4.5 0 0 1 16.2 12 5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 7.8 12 4.5 4.5 0 0 1 4 7.5V5h3zm0 4H6v.5c0 1 .6 1.9 1.4 2.3A5 5 0 0 1 7 8zm10 0v1a5 5 0 0 1-.4 1.8A2.5 2.5 0 0 0 18 7.5V7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 120, 0.55));
+}
+html .OverlayPopup:not(.PinnedView) .StatsBlock .Label { color: rgba(255, 255, 255, 0.78) !important; }
+html .OverlayPopup .ProgressBar {
+  border: none !important;
+  border-radius: 99px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden;
+}
+html .OverlayPopup .ProgressBar > .Percent { border-radius: 99px !important; background: var(--ps5-accent) !important; }
+html .OverlayPopup:not(.PinnedView) .Tab { border-radius: 999px !important; background: transparent !important; }
+html .OverlayPopup:not(.PinnedView) .Tab .TabTitle { color: rgba(255, 255, 255, 0.7) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html .OverlayPopup:not(.PinnedView) .Tab.Selected { background: #fff !important; }
+html .OverlayPopup:not(.PinnedView) .Tab.Selected .TabTitle { color: #0b0b0f !important; }
+html .OverlayPopup:not(.PinnedView) .AchievementList { gap: 6px; }
+html .OverlayPopup:not(.PinnedView) .AchievementListItemBase {
+  margin-bottom: 6px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+html .OverlayPopup:not(.PinnedView) .AchievementListItemBase:hover { background: rgba(255, 255, 255, 0.1) !important; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important; }
+html .OverlayPopup .AchievementListItemBase .AchievementIconWrapper { border-radius: 10px !important; overflow: hidden; }
+html .OverlayPopup .AchievementListItemBase :is(.UnlockDate, .AchievementGlobalPercentage) { color: rgba(255, 255, 255, 0.6) !important; }
+
+/* the clock widget's tabs */
+html .OverlayPopup .OverlayClock .Tabs .Button { border-radius: 999px !important; }
+html .OverlayPopup .OverlayClock .Tabs .Button.Active { background: #fff !important; color: #0b0b0f !important; }
+
+/* pinned widgets: no panel — the game shows through, only the text keeps a soft shadow */
+html .OverlayPopup.PinnedView { background: transparent !important; box-shadow: none !important; border: none !important; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }

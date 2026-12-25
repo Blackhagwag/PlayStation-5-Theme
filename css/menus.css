@@ -157,3 +157,14 @@ body.DesktopUI .contextMenu.DropDown .Rule { background: rgba(255, 255, 255, 0.1
   color: #fff !important;
 }
 .AllNotificationsButton:hover { background: #fff !important; color: #0b0b0f !important; }
+
+/* v1.13.0: no double frame — a menu nested in a menu (submenus, the Store / Library / Community
+   dropdowns) keeps only the outer panel's border and background */
+body.ContextMenuPopupBody .contextMenuContents .contextMenuContents,
+body.ContextMenuPopupBody .MenuPopup .MenuPopup {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  animation: none !important;
+}

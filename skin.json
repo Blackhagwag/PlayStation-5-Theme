@@ -107,7 +107,8 @@
         "css/shared.css",
         "css/menus.css",
         "css/millennium.css",
-        "css/settings.css"
+        "css/settings.css",
+        "css/overlay.css"
       ]
     },
     {

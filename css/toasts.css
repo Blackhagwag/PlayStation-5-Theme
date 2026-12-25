@@ -26,3 +26,21 @@ body.DesktopToastContainer [class*="Toast"] [class*="Title"],
 body.DesktopToastContainer [class*="Toast"] [class*="Header"] { color: #fff !important; font-weight: 700 !important; }
 body.DesktopToastContainer [class*="Toast"] [class*="Body"],
 body.DesktopToastContainer [class*="Toast"] [class*="Description"] { color: rgba(255, 255, 255, 0.75) !important; }
+
+/* v1.13.0: one frame per notification — inner parts whose class also contains "Toast"
+   (title, body, content) got their own background and border, which drew a frame inside the
+   frame. Only the outermost card keeps them; glass and a soft trophy glow for achievements. */
+body.DesktopToastContainer [class*="Toast"]:not([class*="Container"]) :is([class*="Toast"], [class*="Notification"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  animation: none !important;
+}
+body.DesktopToastContainer [class*="Toast"]:not([class*="Container"]):not(:is([class*="Toast"]:not([class*="Container"])) *) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+body.DesktopToastContainer [class*="Achievement"]:not(:is([class*="Achievement"]) *) {
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 214, 130, 0.35) !important;
+}
