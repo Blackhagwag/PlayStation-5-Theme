@@ -1,0 +1,4 @@
+/* Pinned friend names: Hidden — remove the whole label, including its flex gap. */
+:is(.MillenniumWindow_FriendsList, .ps5-fl) .quickAccessFriends .friend :is(.playerNameQuickAccessContainer, .labelHolder) {
+  display: none !important;
+}

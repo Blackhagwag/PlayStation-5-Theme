@@ -4,6 +4,14 @@ All notable changes to the PlayStation 5 Millennium Theme.
 Versions follow [Semantic Versioning](https://semver.org/). Every version ships as one complete
 ZIP on [GitHub Releases](https://github.com/Blackhagwag/PlayStation-5-Theme/releases).
 
+## [1.13.1] — 2026-12-27 — Friends & Chat
+
+### Fixed
+- Pinned friends now wrap in content-sized rows at all three avatar sizes, including compact layouts. Large sets scroll within the strip. Thanks to MarS [DEAF] TL for reporting the overlap.
+
+### Changed
+- **Pinned friend names** controls the top strip separately from **Friend names** in the main list. To keep both hidden after upgrading, set the new option to **Hidden** too. Steam's compact quick access omits labels even with **Show**.
+
 ## [1.13.0] — 2026-12-25 — Collections & Customization Update
 
 ### Added

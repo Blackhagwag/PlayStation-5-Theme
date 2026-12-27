@@ -529,7 +529,21 @@ try {
   await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-names-hidden.css') });
   await fp.waitForTimeout(50);
   const hid = await fp.evaluate(() => [getComputedStyle(document.querySelector('#fr-on .playerName')).display, getComputedStyle(document.querySelector('#fr-on .richPresenceLabel')).display, document.querySelector('#fr-on').title, getComputedStyle(document.querySelector('#pin1 .labelHolder')).display, getComputedStyle(document.querySelector('.currentUserContainer .playerName')).display, getComputedStyle(document.querySelector('#fr-on .avatarHolder'), '::after').backgroundColor]);
-  check('option «Friend names → Hidden»: names gone, status / game line, tooltip, own name and status dot kept', hid[0] === 'none' && hid[1] !== 'none' && hid[2] === 'Nova' && hid[3] === 'none' && hid[4] !== 'none' && hid[5] === 'rgb(45, 155, 255)', hid.join(' | '));
+  check('option «Friend names → Hidden»: list names gone, pins visible, status / game line, tooltip, own name and status dot kept', hid[0] === 'none' && hid[1] !== 'none' && hid[2] === 'Nova' && hid[3] !== 'none' && hid[4] !== 'none' && hid[5] === 'rgb(45, 155, 255)', hid.join(' | '));
+  const hidePins = await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-pinned-names-hidden.css') });
+  check('Pinned friend names → Hidden keeps the hover title', await fp.evaluate(() => !document.querySelector('#pin1 .labelHolder').offsetHeight && document.querySelector('#pin1').title === 'Nova'));
+  const compactPins = await fp.evaluate(() => {
+    const strip = document.createElement('div');
+    strip.className = 'quickAccessFriends compactQuickAccess CompactFriendsList';
+    strip.style.width = '180px';
+    strip.innerHTML = '<div class="favoriteElement" style="height:36px"><div class="friend quickAccessFriend" style="height:22px"><div><div class="avatarHolder online"></div></div></div></div>'.repeat(5);
+    document.body.append(strip);
+    const boxes = [...strip.querySelectorAll('.avatarHolder')].map(a => a.getBoundingClientRect());
+    strip.remove();
+    return boxes[2].top > boxes[0].bottom && boxes.every(a => a.width === 58 && a.height === 58);
+  });
+  check('Compact quick access wraps Big pins without overlap', compactPins);
+  await hidePins.evaluate(el => el.remove());
   await fp.evaluate(() => [...document.querySelectorAll('style')].filter(st => /friends-pic-big|Friend names|Friend picture/.test(st.textContent)).forEach(st => st.remove()));
   await fp.addStyleTag({ path: path.join(DIR, '..', 'css', 'options', 'friends-faces.css') });
   await fp.waitForTimeout(100);
